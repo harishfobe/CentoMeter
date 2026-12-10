@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { ArrowLeft, MapPin } from "lucide-react";
-import properties from "./data/properties.json";
+import { properties } from "./lib/catalog";
 import { featuredAreas, landmarkSuggestions } from "./data/cities";
 import {
   RefineSearchPanel,

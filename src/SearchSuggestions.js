@@ -1,26 +1,33 @@
-import properties from "./data/properties.json";
-import agentListings from "./data/agentListings.json";
+import { properties, agentListings } from "./lib/catalog";
 import { featuredAreas, sampleBuilders } from "./data/cities";
 import { builderMayList } from "./listingFit";
 
-const catalog = [...properties, ...agentListings];
-const buildersById = new Map();
-for (const city of new Set(catalog.map((property) => property.city))) {
-  const names = sampleBuilders[city] || ["Square Homes"];
-  catalog
-    .filter(
-      (property) =>
-        property.city === city &&
-        property.seller === "Builder" &&
-        builderMayList(property),
-    )
-    .forEach((property, index) =>
-      buildersById.set(property.id, names[index % names.length]),
-    );
+// Demo builder names for sample builder listings, rebuilt whenever the catalog reloads.
+let indexedFrom = null;
+let buildersById = new Map();
+function builders() {
+  if (indexedFrom === properties) return buildersById;
+  indexedFrom = properties;
+  buildersById = new Map();
+  const catalog = [...properties, ...agentListings];
+  for (const city of new Set(catalog.map((property) => property.city))) {
+    const names = sampleBuilders[city] || ["Square Homes"];
+    catalog
+      .filter(
+        (property) =>
+          property.city === city &&
+          property.seller === "Builder" &&
+          builderMayList(property),
+      )
+      .forEach((property, index) =>
+        buildersById.set(property.id, names[index % names.length]),
+      );
+  }
+  return buildersById;
 }
 
 export const developerFor = (property) =>
-  property.developer || buildersById.get(property.id) || null;
+  property.developer || builders().get(property.id) || null;
 
 export function orderedLocalities(city, localities) {
   const order = featuredAreas[city] || [];

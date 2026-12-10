@@ -1,10 +1,16 @@
 // Prototype only. A production API must authorize every exact-location response.
 // Keep precise coordinates out of public listing records and public map projections.
 // Dev/test fixtures are excluded by Vite's production branch elimination.
+import { backendEnabled } from "./supabase";
+import * as remote from "./backend";
+// With Supabase, exact pins arrive only through the authorized get_listing_location call.
 const exactLocations =
-  import.meta.env.DEV || import.meta.env.MODE === "test"
+  (import.meta.env.DEV || import.meta.env.MODE === "test") && !backendEnabled
     ? (await import("../../private/demo-locations.json")).default
     : {};
+// Demo builds without a backend point unknown private pins at Null Island instead of leaking them.
+const missingPoint = () =>
+  import.meta.env.PROD && !backendEnabled ? [0, 0] : null;
 const privateApprox = new Map();
 export function approximatePoint(point, radiusM = 500) {
   const angle = Math.random() * Math.PI * 2;
@@ -59,7 +65,7 @@ export function exactLocation(p, requests = currentAccess, now = Date.now()) {
   if (isLocationLocked(p, requests, now)) return null;
   // Production samples deliberately point at Null Island: this is a local demo, not authorization.
   const entry = exactLocations[p.id];
-  const point = entry?.point || entry || (import.meta.env.PROD ? [0, 0] : null);
+  const point = entry?.point || entry || missingPoint();
   return Array.isArray(point) &&
     point.length === 2 &&
     point.every(Number.isFinite)
@@ -90,7 +96,22 @@ function vault() {
     open.onerror = () => reject(open.error);
   });
 }
+/** Fetch exact pins the server allows this viewer to see (own listings, live approvals). */
+export async function loadRemoteLocations(ids) {
+  const unique = [...new Set(ids.map(String))];
+  const results = await Promise.allSettled(
+    unique.map((id) => remote.fetchExactLocation(id)),
+  );
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled" && r.value) exactLocations[unique[i]] = r.value;
+    else if (r.status === "fulfilled") delete exactLocations[unique[i]];
+  });
+}
+export function forgetExactLocations() {
+  for (const key of Object.keys(exactLocations)) delete exactLocations[key];
+}
 export async function restoreExactLocations() {
+  if (backendEnabled) return;
   try {
     const db = await vault();
     await new Promise((resolve, reject) => {
@@ -113,7 +134,15 @@ export async function restoreExactLocations() {
     /* Seeded locations remain available; fail closed for missing private records. */
   }
 }
-export async function registerExactLocation(id, point, radiusM = 500) {
+export async function registerExactLocation(id, point, radiusM = 500, boundary) {
+  if (backendEnabled) {
+    // The server stores the pin privately and computes its own approximate point.
+    remote.stagePrivateDetails(id, { point: point.map(Number), boundary });
+    const approx = privateApprox.get(id) || approximatePoint(point, radiusM);
+    privateApprox.set(id, approx);
+    exactLocations[id] = { point: point.map(Number), approx, boundary };
+    return [...approx];
+  }
   const value = {
     point: point.map(Number),
     approx: privateApprox.get(id) || approximatePoint(point, radiusM),
@@ -151,8 +180,7 @@ export function getExactLocation(listingId, viewerId) {
     (r) => r.propertyId === listingId && r.viewerId === viewerId,
   );
   if (accessStatus(request) !== "approved") return null;
-  const value =
-    exactLocations[listingId] || (import.meta.env.PROD ? [0, 0] : null);
+  const value = exactLocations[listingId] || missingPoint();
   return value?.point
     ? [...value.point]
     : Array.isArray(value)

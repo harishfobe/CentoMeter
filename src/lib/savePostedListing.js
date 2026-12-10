@@ -5,6 +5,8 @@ import {
 } from "../PropertyModel";
 import { registerExactLocation } from "./locationAccess";
 import { updateStore } from "./agentStore";
+import { stagePrivateDetails } from "./backend";
+import { backendEnabled } from "./supabase";
 export async function savePostedListing({
   data: d,
   agent,
@@ -22,10 +24,17 @@ export async function savePostedListing({
     : d.id || editing?.id || Date.now();
   let listing = { ...d, city: pinCity, id };
   if (agent) {
+    if (backendEnabled)
+      stagePrivateDetails(id, {
+        address: d.address,
+        contactPhone: d.contactPhone,
+        whatsapp: d.whatsapp,
+      });
     const approx = await registerExactLocation(
       id,
       d.location,
       d.shareDefault?.radiusM || 500,
+      d.boundary,
     );
     const normalized = normalizePostedListing(listing, agent.name);
     listing = {
@@ -61,7 +70,8 @@ export async function savePostedListing({
   const result = await saveListings(next);
   if (!result.ok)
     throw new Error(
-      "Device storage is full. Remove an old listing or free space and retry.",
+      result.error ||
+        "Device storage is full. Remove an old listing or free space and retry.",
     );
   if (agent)
     updateStore((s) => ({

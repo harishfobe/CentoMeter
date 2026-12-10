@@ -41,11 +41,11 @@ export default function RequestLocationSheet({
       ) : (
         <form
           className="form-stack"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             try {
-              requestLocation(
+              await requestLocation(
                 p,
                 {
                   name: f.get("name"),

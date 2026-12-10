@@ -1,5 +1,4 @@
-import agents from "../data/agents.json";
-import listings from "../data/agentListings.json";
+import { agents, agentListings as listings } from "./catalog";
 import { sortProperties } from "../PropertyModel";
 import { landPrice } from "../JourneyUX";
 import { matchesPossessionFilter } from "../listingFit";

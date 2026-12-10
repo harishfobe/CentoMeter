@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readLocal } from "./Discovery";
+import { backendEnabled, supabase } from "./lib/supabase";
+import {
+  fetchMyListings,
+  saveMyListings,
+  setSessionUser,
+  isRealUser,
+} from "./lib/backend";
+import { reloadCatalog } from "./lib/catalog";
 import {
   migrateDraftPhotos,
   restoreListings,
@@ -7,7 +15,7 @@ import {
   hasPhotoRestoreFailure,
 } from "./PhotoStorage";
 
-export default function useListingStorage(onProblem) {
+function useDeviceListingStorage(onProblem) {
   const [drafts, setState] = useState(() => {
     const value = readLocal("centometer-listings", []);
     return Array.isArray(value) ? value : [];
@@ -114,4 +122,80 @@ export default function useListingStorage(onProblem) {
     return () => clearTimeout(timer.current);
   }, [drafts, ready, write]);
   return { drafts, setDrafts, ready, saveListings };
+}
+
+/** Supabase mode: "drafts" are the signed-in owner's listings stored on the server. */
+function useServerListingStorage(onProblem, profileName) {
+  const [drafts, setState] = useState([]);
+  const [ready, setReady] = useState(false);
+  const latest = useRef([]);
+  const synced = useRef([]);
+  const report = useRef(onProblem);
+  report.current = onProblem;
+  const queue = useRef(Promise.resolve());
+
+  const load = useCallback(async () => {
+    try {
+      const rows = isRealUser() ? await fetchMyListings() : [];
+      latest.current = rows;
+      synced.current = rows;
+      setState(rows);
+    } catch (error) {
+      report.current?.(error.message);
+    } finally {
+      setReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event)) return;
+      setSessionUser(session?.user);
+      // Supabase advises not awaiting its own calls inside this callback.
+      setTimeout(load, 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [load]);
+
+  const setDrafts = useCallback((value) => {
+    const next = typeof value === "function" ? value(latest.current) : value;
+    latest.current = next;
+    setState(next);
+  }, []);
+
+  const saveListings = useCallback(async (next) => {
+    const job = queue.current.then(async () => {
+      try {
+        const saved = await saveMyListings(next, synced.current, profileName?.current);
+        synced.current = saved;
+        latest.current = saved;
+        setState(saved);
+        void reloadCatalog();
+        return { ok: true, photosSaved: true };
+      } catch (error) {
+        report.current?.(error.message);
+        return { ok: false, photosSaved: false, error: error.message };
+      }
+    });
+    queue.current = job.catch(() => {});
+    return job;
+  }, []);
+
+  // Deletions and status edits made through setDrafts are pushed after a short pause.
+  useEffect(() => {
+    if (!ready || drafts === synced.current) return;
+    const snapshot = drafts;
+    const timer = setTimeout(() => {
+      if (latest.current === snapshot) void saveListings(snapshot);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [drafts, ready, saveListings]);
+
+  return { drafts, setDrafts, ready, saveListings };
+}
+
+export default function useListingStorage(onProblem, profileName) {
+  return backendEnabled
+    ? useServerListingStorage(onProblem, profileName)
+    : useDeviceListingStorage(onProblem);
 }
