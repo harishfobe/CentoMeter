@@ -8,6 +8,7 @@ import {
 } from "./supabase";
 import {
   agentFromRow,
+  agentSelect,
   listingFromRow,
   listingSelect,
   listingToRow,
@@ -40,14 +41,13 @@ export async function currentSession() {
   return data.session;
 }
 
-/** Make sure there is a session; falls back to an anonymous guest session when enabled. */
+/** Actions with per-person limits need a real account (guest sessions can't use them). */
 export async function ensureSession(action = "continue") {
   const session = await currentSession();
-  if (session) return session.user;
-  const { data, error } = await supabase.auth.signInAnonymously();
-  if (error || !data?.user) throw new Error(`Sign in to ${action}.`);
-  currentUser = data.user;
-  return data.user;
+  if (session?.user && !session.user.is_anonymous) return session.user;
+  const error = new Error(`Sign in to ${action}.`);
+  error.needsSignIn = true;
+  throw error;
 }
 
 export const isRealUser = (user = currentUser) => !!user && !user.is_anonymous;
@@ -158,7 +158,7 @@ export async function loadAccount() {
   if (!isRealUser(user)) return null;
   const [profile, agent] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-    supabase.from("agents").select("*").eq("user_id", user.id).maybeSingle(),
+    supabase.rpc("my_agent").maybeSingle(),
   ]);
   const row = must(profile, "Could not load your profile.");
   if (!row) return null;
@@ -242,11 +242,12 @@ export async function uploadPhotos(listingId, photos = []) {
       const upload = await supabase.storage
         .from(PHOTO_BUCKET)
         .upload(path, blob, {
-          upsert: true,
+          // Paths are content hashes, so an existing file is the same photo.
+          upsert: false,
           contentType: blob.type || "image/jpeg",
           cacheControl: "31536000",
         });
-      if (upload.error)
+      if (upload.error && !/exists|duplicate/i.test(upload.error.message || ""))
         throw new Error(
           friendlyError(upload.error, "A photo could not be uploaded."),
         );
@@ -260,12 +261,10 @@ export async function uploadAvatar(dataUrl) {
   if (!dataUrl || !/^(data:|blob:)/.test(dataUrl)) return dataUrl || "";
   const blob = await dataUrlToBlob(dataUrl);
   const path = `${currentUser.id}/avatar-${Date.now()}.${blob.type === "image/png" ? "png" : "jpg"}`;
-  const upload = await supabase.storage
-    .from(AVATAR_BUCKET)
-    .upload(path, blob, {
-      upsert: true,
-      contentType: blob.type || "image/jpeg",
-    });
+  const upload = await supabase.storage.from(AVATAR_BUCKET).upload(path, blob, {
+    upsert: false,
+    contentType: blob.type || "image/jpeg",
+  });
   if (upload.error)
     throw new Error(
       friendlyError(upload.error, "Your photo could not be uploaded."),
@@ -289,7 +288,9 @@ async function selectAll(build) {
 
 export async function fetchCatalog() {
   const [agentRows, listingRows] = await Promise.all([
-    selectAll(() => supabase.from("agents").select("*").order("joined_at")),
+    selectAll(() =>
+      supabase.from("agents").select(agentSelect).order("joined_at"),
+    ),
     selectAll(() =>
       supabase
         .from("listings")
@@ -321,6 +322,7 @@ export function stagePrivateDetails(id, details) {
 function draftFromRow(row, priv) {
   const shown = listingFromRow(row);
   if (row.agent_id) {
+    // The exact pin stays out of the draft; saving re-sends private details only when staged.
     return {
       ...shown,
       shareDefault: shown.privacy,
@@ -331,7 +333,6 @@ function draftFromRow(row, priv) {
   return {
     ...d,
     id: row.id,
-    ownerId: row.owner_id,
     title: row.title,
     type: d.type || row.type,
     intent: row.mode,
@@ -365,11 +366,7 @@ function draftFromRow(row, priv) {
 export async function fetchMyListings() {
   if (!isRealUser()) return [];
   const rows = must(
-    await supabase
-      .from("listings")
-      .select(listingSelect)
-      .eq("owner_id", currentUser.id)
-      .order("posted_at", { ascending: false }),
+    await supabase.rpc("my_listings").select(listingSelect),
     "Your listings could not be loaded.",
   );
   const ids = rows.map((r) => r.id);
@@ -463,21 +460,23 @@ export async function saveMyListings(next, previous, profileName) {
       await supabase.from("listings").upsert(row),
       "Your listing could not be saved.",
     );
-    must(
-      await supabase.from("listing_private").upsert(privateFromDraft(record)),
-      "Your listing’s private details could not be saved.",
-    );
+    // Agent drafts never carry the exact pin, so only write private details that were
+    // staged by the posting flow; owner drafts carry their own pin and numbers.
+    if (
+      pendingPrivate.has(String(d.id)) ||
+      (!d.agentId && Array.isArray(d.location))
+    )
+      must(
+        await supabase.from("listing_private").upsert(privateFromDraft(record)),
+        "Your listing’s private details could not be saved.",
+      );
     pendingPrivate.delete(String(d.id));
     saved.push(record);
   }
   const removed = [...before.keys()].filter((id) => !keep.has(id));
   if (removed.length)
     must(
-      await supabase
-        .from("listings")
-        .delete()
-        .in("id", removed)
-        .eq("owner_id", currentUser.id),
+      await supabase.from("listings").delete().in("id", removed),
       "A listing could not be removed.",
     );
   return saved;
@@ -605,14 +604,12 @@ export async function syncNotes(prev = {}, next = {}) {
   );
   if (changed.length)
     must(
-      await supabase
-        .from("listing_notes")
-        .upsert(
-          changed.map(([listing_id, note]) => ({
-            listing_id,
-            note: String(note).slice(0, 2000),
-          })),
-        ),
+      await supabase.from("listing_notes").upsert(
+        changed.map(([listing_id, note]) => ({
+          listing_id,
+          note: String(note).slice(0, 2000),
+        })),
+      ),
       "Your note could not be saved.",
     );
   if (cleared.length)
@@ -680,31 +677,35 @@ export async function syncSavedSearches(prev = [], next = []) {
   const prevKeys = new Set(prev.map(key));
   const nextKeys = new Set(next.map(key));
   const added = next.filter((s) => !prevKeys.has(key(s)));
-  const removed = prev.filter(
-    (s) => !nextKeys.has(key(s)) && typeof s.id === "string",
-  );
+  const removed = prev.filter((s) => !nextKeys.has(key(s)));
+  const byName = removed
+    .filter((s) => typeof s.id !== "string")
+    .map((s) => s.name);
+  if (byName.length)
+    must(
+      await supabase.from("saved_searches").delete().in("name", byName),
+      "Search could not be removed.",
+    );
   for (const s of added) {
     const { id, name, alerts, ...params } = s;
     void id;
     must(
-      await supabase
-        .from("saved_searches")
-        .insert({
-          name: String(name || "Saved search").slice(0, 80),
-          params,
-          alerts: alerts !== false,
-        }),
+      await supabase.from("saved_searches").insert({
+        name: String(name || "Saved search").slice(0, 80),
+        params,
+        alerts: alerts !== false,
+      }),
       "Search could not be saved.",
     );
   }
-  if (removed.length)
+  if (removed.some((s) => typeof s.id === "string"))
     must(
       await supabase
         .from("saved_searches")
         .delete()
         .in(
           "id",
-          removed.map((s) => s.id),
+          removed.filter((s) => typeof s.id === "string").map((s) => s.id),
         ),
       "Search could not be removed.",
     );
@@ -831,26 +832,22 @@ export async function fetchContact(listingId) {
 
 export async function reportListing(listingId, reason, details) {
   await ensureSession("report a listing");
-  const result = await supabase
-    .from("listing_reports")
-    .insert({
-      listing_id: String(listingId),
-      reason: String(reason || "Other").slice(0, 200),
-      details: details || null,
-    });
+  const result = await supabase.from("listing_reports").insert({
+    listing_id: String(listingId),
+    reason: String(reason || "Other").slice(0, 200),
+    details: details || null,
+  });
   if (result.error?.code === "23505") return; // Already reported by this person.
   must(result, "Your report could not be sent.");
 }
 
 export async function reportAgent(agentId, reason, details) {
   await ensureSession("report an agent");
-  const result = await supabase
-    .from("agent_reports")
-    .insert({
-      agent_id: agentId,
-      reason: String(reason || "Other").slice(0, 200),
-      details: details || null,
-    });
+  const result = await supabase.from("agent_reports").insert({
+    agent_id: agentId,
+    reason: String(reason || "Other").slice(0, 200),
+    details: details || null,
+  });
   if (result.error?.code === "23505") return;
   must(result, "Your report could not be sent.");
 }

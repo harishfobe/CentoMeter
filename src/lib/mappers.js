@@ -2,7 +2,6 @@
 
 const LISTING_COLUMNS = [
   "id",
-  "owner_id",
   "agent_id",
   "mode",
   "type",
@@ -38,6 +37,30 @@ const LISTING_COLUMNS = [
   "updated_at",
 ];
 export const listingSelect = LISTING_COLUMNS.join(",");
+
+// Public agent columns (user_id is deliberately not readable through the API).
+export const agentSelect = [
+  "id",
+  "handle",
+  "name",
+  "avatar_url",
+  "instagram_url",
+  "bio",
+  "city",
+  "service_areas",
+  "languages",
+  "specialties",
+  "experience_years",
+  "verified",
+  "verified_at",
+  "whatsapp",
+  "response_time_mins",
+  "joined_at",
+  "cover_tone",
+  "closed_deals",
+  "rera_agent_no",
+  "is_sample",
+].join(",");
 
 const CORE_KEYS = new Set([
   "id",

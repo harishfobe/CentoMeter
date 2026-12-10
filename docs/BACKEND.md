@@ -20,7 +20,7 @@ filename order. `supabase/seed.sql` loads the demo agents and listings for a fre
 | --- | --- | --- |
 | `profiles` | Name, email, phone, photo, role (`user`/`agent`/`admin`), plan | The person, admins |
 | `agents` | Public agent profile | Everyone |
-| `listings` | Every listing. Owner listings carry their public pin; agent listings only an offset point when the agent chose “radius” | Everyone (live statuses); owners see their archived ones |
+| `listings` | Every listing. Owner listings carry their public pin; agent listings only an offset point when the agent chose “radius” | Everyone (live statuses), without the owner’s account id; owners load their own through `my_listings()` |
 | `listing_private` | Exact pin, boundary, address, phone numbers | The listing owner only |
 | `saved_listings`, `collections`, `collection_items`, `listing_notes`, `saved_searches`, `recent_views`, `agent_follows` | Buyer data | The person only |
 | `location_requests`, `visit_requests` | Leads | The buyer and the agent/owner they are for |
@@ -34,7 +34,10 @@ Rules the database enforces (not the app):
 - Phone numbers are returned only by `get_listing_contact`, to signed-in people, for at most
   60 listings a day.
 - Location requests: one active per listing, 24 hours after a decline or revocation, five a day.
-- Plans: free accounts keep 1 active listing, the agent plan 100. People cannot change their
+- Contact numbers, location and visit requests, and reports need a real account; guest
+  (anonymous) sessions can't use them.
+- Plans: free accounts keep 1 active listing, the agent plan 100. Listings marked sold or
+  rented in the last 30 days still count. People cannot change their
   own role, plan, verified badge, featured flag or sample flag.
 
 The Supabase security advisor lists the API functions (`request_location`, `get_listing_contact`,
@@ -53,8 +56,7 @@ These settings cannot be made from migrations:
    Cloud, add `https://phspemzjpdgipnicgqft.supabase.co/auth/v1/callback` as a redirect URI.
 4. **Authentication → Emails → SMTP**: add your own SMTP sender before launch; the built-in
    sender is rate-limited and meant for testing.
-5. Optional: **Authentication → Sign In / Providers → Allow anonymous sign-ins** lets people
-   send a location or visit request without creating an account. Turn on CAPTCHA with it.
+5. **Authentication → Attack Protection**: turn on CAPTCHA for sign-up and sign-in.
 
 ## Admin tasks
 
