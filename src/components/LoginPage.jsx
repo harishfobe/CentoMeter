@@ -2,6 +2,16 @@ import React, { useState } from "react";
 import { Eye, EyeOff, Lock, Mail, Smartphone, User } from "lucide-react";
 import { indianMobile } from "../PropertyModel";
 import { publicAsset } from "../lib/publicAsset";
+import { backendEnabled } from "../lib/supabase";
+import {
+  sendPasswordReset,
+  sendPhoneCode,
+  setNewPassword,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+  verifyPhoneCode,
+} from "../lib/backend";
 
 export const SAMPLE_ACCOUNT = {
   name: "Aarav Sharma",
@@ -12,7 +22,8 @@ export const SAMPLE_ACCOUNT = {
 const emailOk = (value) => /^\S+@\S+\.\S+$/.test(value.trim());
 
 function nameFromEmail(email) {
-  if (email.trim().toLowerCase() === SAMPLE_ACCOUNT.email) return SAMPLE_ACCOUNT.name;
+  if (email.trim().toLowerCase() === SAMPLE_ACCOUNT.email)
+    return SAMPLE_ACCOUNT.name;
   const local = email
     .split("@")[0]
     .replace(/[._-]+/g, " ")
@@ -54,18 +65,32 @@ function GoogleMark() {
   );
 }
 
-function TextField({ id, label, icon, type = "text", action, prefix, ...props }) {
+function TextField({
+  id,
+  label,
+  icon,
+  type = "text",
+  action,
+  prefix,
+  ...props
+}) {
   return (
     <div className="login-input">
       {icon}
       {prefix}
-      <input id={id} aria-label={label} placeholder={label} type={type} {...props} />
+      <input
+        id={id}
+        aria-label={label}
+        placeholder={label}
+        type={type}
+        {...props}
+      />
       {action}
     </div>
   );
 }
 
-export default function LoginPage({ onSignIn }) {
+export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
   const [mode, setMode] = useState("sign-in");
   const [signInWith, setSignInWith] = useState("email");
   const [name, setName] = useState("");
@@ -83,6 +108,20 @@ export default function LoginPage({ onSignIn }) {
   const [busy, setBusy] = useState(false);
   const creating = mode === "create";
   const phoneSignIn = !creating && signInWith === "phone";
+  // With Supabase, phone log-in is a one-time code only, so it needs no password.
+  const usesPassword = !(backendEnabled && phoneSignIn);
+
+  const run = async (task) => {
+    setBusy(true);
+    setError("");
+    try {
+      await task();
+    } catch (err) {
+      setError(err?.message || "Something went wrong. Please retry.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const switchMode = () => {
     setMode(creating ? "sign-in" : "create");
@@ -96,6 +135,15 @@ export default function LoginPage({ onSignIn }) {
   };
 
   const sendCode = () => {
+    if (backendEnabled) {
+      void run(async () => {
+        await sendPhoneCode(phone, { role, name: name.trim() });
+        setOtp("");
+        setStep("otp");
+        setNotice("We sent a 6-digit code by SMS.");
+      });
+      return;
+    }
     const next = makeCode();
     setCode(next);
     setOtp("");
@@ -125,7 +173,7 @@ export default function LoginPage({ onSignIn }) {
       setError("Enter a valid 10-digit Indian mobile number.");
       return;
     }
-    if (password.length < 8) {
+    if (usesPassword && password.length < 8) {
       setError("Use at least 8 characters for the password.");
       return;
     }
@@ -134,6 +182,35 @@ export default function LoginPage({ onSignIn }) {
       return;
     }
     setError("");
+    if (backendEnabled) {
+      if (creating) {
+        void run(async () => {
+          const { needsConfirmation } = await signUpWithEmail({
+            name,
+            email: trimmedEmail,
+            password,
+            phone: mobile,
+            role,
+          });
+          if (needsConfirmation) {
+            setMode("sign-in");
+            setPassword("");
+            setConfirm("");
+            setNotice(
+              "Check your email and tap the link to finish signing up.",
+            );
+          } else onSignIn({ role });
+        });
+      } else if (phoneSignIn) {
+        sendCode();
+      } else {
+        void run(async () => {
+          await signInWithEmail(trimmedEmail, password);
+          onSignIn({ role });
+        });
+      }
+      return;
+    }
     if (creating) {
       setPhone(mobile);
       sendCode();
@@ -153,6 +230,13 @@ export default function LoginPage({ onSignIn }) {
     if (busy) return;
     if (!/^\d{6}$/.test(otp)) {
       setError("Enter the 6-digit code.");
+      return;
+    }
+    if (backendEnabled) {
+      void run(async () => {
+        await verifyPhoneCode(phone, otp);
+        onSignIn({ role });
+      });
       return;
     }
     if (otp !== code) {
@@ -198,8 +282,76 @@ export default function LoginPage({ onSignIn }) {
     />
   );
 
+  if (recovery)
+    return (
+      <section className="login-page" aria-label="Set a new password">
+        <h1 className="sr-only">Set a new password</h1>
+        <img
+          className="login-logo"
+          src={publicAsset("/centometer-header-logo.png")}
+          alt="CentoMeter"
+          width="1113"
+          height="605"
+        />
+        <form
+          className="login-form"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (busy) return;
+            if (password.length < 8) {
+              setError("Use at least 8 characters for the password.");
+              return;
+            }
+            if (confirm !== password) {
+              setError("Those passwords don’t match.");
+              return;
+            }
+            void run(async () => {
+              await setNewPassword(password);
+              onRecovered?.();
+            });
+          }}
+        >
+          <p className="login-otp-copy">Choose a new password</p>
+          <TextField
+            label="New password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            value={password}
+            icon={<Lock size={18} aria-hidden="true" />}
+            action={reveal}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <TextField
+            label="Confirm password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            value={confirm}
+            icon={<Lock size={18} aria-hidden="true" />}
+            onChange={(event) => setConfirm(event.target.value)}
+          />
+          {error ? (
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+          ) : null}
+          <button
+            className="primary login-submit"
+            type="submit"
+            disabled={busy}
+          >
+            {busy ? "Saving…" : "Save password"}
+          </button>
+        </form>
+      </section>
+    );
+
   return (
-    <section className="login-page" aria-label={creating ? "Sign up" : "Log in"}>
+    <section
+      className="login-page"
+      aria-label={creating ? "Sign up" : "Log in"}
+    >
       <h1 className="sr-only">
         {step === "otp" ? "Verify phone" : creating ? "Sign up" : "Log in"}
       </h1>
@@ -213,7 +365,9 @@ export default function LoginPage({ onSignIn }) {
       {step === "otp" ? (
         <form className="login-form" onSubmit={verify} noValidate>
           <p className="login-otp-copy">Verify your number</p>
-          <p className="login-otp-phone">Code for +91 {maskPhone(indianMobile(phone) || phone)}</p>
+          <p className="login-otp-phone">
+            Code for +91 {maskPhone(indianMobile(phone) || phone)}
+          </p>
           <TextField
             label="One-time code"
             inputMode="numeric"
@@ -221,18 +375,28 @@ export default function LoginPage({ onSignIn }) {
             maxLength={6}
             value={otp}
             icon={<Lock size={18} aria-hidden="true" />}
-            onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+            onChange={(event) =>
+              setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
+            }
           />
           {error ? (
             <p role="alert" className="form-error">
               {error}
             </p>
           ) : null}
-          <button className="primary login-submit" type="submit" disabled={busy}>
+          <button
+            className="primary login-submit"
+            type="submit"
+            disabled={busy}
+          >
             {busy ? "Verifying…" : "Verify"}
           </button>
           <div className="login-forgot-row">
-            <button type="button" className="login-alt" onClick={() => setStep("details")}>
+            <button
+              type="button"
+              className="login-alt"
+              onClick={() => setStep("details")}
+            >
               Edit number
             </button>
             <button type="button" className="login-forgot" onClick={sendCode}>
@@ -282,16 +446,18 @@ export default function LoginPage({ onSignIn }) {
             />
           )}
           {creating ? phoneField : null}
-          <TextField
-            id="login-password"
-            label="Password"
-            type={showPassword ? "text" : "password"}
-            autoComplete={creating ? "new-password" : "current-password"}
-            value={password}
-            icon={<Lock size={18} aria-hidden="true" />}
-            action={reveal}
-            onChange={(event) => setPassword(event.target.value)}
-          />
+          {usesPassword && (
+            <TextField
+              id="login-password"
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={creating ? "new-password" : "current-password"}
+              value={password}
+              icon={<Lock size={18} aria-hidden="true" />}
+              action={reveal}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          )}
           {creating && (
             <TextField
               label="Confirm password"
@@ -318,11 +484,26 @@ export default function LoginPage({ onSignIn }) {
                 <button
                   type="button"
                   className="login-forgot"
-                  onClick={() =>
-                    setNotice(
-                      "This preview doesn’t store a password. Log in with any password of at least 8 characters.",
-                    )
-                  }
+                  onClick={() => {
+                    if (!backendEnabled) {
+                      setNotice(
+                        "This preview doesn’t store a password. Log in with any password of at least 8 characters.",
+                      );
+                      return;
+                    }
+                    if (!emailOk(email)) {
+                      setError(
+                        "Enter your email first, then tap Forgot password.",
+                      );
+                      return;
+                    }
+                    void run(async () => {
+                      await sendPasswordReset(email);
+                      setNotice(
+                        "We emailed you a link to reset your password.",
+                      );
+                    });
+                  }}
                 >
                   Forgot password?
                 </button>
@@ -334,8 +515,20 @@ export default function LoginPage({ onSignIn }) {
               {error}
             </p>
           ) : null}
-          <button className="primary login-submit" type="submit" disabled={busy}>
-            {busy ? "Signing in…" : creating ? "Sign up" : "Log in"}
+          <button
+            className="primary login-submit"
+            type="submit"
+            disabled={busy}
+          >
+            {busy
+              ? creating
+                ? "Creating account…"
+                : "Signing in…"
+              : creating
+                ? "Sign up"
+                : backendEnabled && phoneSignIn
+                  ? "Send code"
+                  : "Log in"}
           </button>
         </form>
       )}
@@ -345,9 +538,14 @@ export default function LoginPage({ onSignIn }) {
           <button
             className="login-google"
             type="button"
-            onClick={() =>
-              setNotice("Google sign-in isn’t connected in this preview.")
-            }
+            disabled={busy}
+            onClick={() => {
+              if (!backendEnabled) {
+                setNotice("Google sign-in isn’t connected in this preview.");
+                return;
+              }
+              void run(() => signInWithGoogle(role));
+            }}
           >
             <GoogleMark />
             Continue with Google

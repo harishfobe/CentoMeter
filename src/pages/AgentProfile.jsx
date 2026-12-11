@@ -1,4 +1,6 @@
 import { ArrowUpRight, Compass, Flag } from "lucide-react";
+import { backendEnabled } from "../lib/supabase";
+import { reportAgent as sendAgentReport } from "../lib/backend";
 import Empty from "../components/Empty";
 import { mergeListings } from "../lib/agents";
 import useExpiryTick from "../lib/useExpiryTick";
@@ -341,23 +343,30 @@ export default function AgentProfile({
           <Flag size={15} aria-hidden="true" />
           Report agent
         </button>
-        <p className="fine-print">Location gating is simulated</p>
+        {!backendEnabled && (
+          <p className="fine-print">Location gating is simulated</p>
+        )}
       </footer>
       {reportAgent && (
         <Modal title="Report agent" onClose={() => setReportAgent(false)}>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
+              const reason = new FormData(e.currentTarget).get("reason");
+              if (backendEnabled) {
+                try {
+                  await sendAgentReport(a.id, reason);
+                  notifyAgent("Thanks. Our team will review this profile.");
+                  setReportAgent(false);
+                } catch (error) {
+                  notifyAgent(error.message);
+                }
+                return;
+              }
               updateStore((s) => ({
                 ...s,
-                reports: [
-                  ...s.reports,
-                  {
-                    agentId: a.id,
-                    reason: new FormData(e.currentTarget).get("reason"),
-                  },
-                ],
+                reports: [...s.reports, { agentId: a.id, reason }],
               }));
               notifyAgent("Report saved locally.");
               setReportAgent(false);

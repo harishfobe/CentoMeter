@@ -1,4 +1,6 @@
 import { ArrowUpRight, Copy, FileImage, MapPin, Play } from "lucide-react";
+import { backendEnabled } from "../../lib/supabase";
+import { reportListing } from "../../lib/backend";
 import CopyButton from "../CopyButton";
 import { StickyContactBar } from "../../MobileUI";
 import { ExitGate } from "../../lib/motionUi";
@@ -809,17 +811,24 @@ export default function ListingDetailSheet({
         <Modal title="Report listing" onClose={() => setReport(false)}>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
+              const reason = new FormData(e.currentTarget).get("reason");
+              if (backendEnabled) {
+                try {
+                  await reportListing(p.id, reason);
+                  notifyAgent("Thanks. Our team will review this listing.");
+                  setReport(false);
+                } catch (error) {
+                  notifyAgent(error.message);
+                }
+                return;
+              }
               updateStore((s) => ({
                 ...s,
                 reports: [
                   ...s.reports,
-                  {
-                    listingId: p.id,
-                    reason: new FormData(e.currentTarget).get("reason"),
-                    at: new Date().toISOString(),
-                  },
+                  { listingId: p.id, reason, at: new Date().toISOString() },
                 ],
               }));
               notifyAgent("Report saved locally.");
@@ -834,7 +843,9 @@ export default function ListingDetailSheet({
                 <option>Suspicious listing</option>
               </select>
             </label>
-            <button className="primary">Save report locally</button>
+            <button className="primary">
+              {backendEnabled ? "Send report" : "Save report locally"}
+            </button>
           </form>
         </Modal>
       )}
@@ -842,11 +853,11 @@ export default function ListingDetailSheet({
         <Modal title="Request site visit" onClose={() => setVisit(false)}>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const form = new FormData(e.currentTarget);
               try {
-                requestVisit(
+                await requestVisit(
                   p,
                   { name: form.get("name"), phone: form.get("phone") },
                   form.get("date"),

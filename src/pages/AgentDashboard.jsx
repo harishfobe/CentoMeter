@@ -5,9 +5,13 @@ import QRCode from "../components/agent/QRCode";
 import {
   decideRequest,
   decideVisit,
+  notifyAgent,
   updateStore,
   useAgentStore,
 } from "../lib/agentStore";
+import { backendEnabled } from "../lib/supabase";
+import { fetchAgentStats, updateListingFields } from "../lib/backend";
+import { upsertCatalogListing } from "../lib/catalog";
 import { accessStatus } from "../lib/locationAccess";
 import { agents, listings, mergeListings, responseLabel } from "../lib/agents";
 import { money } from "../PropertyModel";
@@ -55,10 +59,22 @@ function agentForProfile(profile) {
   );
 }
 
-export default function AgentDashboard({ onPost, onNavigate, profile }) {
+export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
   const s = useAgentStore();
-  const a = agentForProfile(profile);
-  const id = a.id;
+  // With Supabase the dashboard belongs to the signed-in agent's own profile only.
+  const a = backendEnabled ? agent : agentForProfile(profile);
+  const id = a?.id;
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    if (!backendEnabled || !id) return;
+    let live = true;
+    fetchAgentStats(90)
+      .then((result) => live && setStats(result.totals))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [id]);
   const [tab, setTab] = useState("Requests");
   const [filter, setFilter] = useState("requested");
   const [query, setQuery] = useState("");
@@ -81,7 +97,12 @@ export default function AgentDashboard({ onPost, onNavigate, profile }) {
     next.add(id);
     pendingRef.current = next;
     setPendingIds(next);
-    action();
+    try {
+      // Server actions return a promise; local ones finish immediately.
+      action()?.catch?.((error) => notifyAgent(error.message));
+    } catch (error) {
+      notifyAgent(error.message);
+    }
     timers.current.push(
       window.setTimeout(() => {
         if (!alive.current) return;
@@ -92,6 +113,12 @@ export default function AgentDashboard({ onPost, onNavigate, profile }) {
       }, 400),
     );
   };
+  if (!a)
+    return (
+      <section className="page agent-feature agent-desk">
+        <p className="desk-empty">Loading your agent profile…</p>
+      </section>
+    );
   const own = mergeListings(listings, s.customListings || []).filter(
     (p) => p.agentId === id,
   );
@@ -114,12 +141,12 @@ export default function AgentDashboard({ onPost, onNavigate, profile }) {
   const live = own.filter(
     (p) => !["sold", "rented"].includes(s.overrides[p.id]?.status || p.status),
   ).length;
-  const views = s.events.filter(
-    (e) => e.kind === "views" && e.agentId === id,
-  ).length;
-  const saves = s.events.filter(
-    (e) => e.kind === "saves" && e.agentId === id,
-  ).length;
+  const views = stats
+    ? stats.views || 0
+    : s.events.filter((e) => e.kind === "views" && e.agentId === id).length;
+  const saves = stats
+    ? stats.saves || 0
+    : s.events.filter((e) => e.kind === "saves" && e.agentId === id).length;
   const approvals = requests.filter((r) => r.status === "approved").length;
   const reply = responseLabel(a);
   const needle = query.toLowerCase();
@@ -133,7 +160,8 @@ export default function AgentDashboard({ onPost, onNavigate, profile }) {
       accessStatus(r) === filter &&
       buyerText(r.buyer, "name").toLowerCase().includes(needle),
   );
-  const alter = (p, patch) =>
+  const alter = (p, patch) => {
+    const previous = s.overrides[p.id];
     updateStore((store) => ({
       ...store,
       overrides: {
@@ -141,6 +169,17 @@ export default function AgentDashboard({ onPost, onNavigate, profile }) {
         [p.id]: { ...store.overrides[p.id], ...patch },
       },
     }));
+    if (!backendEnabled) return;
+    updateListingFields(p.id, patch)
+      .then((saved) => saved && upsertCatalogListing({ ...p, ...saved }))
+      .catch((error) => {
+        updateStore((store) => ({
+          ...store,
+          overrides: { ...store.overrides, [p.id]: previous },
+        }));
+        notifyAgent(error.message);
+      });
+  };
 
   return (
     <section className="page agent-feature agent-desk">
@@ -373,7 +412,8 @@ export default function AgentDashboard({ onPost, onNavigate, profile }) {
             <p className="desk-empty">No listings for this agent yet.</p>
           )}
           {own.map((p) => {
-            const status = s.overrides[p.id]?.status || p.status;
+            const raw = s.overrides[p.id]?.status || p.status;
+            const status = raw === "reserved" ? "under-offer" : raw;
             return (
               <article className="request-card desk-card" key={p.id}>
                 <div className="desk-card-top">

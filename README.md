@@ -21,6 +21,13 @@ Open the local URL printed by Vite. Stop the server with Ctrl+C.
 
 The app is mobile-only: touch devices open the app directly, while desktop browsers show the phone preview at the local URL. The preview offers 280–480 px widths and 100–200% text sizing; its Browse screen scrolls from the map preview to the list, and the dedicated Map screen supports full panning. Open `/mobile-preview.html` directly to return to the device frame. Sizing references are recorded in [docs/MOBILE-RESEARCH.md](./docs/MOBILE-RESEARCH.md).
 
+## Backend
+
+The app stores accounts, listings, photos, saved places and requests in Supabase. Production
+builds connect automatically; `npm run dev` uses bundled demo data unless you copy
+`.env.example` to `.env.local`. Setup, data model and admin tasks are in
+[docs/BACKEND.md](./docs/BACKEND.md).
+
 ## Build and preview
 
 ```sh

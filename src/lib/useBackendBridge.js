@@ -1,0 +1,354 @@
+// Connects App state to Supabase: session, account, saved data and leads.
+// Does nothing when the backend is not configured, so demo/test builds behave as before.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { backendEnabled, supabase } from "./supabase";
+import * as api from "./backend";
+import { reloadCatalog, upsertCatalogAgent, agentListings } from "./catalog";
+import {
+  hydrateFollows,
+  hydrateLeads,
+  hydrateSaved,
+  setViewer,
+  snapshot as agentSnapshot,
+} from "./agentStore";
+import { forgetExactLocations, loadRemoteLocations } from "./locationAccess";
+
+const EMPTY_PROFILE = { name: "", email: "", phone: "", photo: "" };
+
+/** Push changes of `value` to the server, diffing against the last value the server has. */
+function useServerSync(active, value, sync, onError) {
+  const synced = useRef(undefined);
+  const run = useRef(sync);
+  run.current = sync;
+  const fail = useRef(onError);
+  fail.current = onError;
+  useEffect(() => {
+    if (!active) synced.current = undefined;
+  }, [active]);
+  useEffect(() => {
+    if (!active || synced.current === undefined || synced.current === value)
+      return;
+    const prev = synced.current;
+    const timer = setTimeout(() => {
+      run.current(prev, value).then(
+        () => {
+          synced.current = value;
+        },
+        (error) => fail.current?.(error.message),
+      );
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [active, value]);
+  return useCallback((v) => {
+    synced.current = v;
+  }, []);
+}
+
+const union = (a = [], b = []) => [...new Set([...a, ...b])];
+
+export default function useBackendBridge({
+  saved,
+  setSaved,
+  notes,
+  setNotes,
+  collections,
+  setCollections,
+  savedSearches,
+  setSavedSearches,
+  recent,
+  setRecent,
+  agentState,
+  setProfile,
+  setAccountRole,
+  setSignedIn,
+  notify,
+  onRecovery,
+}) {
+  const [account, setAccount] = useState(null);
+  const [hydrated, setHydrated] = useState(false);
+  const [authReady, setAuthReady] = useState(!backendEnabled);
+  const [contacts, setContacts] = useState({});
+  const active = backendEnabled && hydrated;
+  const report = useCallback((message) => message && notify(message), [notify]);
+
+  const baseSaved = useServerSync(
+    active,
+    useMemo(
+      () => union(saved, agentState.saved).sort(),
+      [saved, agentState.saved],
+    ),
+    api.syncSaved,
+    report,
+  );
+  const baseNotes = useServerSync(active, notes, api.syncNotes, report);
+  const baseCollections = useServerSync(
+    active,
+    collections,
+    api.syncCollections,
+    report,
+  );
+  const baseSearches = useServerSync(
+    active,
+    savedSearches,
+    api.syncSavedSearches,
+    report,
+  );
+  const baseFollows = useServerSync(
+    active,
+    agentState.followed,
+    api.syncFollows,
+    report,
+  );
+
+  const refreshLeads = useCallback(async () => {
+    const leads = await api.fetchRequests();
+    hydrateLeads(leads);
+    const now = Date.now();
+    const me = api.sessionUser()?.id;
+    const unlocked = leads.requests
+      .filter(
+        (r) =>
+          r.viewerId === me &&
+          r.status === "approved" &&
+          Date.parse(r.expiresAt) > now,
+      )
+      .map((r) => r.propertyId);
+    const own = agentListings
+      .filter((p) => p.agentId && p.agentId === account?.agent?.id)
+      .map((p) => p.id);
+    forgetExactLocations();
+    await loadRemoteLocations([...unlocked, ...own]);
+  }, [account]);
+
+  const hydrate = useCallback(
+    async (user) => {
+      api.setSessionUser(user);
+      setViewer(user.id);
+      if (!api.isRealUser(user)) {
+        await refreshLeads().catch(() => {});
+        return;
+      }
+      let [acct, data] = await Promise.all([
+        api.loadAccount(),
+        api.loadUserData(),
+      ]);
+      // Google sign-in can't carry the chosen role, so finish an agent sign-up here.
+      let wantedRole = "";
+      try {
+        wantedRole = sessionStorage.getItem("centometer-oauth-role") || "";
+        sessionStorage.removeItem("centometer-oauth-role");
+      } catch {
+        /* No stored role: keep the account as it is. */
+      }
+      if (acct && wantedRole === "agent" && !acct.agent) {
+        const name =
+          acct.profile.name.length >= 2
+            ? acct.profile.name
+            : "CentoMeter agent";
+        const slug = (
+          name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ".")
+            .replace(/^\.|\.$/g, "") || "agent"
+        ).slice(0, 20);
+        try {
+          await api.becomeAgent({
+            handle: `${slug.length >= 3 ? slug : "agent"}.${user.id.slice(0, 4)}`,
+            name,
+            city: "Coimbatore",
+          });
+          acct = await api.loadAccount();
+        } catch (e) {
+          report(e.message);
+        }
+      }
+      if (acct) {
+        setAccount(acct);
+        setProfile(acct.profile);
+        setAccountRole(acct.role === "agent" || acct.agent ? "agent" : "user");
+        if (acct.agent) upsertCatalogAgent(acct.agent);
+      }
+      setSignedIn(true);
+      if (data) {
+        // Server data wins; anything saved on this device before sign-in is added to it.
+        baseSaved([...data.saved].sort());
+        baseNotes(data.notes);
+        baseCollections(data.collections);
+        baseSearches(data.savedSearches);
+        baseFollows(data.followed);
+        setSaved((local) => union(data.saved, local));
+        setNotes((local) =>
+          local && Object.keys(local).length ? { ...local, ...data.notes } : data.notes,
+        );
+        setCollections((local) => {
+          if (!local || !Object.keys(local).length) return data.collections;
+          const merged = { ...data.collections };
+          for (const [name, ids] of Object.entries(local || {}))
+            merged[name] = union(merged[name], ids);
+          return merged;
+        });
+        setSavedSearches((local) => {
+          const names = new Set(data.savedSearches.map((s) => s.name));
+          return [
+            ...data.savedSearches,
+            ...(local || []).filter((s) => !names.has(s.name)),
+          ];
+        });
+        setRecent((local) => union(data.recent, local).slice(0, 30));
+        const agentIds = new Set(agentListings.map((p) => String(p.id)));
+        hydrateSaved(data.saved.filter((id) => agentIds.has(String(id))));
+        hydrateFollows(data.followed);
+      }
+      setHydrated(true);
+      await refreshLeads().catch((e) => report(e.message));
+      void reloadCatalog();
+    },
+    [
+      refreshLeads,
+      report,
+      setAccountRole,
+      setCollections,
+      setNotes,
+      setProfile,
+      setRecent,
+      setSaved,
+      setSavedSearches,
+      setSignedIn,
+      baseSaved,
+      baseNotes,
+      baseCollections,
+      baseSearches,
+      baseFollows,
+    ],
+  );
+
+  const clear = useCallback(() => {
+    setHydrated(false);
+    setAccount(null);
+    setContacts({});
+    setSignedIn(false);
+    setAccountRole("user");
+    setProfile(EMPTY_PROFILE);
+    setSaved([]);
+    setNotes({});
+    setCollections({});
+    setSavedSearches([]);
+    setRecent([]);
+    hydrateLeads({ requests: [], visits: [] });
+    forgetExactLocations();
+  }, [
+    setAccountRole,
+    setCollections,
+    setNotes,
+    setProfile,
+    setRecent,
+    setSaved,
+    setSavedSearches,
+    setSignedIn,
+  ]);
+
+  const hydrateRef = useRef(hydrate);
+  hydrateRef.current = hydrate;
+  const clearRef = useRef(clear);
+  clearRef.current = clear;
+  const recoveryRef = useRef(onRecovery);
+  recoveryRef.current = onRecovery;
+
+  useEffect(() => {
+    if (!backendEnabled) return;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      // Run Supabase calls after the callback returns (avoids an auth lock deadlock).
+      setTimeout(() => {
+        if (event === "PASSWORD_RECOVERY") recoveryRef.current?.();
+        if (
+          event === "SIGNED_OUT" ||
+          (event === "INITIAL_SESSION" && !session)
+        ) {
+          api.setSessionUser(null);
+          clearRef.current();
+          setAuthReady(true);
+          return;
+        }
+        if (
+          ["INITIAL_SESSION", "SIGNED_IN", "USER_UPDATED"].includes(event) &&
+          session?.user
+        ) {
+          hydrateRef
+            .current(session.user)
+            .catch((e) => report(e.message))
+            .finally(() => setAuthReady(true));
+        }
+      }, 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [report]);
+
+  // Remember the most recent view on the server too.
+  const lastRecent = recent?.[0];
+  useEffect(() => {
+    if (active && lastRecent)
+      void api.recordRecentView(String(lastRecent)).catch(() => {});
+  }, [active, lastRecent]);
+
+  // Refresh requests when the person comes back to the tab, so replies show up.
+  useEffect(() => {
+    if (!backendEnabled) return;
+    const onFocus = () => {
+      if (api.sessionUser()) void refreshLeads().catch(() => {});
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [refreshLeads]);
+
+  const revealContact = useCallback(
+    async (p) => {
+      if (!backendEnabled || !p) return null;
+      try {
+        const contact = await api.fetchContact(p.id);
+        if (contact) setContacts((c) => ({ ...c, [p.id]: contact }));
+        if (!contact?.contactPhone && !contact?.whatsapp)
+          notify("Contact number not provided");
+        return contact;
+      } catch (e) {
+        notify(e.message);
+        return null;
+      }
+    },
+    [notify],
+  );
+
+  const withContact = useCallback(
+    (p) => (p && contacts[p.id] ? { ...p, ...contacts[p.id] } : p),
+    [contacts],
+  );
+
+  return {
+    enabled: backendEnabled,
+    active,
+    authReady,
+    account,
+    refreshLeads,
+    revealContact,
+    withContact,
+    hasContact: (p) =>
+      !backendEnabled ||
+      !!(p && (contacts[p.id] || p.contactPhone || p.whatsapp)),
+    async signOut() {
+      if (backendEnabled) await api.signOut();
+    },
+    async deleteAccount() {
+      if (backendEnabled) await api.deleteAccount();
+    },
+    async saveProfile(patch) {
+      if (!active) return;
+      await api.updateProfile(patch);
+    },
+    async savePhoto(dataUrl) {
+      if (!active) return dataUrl;
+      const url = dataUrl ? await api.uploadAvatar(dataUrl) : "";
+      await api.updateProfile({ photo: url });
+      return url;
+    },
+    agentStoreSnapshot: agentSnapshot,
+  };
+}

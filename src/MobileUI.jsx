@@ -213,9 +213,15 @@ function contactStatus(contact) {
 }
 
 /** Fixed dual-action contact bar for property and agent listing details. */
-export function StickyContactBar({ property, agent = null, className = "" }) {
+export function StickyContactBar({
+  property,
+  agent = null,
+  className = "",
+  onReveal,
+}) {
   if (!property) return null;
   const contact = resolveListingContact(property, agent);
+  const locked = onReveal && contact.whatsappNumber == null && !contact.callHref;
   const status = contactStatus(contact);
   return (
     <div
@@ -232,7 +238,16 @@ export function StickyContactBar({ property, agent = null, className = "" }) {
           </div>
         </div>
         <div className="sticky-contact-actions">
-          {contact.whatsappNumber != null ? (
+          {locked ? (
+            <button
+              type="button"
+              className="sticky-contact-whatsapp"
+              onClick={onReveal}
+            >
+              <WhatsAppGlyph />
+              <span>WhatsApp</span>
+            </button>
+          ) : contact.whatsappNumber != null ? (
             <WhatsAppLink
               className="sticky-contact-whatsapp"
               number={contact.whatsappNumber}
@@ -247,7 +262,16 @@ export function StickyContactBar({ property, agent = null, className = "" }) {
               <span>WhatsApp</span>
             </button>
           )}
-          {contact.callHref ? (
+          {locked ? (
+            <button
+              type="button"
+              className="sticky-contact-call"
+              aria-label="Show contact number"
+              onClick={onReveal}
+            >
+              <Phone size={20} aria-hidden="true" />
+            </button>
+          ) : contact.callHref ? (
             <a
               className="sticky-contact-call"
               href={contact.callHref}

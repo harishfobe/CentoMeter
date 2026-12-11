@@ -6,7 +6,7 @@ import "./styles/map-controls.css";
 import React, { useState, useEffect, useRef } from "react";
 import L from "leaflet";
 
-import agents from "./data/agents.json";
+import { agents } from "./lib/catalog";
 import {
   isLocationLocked,
   mapPoint,

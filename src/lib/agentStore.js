@@ -6,6 +6,8 @@ import {
   setAccessRequests,
   setAccessViewer,
 } from "./locationAccess";
+import { backendEnabled } from "./supabase";
+import * as remote from "./backend";
 let viewerId;
 try {
   viewerId = sessionStorage.getItem("centometer-buyer");
@@ -18,6 +20,28 @@ try {
 }
 export { viewerId };
 setAccessViewer(viewerId);
+/** Signed-in (or guest) Supabase user id replaces the per-tab viewer id. */
+export function setViewer(id) {
+  if (!id || id === viewerId) return;
+  viewerId = id;
+  setAccessViewer(id);
+  listeners.forEach((fn) => fn());
+}
+/** Replace leads with the server's copy after sign-in or a refresh. */
+export function hydrateLeads({ requests, visits }) {
+  state = { ...state, requests, visits };
+  setAccessRequests(state.requests);
+  listeners.forEach((fn) => fn());
+}
+export function hydrateFollows(followed) {
+  state = { ...state, followed: [...new Set([...state.followed, ...followed])] };
+  listeners.forEach((fn) => fn());
+}
+export function hydrateSaved(ids) {
+  state = { ...state, saved: [...new Set([...state.saved, ...ids])] };
+  listeners.forEach((fn) => fn());
+}
+const upsertBy = (rows, row) => [row, ...rows.filter((r) => r.id !== row.id)];
 const key = "centometer-agents-v2";
 const empty = {
   followed: [],
@@ -77,11 +101,19 @@ export function notifyAgent(message) {
       new CustomEvent("centometer-toast", { detail: message }),
     );
 }
-export function requestVisit(p, buyer, date) {
+export function requestVisit(p, buyer, date, extra) {
   const phone = indianMobile(buyer?.phone);
   if (!buyer?.name?.trim() || !phone || !/^\d{4}-\d{2}-\d{2}$/.test(date || ""))
     throw Error("Enter your name, a valid Indian mobile and a visit date.");
   if (!p?.id) throw Error("Choose a listing before requesting a visit.");
+  if (backendEnabled)
+    return remote
+      .requestVisitRemote(p, { name: buyer.name.trim(), phone }, date, extra)
+      .then((visit) => {
+        updateStore((s) => ({ ...s, visits: upsertBy(s.visits, visit) }));
+        notifyAgent("Site visit requested.");
+        return visit;
+      });
   const visit = {
     id: crypto.randomUUID(),
     propertyId: p.id,
@@ -97,6 +129,11 @@ export function requestVisit(p, buyer, date) {
   return visit;
 }
 export function decideVisit(id, status) {
+  if (backendEnabled)
+    return remote.decideVisitRemote(id, status).then((visit) => {
+      updateStore((s) => ({ ...s, visits: upsertBy(s.visits, visit) }));
+      return visit;
+    });
   updateStore((s) => ({
     ...s,
     visits: s.visits.map((v) => (v.id === id ? { ...v, status } : v)),
@@ -176,6 +213,13 @@ export function requestLocation(p, buyer, source = "direct") {
   if (!buyer?.name?.trim() || !phone || !buyer?.consent)
     throw Error("Enter your name, a valid Indian mobile and consent.");
   if (!p?.id) throw Error("Choose a listing before requesting its location.");
+  if (backendEnabled)
+    return remote
+      .requestLocationRemote(p, { ...buyer, name: buyer.name.trim(), phone }, source)
+      .then((request) => {
+        updateStore((s) => ({ ...s, requests: upsertBy(s.requests, request) }));
+        return request;
+      });
   const request = {
     id: crypto.randomUUID(),
     propertyId: p.id,
@@ -190,6 +234,11 @@ export function requestLocation(p, buyer, source = "direct") {
   return request;
 }
 export function decideRequest(id, status, hours = 24) {
+  if (backendEnabled)
+    return remote.decideRequestRemote(id, status, hours).then((request) => {
+      updateStore((s) => ({ ...s, requests: upsertBy(s.requests, request) }));
+      return request;
+    });
   updateStore((s) => ({
     ...s,
     requests: s.requests.map((r) =>
@@ -208,6 +257,7 @@ export function decideRequest(id, status, hours = 24) {
   }));
 }
 export function recordEvent(kind, agentId, source = "direct") {
+  if (backendEnabled) remote.recordAgentEvent(agentId, kind, source);
   if (kind === "views") {
     const sessionKey = "centometer-view:" + agentId;
     if (viewedAgents.has(agentId)) return;

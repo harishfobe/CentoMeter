@@ -106,8 +106,24 @@ export function SellerProfile({ p }) {
     </div>
   );
 }
-export function ContactButtons({ p }) {
+export function ContactButtons({ p, onReveal, revealHint }) {
   const links = listingContactLinks(p);
+  if (onReveal && !links.call && !links.whatsapp)
+    return (
+      <div className="direct-contact">
+        <div className="direct-contact-buttons">
+          <button type="button" className="contact-call" onClick={onReveal}>
+            <Phone size={17} />
+            Call Now
+          </button>
+          <button type="button" className="contact-whatsapp" onClick={onReveal}>
+            <WhatsAppIcon size={18} />
+            WhatsApp
+          </button>
+        </div>
+        {revealHint && <small className="contact-unavailable">{revealHint}</small>}
+      </div>
+    );
   return (
     <div className="direct-contact">
       <div className="direct-contact-buttons">

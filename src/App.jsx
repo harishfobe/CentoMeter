@@ -63,10 +63,21 @@ import ProfilePhoto, {
   profileInitials,
   readProfilePhoto,
 } from "./components/ProfilePhoto";
-import properties from "./data/properties.json";
-import agents from "./data/agents.json";
-import agentListings from "./data/agentListings.json";
-import { resetStore, useAgentStore, viewerId } from "./lib/agentStore";
+import {
+  properties,
+  agents,
+  agentListings,
+  useCatalog,
+} from "./lib/catalog";
+import {
+  resetStore,
+  useAgentStore,
+  viewerId,
+  requestVisit as recordVisitRequest,
+} from "./lib/agentStore";
+import { backendEnabled } from "./lib/supabase";
+import useBackendBridge from "./lib/useBackendBridge";
+import { reportListing, updateEmail } from "./lib/backend";
 import { openExternal } from "./lib/externalLink";
 import { publicAsset } from "./lib/publicAsset";
 import { AgentRequests, AgentSaved } from "./components/agent/AgentActivity";
@@ -216,6 +227,7 @@ const readSaved = () => {
   return Array.isArray(value) ? value : [];
 };
 function PropertySearch({ city, value, onChange, onSearch, inputRef }) {
+  const { version: catalogVersion } = useCatalog();
   const [searchHistory, setSearchHistory] = useState(() =>
     readLocal("centometer-search-history", []),
   );
@@ -240,7 +252,7 @@ function PropertySearch({ city, value, onChange, onSearch, inputRef }) {
       .filter((s) => nearText(`${s.name} ${s.locality}`, term))
       .filter((s, i, a) => a.findIndex((x) => x.name === s.name) === i)
       .slice(0, 6);
-  }, [city, value, searchHistory]);
+  }, [city, value, searchHistory, catalogVersion]);
   useEffect(() => {
     setExpanded(false);
     setActive(-1);
@@ -474,12 +486,13 @@ export default function App() {
   const returnTo = useRef({ route: "home", scroll: 0 });
   const restoreScroll = useRef(null);
   const mapViewport = useRef(null);
+  const profileNameRef = useRef("");
   const {
     drafts,
     setDrafts,
     ready: listingsReady,
     saveListings,
-  } = useListingStorage((message) => setToast(message));
+  } = useListingStorage((message) => setToast(message), profileNameRef);
   const [areaOnly, setAreaOnly] = useState(false);
   const [savedSearches, setSavedSearches] = useState(() =>
     readLocal("centometer-searches", []),
@@ -523,7 +536,8 @@ export default function App() {
   const [sort, setSort] = useState("recommended");
   const [resetKey, setResetKey] = useState(0);
   const [profile, setProfile] = useState(() => {
-    const session = readLocal("centometer-session", null);
+    // With Supabase the session comes from auth, never from device storage.
+    const session = backendEnabled ? null : readLocal("centometer-session", null);
     const stored = session?.signedIn === true ? session.profile : null;
     if (
       stored &&
@@ -540,19 +554,50 @@ export default function App() {
     return { name: "", email: "", phone: "", photo: "" };
   });
   const [signedIn, setSignedIn] = useState(
-    () => readLocal("centometer-session", null)?.signedIn === true,
+    () =>
+      !backendEnabled && readLocal("centometer-session", null)?.signedIn === true,
   );
   const [accountRole, setAccountRole] = useState(() =>
+    !backendEnabled &&
     readLocal("centometer-session", null)?.signedIn === true &&
     readLocal("centometer-session", null)?.role === "agent"
       ? "agent"
       : "user",
   );
   const [alerts, setAlerts] = useState(true);
+  profileNameRef.current = profile.name;
+  const catalog = useCatalog();
+  const backend = useBackendBridge({
+    saved,
+    setSaved,
+    notes,
+    setNotes,
+    collections,
+    setCollections,
+    savedSearches,
+    setSavedSearches,
+    recent,
+    setRecent,
+    agentState,
+    setProfile,
+    setAccountRole,
+    setSignedIn,
+    notify: setToast,
+    onRecovery: () => {
+      setPasswordRecovery(true);
+      location.hash = "login";
+    },
+  });
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
+  const myAgent = backend.account?.agent
+    ? agents.find((a) => a.id === backend.account.agent.id) ||
+      backend.account.agent
+    : null;
   const activePostingAgent =
     postingAgent ||
     (editing?.agentId ? agents.find((a) => a.id === editing.agentId) : null) ||
-    (signedIn && accountRole === "agent"
+    (backendEnabled && signedIn ? myAgent : null) ||
+    (!backendEnabled && signedIn && accountRole === "agent"
       ? agents.find(
           (a) =>
             a.name.toLowerCase() === profile.name.trim().toLowerCase() ||
@@ -645,15 +690,22 @@ export default function App() {
     writeLocal("centometer-session", { signedIn, profile, role: accountRole });
   }, [signedIn, profile, accountRole]);
   useEffect(() => {
+    if (!backend.authReady) return;
+    if (backendEnabled && route === "post" && !signedIn) {
+      loginReturn.current = "post";
+      if (location.hash !== "#login") location.hash = "login";
+      return;
+    }
     if (route !== "profile" || signedIn) return;
     loginReturn.current = "home";
     if (location.hash !== "#login") location.hash = "login";
-  }, [route, signedIn]);
+  }, [route, signedIn, backend.authReady]);
   useEffect(() => {
+    if (!backend.authReady) return;
     if (route !== "agent-dashboard" || accountRole === "agent") return;
     const next = signedIn ? "profile" : "login";
     if (location.hash !== "#" + next) location.hash = next;
-  }, [route, accountRole, signedIn]);
+  }, [route, accountRole, signedIn, backend.authReady]);
   const navigate = useCallback(
     (r) => {
       if (route === r) window.scrollTo(0, 0);
@@ -781,7 +833,8 @@ export default function App() {
           .map((d) => (d.agentId ? d : normalizePostedListing(d, profile.name)))
           .filter(Boolean),
       ).map((p) => (p.agentId ? { ...p, ...agentState.overrides[p.id] } : p)),
-    [drafts, profile.name, agentState.overrides],
+    // catalog.version: re-read the live catalog after Supabase reloads it.
+    [drafts, profile.name, agentState.overrides, catalog.version],
   );
   const candidates = useMemo(
     () =>
@@ -842,7 +895,21 @@ export default function App() {
     [resultItems, sort, priceUnit],
   );
   const chosen = filtered.find((p) => p.id === selected);
-  const detail = allProperties.find((p) => route === "property/" + p.id);
+  const detail = backend.withContact(
+    allProperties.find((p) => route === "property/" + p.id),
+  );
+  // Owner/builder numbers are private on the server; fetch them for signed-in viewers.
+  const detailId = detail?.id;
+  const detailNeedsContact =
+    backendEnabled && !!detail && !detail.agentId && !backend.hasContact(detail);
+  const revealContact = backend.revealContact;
+  useEffect(() => {
+    if (detailNeedsContact && signedIn) void revealContact(detail);
+    // `detail` is read through its id so a re-render doesn't refetch.
+  }, [detailId, detailNeedsContact, signedIn, revealContact]);
+  const onRevealContact = detailNeedsContact
+    ? () => (signedIn ? revealContact(detail) : openLogin())
+    : undefined;
   const view = route;
   useEffect(() => {
     if (view === "results") feedEntered.current = true;
@@ -892,6 +959,14 @@ export default function App() {
     accountDeleteLock.current = true;
     setDeletingAccount(true);
     try {
+      if (backendEnabled) {
+        try {
+          await backend.deleteAccount();
+        } catch (error) {
+          notify(error.message);
+          return;
+        }
+      }
       const emptyProfile = { name: "", email: "", phone: "", photo: "" };
       setSaved([]);
       setSavedSearches([]);
@@ -2169,7 +2244,11 @@ export default function App() {
                 <Costs p={detail} money={money} />
                 <hr />
                 <SellerProfile p={detail} />
-                <ContactButtons p={detail} />
+                <ContactButtons
+                  p={detail}
+                  onReveal={onRevealContact}
+                  revealHint={signedIn ? "" : "Log in to see the number"}
+                />
                 <button
                   type="button"
                   className="primary contact-visit"
@@ -2194,6 +2273,7 @@ export default function App() {
             )}
             <StickyContactBar
               property={detail}
+              onReveal={onRevealContact}
               agent={
                 detail.agentId
                   ? agents.find((a) => a.id === detail.agentId)
@@ -2424,6 +2504,7 @@ export default function App() {
         {route === "agent-dashboard" && accountRole === "agent" && (
           <AgentDashboard
             profile={profile}
+            agent={myAgent}
             onNavigate={navigate}
             onPost={(agent, listing) => {
               setPostingAgent(agent);
@@ -2443,7 +2524,9 @@ export default function App() {
               signedIn &&
               accountRole === "agent" &&
               profile.photo &&
-              signedInAgentHandle(profile) === agentHandle
+              (backendEnabled
+                ? myAgent?.handle
+                : signedInAgentHandle(profile)) === agentHandle
                 ? profile.photo
                 : ""
             }
@@ -2462,7 +2545,22 @@ export default function App() {
         {route === "login" && (
           <LoginPage
             onBack={() => navigate(loginReturn.current || "home")}
+            recovery={passwordRecovery}
+            onRecovered={() => {
+              setPasswordRecovery(false);
+              notify("Password updated");
+              navigate("profile");
+            }}
             onSignIn={(next) => {
+              if (backendEnabled) {
+                // Auth state (profile, role, saved data) arrives through the Supabase listener.
+                const back = loginReturn.current;
+                if (back && back !== "home" && back !== "login") navigate(back);
+                else if (next.role === "agent") navigate("agent-dashboard");
+                else navigate("profile");
+                notify("Signed in");
+                return;
+              }
               setProfile({
                 name: next.name,
                 email: next.email,
@@ -2505,6 +2603,12 @@ export default function App() {
                 photo={profile.photo}
                 onPhoto={async (file) => {
                   if (!file) {
+                    try {
+                      await backend.savePhoto("");
+                    } catch (error) {
+                      notify(error.message);
+                      return;
+                    }
                     setProfile((current) => ({ ...current, photo: "" }));
                     return;
                   }
@@ -2513,11 +2617,16 @@ export default function App() {
                     return;
                   }
                   try {
-                    const photo = await readProfilePhoto(file);
+                    const local = await readProfilePhoto(file);
+                    const photo = await backend.savePhoto(local);
                     setProfile((current) => ({ ...current, photo }));
                     notify("Profile photo updated");
-                  } catch {
-                    notify("That photo could not be used");
+                  } catch (error) {
+                    notify(
+                      backendEnabled && error?.message
+                        ? error.message
+                        : "That photo could not be used",
+                    );
                   }
                 }}
               />
@@ -2569,7 +2678,12 @@ export default function App() {
               </div>
               <button
                 className="secondary profile-signout"
-                onClick={() => {
+                onClick={async () => {
+                  try {
+                    await backend.signOut();
+                  } catch {
+                    /* Local sign-out below still clears this device. */
+                  }
                   setSignedIn(false);
                   setAccountRole("user");
                   openLogin("home");
@@ -2731,8 +2845,12 @@ export default function App() {
           {contactSent ? (
             <div className="empty">
               <CheckCircle2 size={40} />
-              <h3>Visit request recorded</h3>
-              <p>No appointment was booked and no message was sent.</p>
+              <h3>{backendEnabled ? "Visit request sent" : "Visit request recorded"}</h3>
+              <p>
+                {backendEnabled
+                  ? "The lister will confirm the visit with you directly."
+                  : "No appointment was booked and no message was sent."}
+              </p>
               <button className="primary" onClick={() => setModal(null)}>
                 Done
               </button>
@@ -2740,7 +2858,7 @@ export default function App() {
           ) : (
             <form
               className="form-stack"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (contactLock.current) return;
                 const f = new FormData(e.currentTarget);
@@ -2757,6 +2875,25 @@ export default function App() {
                 contactLock.current = true;
                 setContactSending(true);
                 setContactError("");
+                if (backendEnabled) {
+                  try {
+                    await recordVisitRequest(
+                      contactProperty,
+                      { name: String(f.get("name") || ""), phone: f.get("phone") },
+                      String(f.get("date") || ""),
+                      {
+                        email: f.get("email"),
+                        slot: f.get("slot"),
+                        method: f.get("method"),
+                      },
+                    );
+                  } catch (error) {
+                    contactLock.current = false;
+                    setContactSending(false);
+                    setContactError(error.message);
+                    return;
+                  }
+                }
                 setContactSent(true);
                 setActivity((a) => [
                   {
@@ -2781,13 +2918,15 @@ export default function App() {
               <p className="muted">
                 {contactProperty?.title} · {contactProperty?.locality}
               </p>
-              <div className="note">
-                <Info size={18} />
-                <span>
-                  Use placeholder details. This form demonstrates the experience
-                  only.
-                </span>
-              </div>
+              {!backendEnabled && (
+                <div className="note">
+                  <Info size={18} />
+                  <span>
+                    Use placeholder details. This form demonstrates the
+                    experience only.
+                  </span>
+                </div>
+              )}
               <label>
                 Preferred contact
                 <select name="method" defaultValue="WhatsApp">
@@ -2880,7 +3019,11 @@ export default function App() {
                 type="submit"
                 disabled={contactSending}
               >
-                {contactSending ? "Saving request…" : "Preview visit request"}
+                {contactSending
+                  ? "Sending request…"
+                  : backendEnabled
+                    ? "Send visit request"
+                    : "Preview visit request"}
               </button>
             </form>
           )}
@@ -2890,15 +3033,38 @@ export default function App() {
         <Modal title="Edit your profile" onClose={() => setModal(null)}>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const f = new FormData(e.target);
-              setProfile((current) => ({
-                ...current,
-                name: f.get("name"),
-                email: f.get("email"),
-                phone: f.get("phone"),
-              }));
+              const next = {
+                name: String(f.get("name") || "").trim(),
+                email: String(f.get("email") || "").trim(),
+                phone: String(f.get("phone") || "").trim(),
+              };
+              if (backendEnabled) {
+                if (next.phone && !indianMobile(next.phone)) {
+                  notify("Enter a valid 10-digit Indian mobile number.");
+                  return;
+                }
+                try {
+                  await backend.saveProfile({ name: next.name, phone: next.phone });
+                  if (next.email && next.email !== profile.email) {
+                    await updateEmail(next.email);
+                    notify("Check your new email to confirm the change.");
+                  } else notify("Profile saved");
+                } catch (error) {
+                  notify(error.message);
+                  return;
+                }
+                setProfile((current) => ({
+                  ...current,
+                  name: next.name,
+                  phone: indianMobile(next.phone) || "",
+                }));
+                setModal(null);
+                return;
+              }
+              setProfile((current) => ({ ...current, ...next }));
               setModal(null);
               notify("Profile updated for this session");
             }}
@@ -2925,7 +3091,9 @@ export default function App() {
               Phone number
               <input name="phone" type="tel" defaultValue={profile.phone} />
             </label>
-            <p className="fine-print">No account is created.</p>
+            {!backendEnabled && (
+              <p className="fine-print">No account is created.</p>
+            )}
             <button className="primary">Save changes</button>
             <button
               className="secondary full profile-delete"
@@ -3293,17 +3461,33 @@ export default function App() {
         <Modal title="Report this listing" onClose={() => setModal(null)}>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               if (reportLock.current) return;
               reportLock.current = true;
+              const form = new FormData(e.currentTarget);
+              if (backendEnabled) {
+                try {
+                  await reportListing(
+                    detail?.id,
+                    form.get("reason"),
+                    form.get("details"),
+                  );
+                  setModal(null);
+                  notify("Thanks. Our team will review this listing.");
+                } catch (error) {
+                  reportLock.current = false;
+                  notify(error.message);
+                }
+                return;
+              }
               setModal(null);
               notify("Report preview recorded. Nothing was sent.");
             }}
           >
             <label>
               Reason
-              <select>
+              <select name="reason">
                 <option>Incorrect details</option>
                 <option>Duplicate listing</option>
                 <option>No longer available</option>
@@ -3312,10 +3496,15 @@ export default function App() {
             </label>
             <label>
               Additional details
-              <textarea rows="3" placeholder="Optional details" />
+              <textarea
+                name="details"
+                rows="3"
+                maxLength={1000}
+                placeholder="Optional details"
+              />
             </label>
             <button className="primary" type="submit">
-              Preview report
+              {backendEnabled ? "Send report" : "Preview report"}
             </button>
           </form>
         </Modal>
