@@ -88,6 +88,8 @@ const perMonth = (p) => (p.mode === "RENT" ? "/month" : "");
 const distance = (a, b) =>
   Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos((a[0] * Math.PI) / 180));
 
+const NO_HOMES = [];
+
 function HomeText({ p }) {
   return (
     <>
@@ -147,6 +149,8 @@ export default function MapExplorer({
   sort = "recommended",
   onSortChange,
   searchSaved = false,
+  savedSearch = null,
+  savedHomes = NO_HOMES,
   onSaveSearch,
   viewport,
   onViewport,
@@ -807,6 +811,15 @@ export default function MapExplorer({
           mode={mode}
           filters={filters}
           searchSaved={searchSaved}
+          savedSearch={savedSearch}
+          homes={listed}
+          savedHomes={savedHomes}
+          saved={saved}
+          onToggleSave={onSave}
+          onOpen={(p) => {
+            setPopup(null);
+            onOpen(p);
+          }}
           onClose={() => setPopup(null)}
           onSave={(entry) => {
             onSaveSearch(entry);
@@ -984,7 +997,109 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
   );
 }
 
-function SaveSheet({ city, mode, filters, searchSaved, onClose, onSave }) {
+function SavedSheet({ name, alerts, homes, savedHomes, saved, onToggleSave, onOpen, onClose }) {
+  const [tab, setTab] = useState("search");
+  const shown = tab === "search" ? homes : savedHomes;
+  return (
+    <Sheet label="Saved" onClose={onClose}>
+      <div className="mx-fhead">
+        <h3>Saved</h3>
+        <button type="button" className="mx-x" aria-label="Close" onClick={onClose}>
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="mx-segb" role="tablist" aria-label="Saved items">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "search"}
+          className={tab === "search" ? "on" : ""}
+          onClick={() => setTab("search")}
+        >
+          This search ({homes.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "homes"}
+          className={tab === "homes" ? "on" : ""}
+          onClick={() => setTab("homes")}
+        >
+          Saved homes ({savedHomes.length})
+        </button>
+      </div>
+      {tab === "search" && (
+        <div className="mx-saved-search">
+          <BookmarkCheck size={18} aria-hidden="true" />
+          <div>
+            <b>{name}</b>
+            <small>
+              {homes.length} {homes.length === 1 ? "home" : "homes"} ·{" "}
+              {alerts === "Never"
+                ? "alerts off"
+                : (alerts === "Instantly" ? "instant" : "daily") + " alerts"}
+            </small>
+          </div>
+        </div>
+      )}
+      <ul className="mx-saved-list" aria-label={tab === "search" ? "Homes in this search" : "Saved homes"}>
+        {shown.map((p) => (
+          <li key={p.id} className="mx-saved-row">
+            <button
+              type="button"
+              className="mx-saved-open"
+              aria-label={"View " + p.title}
+              onClick={() => onOpen(p)}
+            >
+              <img src={photo(p)} alt="" loading="lazy" draggable="false" />
+              <span className="mx-saved-text">
+                <b>
+                  {money(p.price)}
+                  {perMonth(p) && <small>{perMonth(p)}</small>}
+                </b>
+                <span>{detailLine(p)}</span>
+                <span className="mx-saved-addr">
+                  {p.title}, {p.locality}
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className={"mx-saved-heart" + (saved.includes(p.id) ? " on" : "")}
+              aria-label={(saved.includes(p.id) ? "Unsave " : "Save ") + p.title}
+              aria-pressed={saved.includes(p.id)}
+              onClick={() => onToggleSave(p.id)}
+            >
+              <Heart size={18} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!shown.length && (
+        <p className="mx-hint mx-saved-empty">
+          {tab === "search"
+            ? "No homes match this search yet. We'll alert you when one does."
+            : "Tap the heart on any home to save it here."}
+        </p>
+      )}
+    </Sheet>
+  );
+}
+
+function SaveSheet({
+  city,
+  mode,
+  filters,
+  searchSaved,
+  savedSearch,
+  homes,
+  savedHomes,
+  saved,
+  onToggleSave,
+  onOpen,
+  onClose,
+  onSave,
+}) {
   const parts = [mode === "RENT" ? "Rent" : "Buy"];
   const budget = activeBudget(filters, mode);
   if (budget) parts.push(budget.label);
@@ -1003,17 +1118,16 @@ function SaveSheet({ city, mode, filters, searchSaved, onClose, onSave }) {
   const [error, setError] = useState(false);
   if (searchSaved)
     return (
-      <Sheet label="Saved search" onClose={onClose}>
-        <h3>This search is saved</h3>
-        <p className="mx-hint">
-          Find it any time under Activity. Change a filter to save a new search.
-        </p>
-        <div className="mx-actions">
-          <button type="button" className="mx-primary" onClick={onClose}>
-            Done
-          </button>
-        </div>
-      </Sheet>
+      <SavedSheet
+        name={savedSearch?.name || city + " · " + parts.join(" · ")}
+        alerts={savedSearch?.alerts}
+        homes={homes}
+        savedHomes={savedHomes}
+        saved={saved}
+        onToggleSave={onToggleSave}
+        onOpen={onOpen}
+        onClose={onClose}
+      />
     );
   return (
     <Sheet label="Save this search" onClose={onClose}>

@@ -1386,6 +1386,12 @@ export default function App() {
             sort={sort}
             onSortChange={setSort}
             searchSaved={currentSearchSaved}
+            savedSearch={savedSearches.find(
+              (entry) =>
+                !entry.bounds &&
+                searchKey(entry) === searchKey({ city, mode, query, filters }),
+            )}
+            savedHomes={allProperties.filter((p) => saved.includes(p.id))}
             onSaveSearch={saveCurrentSearch}
             viewport={mapViewport.current}
             onViewport={(v) => {

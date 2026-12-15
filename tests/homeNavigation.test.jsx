@@ -209,3 +209,26 @@ it("keeps home discovery listings when the preview map area is empty", () => {
     }),
   ).toBeNull();
 });
+it("shows the homes in a saved Map search and the saved homes", async () => {
+  history.replaceState(null, "", "#map");
+  render(<App />);
+  fireEvent.click(document.querySelector(".mx-home .mx-heart"));
+  fireEvent.click(screen.getByRole("button", { name: "Save search" }));
+  fireEvent.click(
+    within(screen.getByRole("dialog", { name: "Save this search" })).getByRole(
+      "button",
+      { name: "Save search" },
+    ),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Saved" }));
+  const sheet = screen.getByRole("dialog", { name: "Saved" });
+  const count = document.querySelectorAll(".mx-home").length;
+  expect(
+    within(sheet).getByRole("list", { name: "Homes in this search" }).children,
+  ).toHaveLength(count);
+  fireEvent.click(within(sheet).getByRole("tab", { name: "Saved homes (1)" }));
+  const homes = within(sheet).getByRole("list", { name: "Saved homes" });
+  expect(homes.children).toHaveLength(1);
+  fireEvent.click(within(homes).getAllByRole("button", { name: /^View / })[0]);
+  await waitFor(() => expect(location.hash).toMatch(/^#property\//));
+});
