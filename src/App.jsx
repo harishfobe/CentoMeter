@@ -59,6 +59,7 @@ import {
   Share2,
   IndianRupee,
 } from "lucide-react";
+import MapExplorer from "./pages/MapExplorer";
 import ProfilePhoto, {
   profileInitials,
   readProfilePhoto,
@@ -895,6 +896,42 @@ export default function App() {
     [resultItems, sort, priceUnit],
   );
   const chosen = filtered.find((p) => p.id === selected);
+  const searchKey = (entry) =>
+    JSON.stringify([
+      entry.city,
+      entry.mode,
+      entry.query || "",
+      { ...initialFilters, ...entry.filters },
+    ]);
+  const currentSearchSaved = savedSearches.some(
+    (entry) =>
+      !entry.bounds &&
+      searchKey(entry) === searchKey({ city, mode, query, filters }),
+  );
+  const saveCurrentSearch = ({ name, alerts }) => {
+    const entry = {
+      id: Date.now(),
+      name,
+      city,
+      mode,
+      query,
+      filters,
+      agentPicks,
+      alerts,
+      ...safeSearchArea(
+        { nearPlace, viewport: mapViewport.current, bounds: null },
+        filtered.some((p) => p.agentId),
+      ),
+    };
+    setSavedSearches((xs) => [entry, ...xs].slice(0, 20));
+    setToast(
+      alerts === "Never"
+        ? "Search saved"
+        : "Search saved · " +
+            (alerts === "Instantly" ? "instant" : "daily") +
+            " alerts on",
+    );
+  };
   const detail = backend.withContact(
     allProperties.find((p) => route === "property/" + p.id),
   );
@@ -1221,7 +1258,10 @@ export default function App() {
         (chosen && browse && route !== "results" ? " has-map-selection" : "")
       }
     >
-      {view !== "search" && view !== "login" && !agentHandle && (
+      {view !== "search" &&
+        view !== "login" &&
+        view !== "map" &&
+        !agentHandle && (
         <header className="header">
           <button
             className="brand"
@@ -1326,7 +1366,40 @@ export default function App() {
             }}
           />
         )}
-        {browse && (
+        {view === "map" && (
+          <MapExplorer
+            city={city}
+            mode={mode}
+            onModeChange={setIntent}
+            query={query}
+            onOpenSearch={openSearch}
+            filters={filters}
+            onFiltersChange={(next) => {
+              setFilters(next);
+              setSelected(null);
+            }}
+            items={filtered}
+            requests={locationRequests}
+            saved={saved}
+            onSave={save}
+            onOpen={open}
+            sort={sort}
+            onSortChange={setSort}
+            searchSaved={currentSearchSaved}
+            onSaveSearch={saveCurrentSearch}
+            viewport={mapViewport.current}
+            onViewport={(v) => {
+              mapViewport.current = v;
+            }}
+            resetKey={resetKey}
+            onResetMap={() => {
+              mapViewport.current = null;
+              setResetKey((x) => x + 1);
+            }}
+            priceUnit={priceUnit}
+          />
+        )}
+        {browse && view !== "map" && (
           <>
             <section className="explore-heading" aria-label="Property search">
               <div className="header-location">
@@ -1874,6 +1947,7 @@ export default function App() {
         )}
         {browse &&
           view !== "results" &&
+          view !== "map" &&
           !(view === "map" && mapList) &&
           chosen &&
           isMobile &&

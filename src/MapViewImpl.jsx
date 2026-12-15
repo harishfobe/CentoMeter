@@ -40,6 +40,12 @@ export default function MapView({
   staticView = false,
   clustered = false,
   requests = NO_ITEMS,
+  // Map explorer extras (all optional; other screens leave them unset).
+  priceClusters = false,
+  seen = NO_ITEMS,
+  satellite = false,
+  fitKey = 0,
+  focusPadding = null,
 }) {
   const host = useRef();
   const map = useRef();
@@ -47,6 +53,7 @@ export default function MapView({
   const clusters = useRef(null);
   const point = useRef();
   const callbacks = useRef({ onSelect, onBounds, onLocation });
+  const markerById = useRef(new Map());
   callbacks.current = {
     onSelect,
     onBounds,
@@ -99,9 +106,38 @@ export default function MapView({
     if (clustered && !staticView)
       clusters.current = L.markerClusterGroup({
         animate: !reducedMotion(),
-        maxClusterRadius: 45,
+        maxClusterRadius: priceClusters ? 70 : 45,
         showCoverageOnHover: false,
         spiderfyOnMaxZoom: true,
+        ...(priceClusters
+          ? {
+              // A group shows its lowest price and how many homes it holds.
+              iconCreateFunction: (cluster) => {
+                const homes = cluster
+                  .getAllChildMarkers()
+                  .map((marker) => marker.options.cmProperty)
+                  .filter(Boolean);
+                const cheapest = homes.reduce(
+                  (low, p) => (!low || p.price < low.price ? p : low),
+                  null,
+                );
+                const label = cheapest
+                  ? money(cheapest.price).replace(/\s/g, "")
+                  : "";
+                return L.divIcon({
+                  className: "price-cluster",
+                  html:
+                    "<span>" +
+                    label +
+                    "+<b>" +
+                    cluster.getChildCount() +
+                    "</b></span>",
+                  iconSize: [94, 38],
+                  iconAnchor: [47, 19],
+                });
+              },
+            }
+          : {}),
       }).addTo(m);
     const report = () => {
       callbacks.current.onBounds?.(m.getBounds());
@@ -133,13 +169,17 @@ export default function MapView({
     if (!m) return;
     tileLayer.current?.remove();
     setTileError(false);
-    const tiles = L.tileLayer(
-      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      },
+    const tiles = (
+      satellite
+        ? L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            { maxZoom: 19, attribution: "Imagery &copy; Esri" },
+          )
+        : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          })
     ).addTo(m);
     tiles.on("tileerror", () => setTileError(true));
     tiles.on("tileload", () => setTileError(false));
@@ -148,7 +188,7 @@ export default function MapView({
       tiles.off();
       tiles.remove();
     };
-  }, []);
+  }, [satellite]);
   useEffect(
     () =>
       bindMapInteractions(
@@ -169,6 +209,7 @@ export default function MapView({
   useEffect(() => {
     markers.current.clearLayers();
     clusters.current?.clearLayers();
+    markerById.current.clear();
     items.forEach((p) => {
       const point = mapPoint(p, requests);
       if (!point) return;
@@ -219,7 +260,8 @@ export default function MapView({
           className:
             (locked ? "agent-radius-marker " : "price-marker ") +
             (p.type === "Land" ? "type-land " : "type-home ") +
-            (p.id === selected ? "selected" : ""),
+            (p.id === selected ? "selected" : "") +
+            (p.id !== selected && seen.includes(p.id) ? " seen" : ""),
           html: locked
             ? '<span><img alt="" src="' +
               publicAsset(agent?.avatar || "/agent-ananya.svg") +
@@ -233,7 +275,14 @@ export default function MapView({
         keyboard: !staticView,
         interactive: !staticView,
         zIndexOffset: p.id === selected ? 1000 : 0,
-      }).addTo(clusters.current || markers.current);
+        cmProperty: p,
+      }).addTo(
+        // The chosen home always shows on its own, never inside a group.
+        priceClusters && p.id === selected
+          ? markers.current
+          : clusters.current || markers.current,
+      );
+      markerById.current.set(p.id, marker);
       marker.on("click", () => callbacks.current.onSelect?.(p.id));
       const el = marker.getElement();
       el?.setAttribute("role", staticView ? "img" : "button");
@@ -281,7 +330,34 @@ export default function MapView({
         zIndexOffset: 100,
       }).addTo(markers.current);
     });
-  }, [items, selected, priceUnit, hotspots, staticView, requests]);
+  }, [items, selected, priceUnit, hotspots, staticView, requests, seen]);
+  // Keep the chosen home's pin in view above any card covering the map.
+  useEffect(() => {
+    const m = map.current;
+    const marker = markerById.current.get(selected);
+    if (!m || !marker || !focusPadding) return;
+    const reveal = () =>
+      m.panInside(marker.getLatLng(), {
+        paddingTopLeft: focusPadding[0],
+        paddingBottomRight: focusPadding[1],
+      });
+    if (clusters.current?.hasLayer(marker))
+      clusters.current.zoomToShowLayer(marker, reveal);
+    else reveal();
+  }, [selected, focusPadding?.[0]?.[1], focusPadding?.[1]?.[1]]);
+  // Fit every matching home in view after the filters change.
+  useEffect(() => {
+    if (!fitKey || !map.current) return;
+    const points = items
+      .map((p) => mapPoint(p, requests))
+      .filter(Boolean);
+    if (points.length)
+      map.current.fitBounds(L.latLngBounds(points), {
+        paddingTopLeft: focusPadding?.[0] || [30, 30],
+        paddingBottomRight: focusPadding?.[1] || [30, 30],
+        maxZoom: 15,
+      });
+  }, [fitKey]);
   useEffect(() => {
     if (staticView) {
       fitPropertyFrame(map.current);

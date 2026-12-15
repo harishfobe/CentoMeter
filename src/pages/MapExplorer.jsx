@@ -1,0 +1,1078 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  Building2,
+  ChevronDown,
+  Ellipsis,
+  Focus,
+  Heart,
+  House,
+  Layers,
+  Map as MapIcon,
+  Search,
+  SlidersHorizontal,
+  Store,
+  BedDouble,
+  Trees,
+  X,
+} from "lucide-react";
+import MapView from "../MapView";
+import { money } from "../PropertyModel";
+import { publicAsset } from "../lib/publicAsset";
+import { mapPoint } from "../lib/locationAccess";
+import { filterDefaults, retainFilters } from "../Discovery";
+import { propertyTypesFor, cardTypeLabel } from "../PropertyTypes";
+import { activeBudget, applyBudget, budgetBandsFor } from "../budgetFilters";
+import "../styles/map-explorer.css";
+
+/* Zillow-style map screen: map first, a results bar that swipes up into a
+   list, and a card carousel of nearby homes when a price pin is tapped. */
+
+const PEEK = 58;
+const FACING = [
+  "North",
+  "North-East",
+  "East",
+  "South-East",
+  "South",
+  "South-West",
+  "West",
+  "North-West",
+];
+const FACING_TYPES = ["Land", "Independent House", "Villa"];
+const BEDS = [
+  ["1", "1"],
+  ["2", "2"],
+  ["3", "3"],
+  ["4,5,6", "4+"],
+];
+const SELLERS = ["Owner", "Agent", "Builder"];
+const SORTS = [
+  ["recommended", "Recommended"],
+  ["low", "Price: low to high"],
+  ["high", "Price: high to low"],
+];
+const TYPE_ICON = {
+  Apartment: Building2,
+  "Independent House": House,
+  Villa: House,
+  Land: Trees,
+  Commercial: Store,
+  PG: BedDouble,
+};
+const shortType = (t) =>
+  t === "Independent House" ? "House" : t === "All" ? "Property type" : t;
+const bedsLabel = (beds) =>
+  String(beds).includes(",") ? "4+ BHK" : beds + " BHK";
+const photo = (p) =>
+  publicAsset(p.photos?.[0] || "/" + (p.image || "apartment") + ".jpg");
+const typeName = (p) =>
+  p.type === "Land"
+    ? (p.subtype ? p.subtype + " " : "") + "plot"
+    : p.type === "Commercial"
+      ? cardTypeLabel(p.type, p)
+      : shortType(p.type);
+const detailLine = (p) =>
+  [p.beds ? p.beds + " BHK" : "", p.area ? fmtArea(p.area) : ""]
+    .filter(Boolean)
+    .join(" | ") +
+  " - " +
+  typeName(p) +
+  " for " +
+  (p.mode === "RENT" ? "rent" : "sale");
+const fmtArea = (a) => Number(a).toLocaleString("en-IN") + " sq ft";
+const tagFor = (p) => (p.facing ? p.facing + " facing" : shortType(p.type));
+const sellerFor = (p) => p.seller || (p.agentId ? "Agent" : "Owner");
+const perMonth = (p) => (p.mode === "RENT" ? "/month" : "");
+const distance = (a, b) =>
+  Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos((a[0] * Math.PI) / 180));
+
+function HomeText({ p }) {
+  return (
+    <>
+      <div className="mx-price">
+        <span>
+          {money(p.price)}
+          {perMonth(p) && <small>{perMonth(p)}</small>}
+        </span>
+      </div>
+      <div className="mx-line">{detailLine(p)}</div>
+      <div className="mx-addr">
+        {p.title}, {p.locality}, {p.city}
+      </div>
+      <div className="mx-by">Listed by {sellerFor(p)}</div>
+    </>
+  );
+}
+
+function Sheet({ label, onClose, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.querySelector("button, input")?.focus({ preventScroll: true });
+    const key = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  return (
+    <div className="mx-overlay">
+      <div className="mx-scrim" onClick={onClose} aria-hidden="true" />
+      <div
+        className="mx-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        ref={ref}
+      >
+        <div className="mx-grab" aria-hidden="true" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export default function MapExplorer({
+  city,
+  mode,
+  onModeChange,
+  query,
+  onOpenSearch,
+  filters,
+  onFiltersChange,
+  items,
+  requests,
+  saved = [],
+  onSave,
+  onOpen,
+  sort = "recommended",
+  onSortChange,
+  searchSaved = false,
+  onSaveSearch,
+  viewport,
+  onViewport,
+  resetKey,
+  onResetMap,
+  priceUnit = "total",
+}) {
+  const root = useRef(null);
+  const listRef = useRef(null);
+  const bodyRef = useRef(null);
+  const cardsRef = useRef(null);
+  const trackRef = useRef(null);
+  const [sheet, setSheet] = useState("peek");
+  const [cardIds, setCardIds] = useState([]);
+  const [cardIndex, setCardIndex] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [seen, setSeen] = useState([]);
+  const [satellite, setSatellite] = useState(false);
+  // No saved map position: start by fitting every result in view.
+  const [fitKey, setFitKey] = useState(viewport ? 0 : 1);
+  const [popup, setPopup] = useState(null);
+  const cardOpen = cardIds.length > 0;
+
+  const points = useMemo(() => {
+    const out = new Map();
+    for (const p of items) {
+      const point = mapPoint(p, requests);
+      if (point) out.set(p.id, point);
+    }
+    return out;
+  }, [items, requests]);
+  const listed = useMemo(() => {
+    const list = [...items];
+    if (sort === "low") list.sort((a, b) => a.price - b.price);
+    if (sort === "high") list.sort((a, b) => b.price - a.price);
+    return list;
+  }, [items, sort]);
+  const near = useMemo(
+    () => cardIds.map((id) => items.find((p) => p.id === id)).filter(Boolean),
+    [cardIds, items],
+  );
+
+  // Filters or Buy/Rent changed: close any card and fit the new results.
+  const first = useRef(true);
+  const filterKey = JSON.stringify([mode, query, filters]);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    closeCard();
+    setFitKey((k) => k + 1);
+  }, [filterKey]);
+
+  /* ---------- results sheet: swipe up for the list, down for the map ---------- */
+  const sheetY = useRef(0);
+  const sheetPos = (state) => {
+    const h = listRef.current?.offsetHeight || 0;
+    return state === "full" ? 0 : state === "peek" ? h - PEEK : h + 24;
+  };
+  const placeSheet = (y, animate) => {
+    const el = listRef.current;
+    if (!el) return;
+    sheetY.current = y;
+    el.style.transition = animate ? "" : "none";
+    el.style.transform = `translateY(${y}px)`;
+  };
+  useEffect(() => {
+    placeSheet(sheetPos(sheet), true);
+    const resize = () => placeSheet(sheetPos(sheet), false);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [sheet]);
+  const drag = useRef(null);
+  const startSheetDrag = (e, fromBody) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      from: sheetY.current,
+      t: performance.now(),
+      fromBody,
+      moved: false,
+    };
+  };
+  const moveSheetDrag = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (Math.abs(dy) < 6) return;
+      if (d.fromBody && (dy < 0 || bodyRef.current?.scrollTop > 0)) {
+        drag.current = null;
+        return;
+      }
+      d.moved = true;
+    }
+    const max = sheetPos("peek");
+    placeSheet(Math.max(0, Math.min(max, d.from + dy)), false);
+    d.last = e.clientY;
+  };
+  const endSheetDrag = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    const y = e?.clientY ?? d.last ?? d.y;
+    if (!d.moved) {
+      if (!d.fromBody && Math.abs((e?.clientX ?? d.x) - d.x) < 8)
+        setSheet(sheet === "full" ? "peek" : "full");
+      return;
+    }
+    d.dragged = true;
+    const speed = (y - d.y) / Math.max(1, performance.now() - d.t);
+    const next =
+      speed < -0.35
+        ? "full"
+        : speed > 0.35
+          ? "peek"
+          : sheetY.current < sheetPos("peek") / 2
+            ? "full"
+            : "peek";
+    if (next === sheet) placeSheet(sheetPos(next), true);
+    else setSheet(next);
+    if (d.fromBody) {
+      bodyRef.current.dataset.dragged = "1";
+      setTimeout(() => bodyRef.current && delete bodyRef.current.dataset.dragged, 60);
+    }
+  };
+  useEffect(() => {
+    const move = (e) => moveSheetDrag(e);
+    const up = (e) => endSheetDrag(e);
+    const cancel = () => endSheetDrag(null);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  });
+
+  /* ---------- card carousel: pin tap, swipe for nearby, swipe down to close ---------- */
+  const openCard = (id) => {
+    const origin = points.get(id);
+    if (!origin) return;
+    const others = items
+      .filter((p) => p.id !== id && points.has(p.id))
+      .sort(
+        (a, b) =>
+          distance(origin, points.get(a.id)) - distance(origin, points.get(b.id)),
+      )
+      .slice(0, 8);
+    // Nearest homes alternate right and left, so either swipe shows a neighbour.
+    const left = [];
+    const right = [];
+    others.forEach((p, i) => (i % 2 ? left : right).push(p.id));
+    const ids = [...left.reverse(), id, ...right];
+    setCardIds(ids);
+    setCardIndex(left.length);
+    setSelected(id);
+    setSeen((s) => (s.includes(id) ? s : [...s, id]));
+    setSheet("hidden");
+  };
+  const closeCard = () => {
+    setCardIds([]);
+    setSelected(null);
+    setSheet((s) => (s === "hidden" ? "peek" : s));
+  };
+  const focusCard = (i) => {
+    const next = Math.max(0, Math.min(cardIds.length - 1, i));
+    setCardIndex(next);
+    const id = cardIds[next];
+    setSelected(id);
+    setSeen((s) => (s.includes(id) ? s : [...s, id]));
+    placeTrack(next, 0, true);
+  };
+  const step = () => {
+    const first = trackRef.current?.firstElementChild;
+    return first ? first.offsetWidth + 10 : 0;
+  };
+  const trackX = (i) => {
+    const w = cardsRef.current?.clientWidth || 0;
+    return w / 2 - (16 + i * step() + (step() - 10) / 2);
+  };
+  const placeTrack = (i, dx, animate) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.style.transition = animate ? "" : "none";
+    el.style.transform = `translateX(${trackX(i) + dx}px)`;
+  };
+  useEffect(() => {
+    if (!cardOpen) return;
+    placeTrack(cardIndex, 0, false);
+    const el = cardsRef.current;
+    el.style.transition = "";
+    el.style.transform = "";
+  }, [cardOpen, cardIds]);
+  const cardDrag = useRef(null);
+  const onCardDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    cardDrag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      t: performance.now(),
+      axis: null,
+      target: e.target,
+    };
+  };
+  useEffect(() => {
+    const move = (e) => {
+      const c = cardDrag.current;
+      if (!c) return;
+      const dx = e.clientX - c.x;
+      const dy = e.clientY - c.y;
+      c.lx = e.clientX;
+      c.ly = e.clientY;
+      if (!c.axis) {
+        if (Math.hypot(dx, dy) < 8) return;
+        c.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+      if (c.axis === "x") {
+        const edge =
+          (cardIndex === 0 && dx > 0) ||
+          (cardIndex === cardIds.length - 1 && dx < 0);
+        placeTrack(cardIndex, edge ? dx / 3 : dx, false);
+      } else {
+        const el = cardsRef.current;
+        el.style.transition = "none";
+        el.style.transform = `translateY(${dy > 0 ? dy : dy / 4}px)`;
+      }
+    };
+    const up = (e) => {
+      const c = cardDrag.current;
+      cardDrag.current = null;
+      if (!c) return;
+      const dx = (e?.clientX ?? c.lx ?? c.x) - c.x;
+      const dy = (e?.clientY ?? c.ly ?? c.y) - c.y;
+      const t = Math.max(1, performance.now() - c.t);
+      if (!c.axis) {
+        if (!e) return;
+        if (c.target.closest?.(".mx-heart")) return;
+        const card = c.target.closest?.(".mx-card");
+        if (!card) return;
+        const i = cardIds.indexOf(card.dataset.id);
+        if (i !== cardIndex) focusCard(i);
+        else onOpen(near[cardIndex]);
+        return;
+      }
+      if (c.axis === "x") {
+        if (dx < -50 || dx / t < -0.4) focusCard(cardIndex + 1);
+        else if (dx > 50 || dx / t > 0.4) focusCard(cardIndex - 1);
+        else focusCard(cardIndex);
+      } else if (dy > 70 || dy / t > 0.5) {
+        closeCard();
+      } else {
+        const el = cardsRef.current;
+        el.style.transition = "";
+        el.style.transform = "";
+      }
+    };
+    const cancel = () => up(null);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  });
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key !== "Escape" || popup) return;
+      if (cardOpen) closeCard();
+      else if (sheet === "full") setSheet("peek");
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [cardOpen, sheet, popup]);
+  useEffect(() => {
+    root.current?.addEventListener("dragstart", (e) => e.preventDefault());
+  }, []);
+
+  /* ---------- filters ---------- */
+  const budget = activeBudget(filters, mode);
+  const showBeds = !["Land", "Commercial", "PG"].includes(filters.type);
+  const showFacing = FACING_TYPES.includes(filters.type);
+  const active =
+    (filters.min || filters.max ? 1 : 0) +
+    Object.keys(filterDefaults).filter(
+      (k) =>
+        !["min", "max", "pricePer", "unit"].includes(k) &&
+        String(filters[k] ?? filterDefaults[k]) !== String(filterDefaults[k]),
+    ).length;
+  const setType = (t) => onFiltersChange(retainFilters(filters, t || "All"));
+  const chips = [
+    ["budget", budget?.label || "Budget", !!budget],
+    ["type", shortType(filters.type), filters.type !== "All"],
+    ...(showBeds
+      ? [["beds", filters.beds !== "Any" ? bedsLabel(filters.beds) : "Bedrooms", filters.beds !== "Any"]]
+      : []),
+    ["seller", filters.seller !== "Any" ? filters.seller : "Listed by", filters.seller !== "Any"],
+    ...(showFacing && filters.facing !== "Any"
+      ? [["facing", filters.facing + " facing", true]]
+      : []),
+  ];
+  const clearChip = (key) => {
+    if (key === "budget") onFiltersChange({ ...filters, min: 0, max: 0, pricePer: "" });
+    if (key === "type") setType("All");
+    if (key === "beds") onFiltersChange({ ...filters, beds: "Any" });
+    if (key === "seller") onFiltersChange({ ...filters, seller: "Any" });
+    if (key === "facing") onFiltersChange({ ...filters, facing: "Any" });
+  };
+  const clearAll = () =>
+    onFiltersChange({ ...filterDefaults, unit: filters.unit || filterDefaults.unit });
+
+  const pickSheet = (key) => {
+    if (key === "budget")
+      return {
+        title: "Budget",
+        hint: mode === "RENT" ? "Monthly rent" : filters.type === "Land" ? "Price per cent" : "Total price",
+        options: budgetBandsFor(mode, filters.type).map((b) => [b.id, b.label]),
+        value: budget?.id || "",
+        apply: (id) => {
+          const band = budgetBandsFor(mode, filters.type).find((b) => b.id === id);
+          onFiltersChange(
+            band
+              ? applyBudget({ ...filters, min: 0, max: 0, pricePer: "" }, band, mode)
+              : { ...filters, min: 0, max: 0, pricePer: "" },
+          );
+        },
+      };
+    if (key === "type")
+      return {
+        title: "Property type",
+        hint: "Pick one",
+        options: propertyTypesFor(mode).map((t) => [t, shortType(t)]),
+        value: filters.type === "All" ? "" : filters.type,
+        apply: (t) => setType(t),
+      };
+    if (key === "beds")
+      return {
+        title: "Bedrooms",
+        hint: "Homes with this many bedrooms",
+        options: BEDS.map(([v, l]) => [v, l + " BHK"]),
+        value: filters.beds === "Any" ? "" : filters.beds,
+        apply: (v) => onFiltersChange({ ...filters, beds: v || "Any" }),
+      };
+    if (key === "seller")
+      return {
+        title: "Listed by",
+        hint: "Who posted the property",
+        options: SELLERS.map((s) => [s, s]),
+        value: filters.seller === "Any" ? "" : filters.seller,
+        apply: (v) => onFiltersChange({ ...filters, seller: v || "Any" }),
+      };
+    return {
+      title: "Facing",
+      hint: "Direction the property faces",
+      options: FACING.map((f) => [f, f]),
+      value: filters.facing === "Any" ? "" : filters.facing,
+      apply: (v) => onFiltersChange({ ...filters, facing: v || "Any" }),
+    };
+  };
+
+  const resultsLabel = `${listed.length} ${listed.length === 1 ? "result" : "results"}`;
+  const focusPadding = cardOpen ? [[40, 150], [40, 360]] : null;
+
+  return (
+    <section
+      className="map-explorer"
+      data-mode={sheet === "full" ? "list" : cardOpen ? "card" : "map"}
+      aria-label="Map search"
+      ref={root}
+    >
+      <div className="mx-map">
+        <MapView
+          clustered
+          priceClusters
+          city={city}
+          priceUnit={priceUnit}
+          viewport={viewport}
+          onViewport={onViewport}
+          items={items}
+          requests={requests}
+          selected={selected}
+          seen={seen}
+          satellite={satellite}
+          fitKey={fitKey}
+          focusPadding={focusPadding}
+          onSelect={openCard}
+          onDismiss={closeCard}
+          resetKey={resetKey}
+        />
+      </div>
+
+      <div className="mx-top">
+        <div className="mx-bar">
+          <div className="mx-pill">
+            <Search size={19} aria-hidden="true" className="mx-pill-icon" />
+            <button type="button" className="mx-q" onClick={onOpenSearch}>
+              <b>{city}</b>
+              <small>{query || "Search locality or project"}</small>
+            </button>
+            <div className="mx-seg" role="tablist" aria-label="Buy or rent">
+              {[
+                ["BUY", "Buy"],
+                ["RENT", "Rent"],
+              ].map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === m}
+                  className={mode === m ? "on" : ""}
+                  onClick={() => mode !== m && onModeChange(m)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="mx-round"
+            aria-label={active ? `All filters, ${active} applied` : "All filters"}
+            onClick={() => setPopup({ kind: "filters" })}
+          >
+            <SlidersHorizontal size={20} aria-hidden="true" />
+            {active > 0 && <span className="mx-badge">{active}</span>}
+          </button>
+        </div>
+        <div className="mx-chips" role="group" aria-label="Quick filters">
+          {chips.map(([key, label, on]) => (
+            <button
+              type="button"
+              key={key}
+              className={"mx-chip" + (on ? " on" : "")}
+              aria-pressed={on}
+              onClick={(e) =>
+                on && e.target.closest(".mx-chip-x")
+                  ? clearChip(key)
+                  : setPopup({ kind: "pick", key })
+              }
+            >
+              {label}
+              {on ? (
+                <span className="mx-chip-x" aria-label={"Clear " + label}>
+                  <X size={14} aria-hidden="true" />
+                </span>
+              ) : (
+                <ChevronDown size={14} aria-hidden="true" />
+              )}
+            </button>
+          ))}
+          {active > 1 && (
+            <button type="button" className="mx-chip" onClick={clearAll}>
+              Clear all
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="mx-side">
+        <button
+          type="button"
+          className="mx-round small"
+          aria-label={satellite ? "Show street map" : "Show satellite view"}
+          aria-pressed={satellite}
+          onClick={() => setSatellite((v) => !v)}
+        >
+          <Layers size={20} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="mx-round small"
+          aria-label={"Fit map to " + city}
+          onClick={() => {
+            closeCard();
+            onResetMap();
+            setFitKey((k) => k + 1);
+          }}
+        >
+          <Focus size={20} aria-hidden="true" />
+        </button>
+      </div>
+      <span className="mx-label" aria-hidden="true">
+        {satellite ? "Satellite" : "Map"}
+      </span>
+      <button
+        type="button"
+        className={"mx-save" + (searchSaved ? " on" : "")}
+        onClick={() => setPopup({ kind: "save" })}
+      >
+        {searchSaved ? (
+          <BookmarkCheck size={17} aria-hidden="true" />
+        ) : (
+          <Bookmark size={17} aria-hidden="true" />
+        )}
+        {searchSaved ? "Saved" : "Save search"}
+      </button>
+
+      <section
+        className="mx-list"
+        id="property-results"
+        aria-label="Property list"
+        ref={listRef}
+      >
+        <button
+          type="button"
+          className="mx-list-head"
+          aria-expanded={sheet === "full"}
+          aria-label={sheet === "full" ? "Show map" : resultsLabel + ", show list"}
+          onPointerDown={(e) => startSheetDrag(e, false)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setSheet(sheet === "full" ? "peek" : "full");
+            }
+          }}
+        >
+          <span className="mx-grab" aria-hidden="true" />
+          <span className="mx-list-row">
+            <b aria-live="polite">{resultsLabel}</b>
+            <small>
+              {sheet === "full"
+                ? SORTS.find(([v]) => v === sort)?.[1] || "Recommended"
+                : "Swipe up for list"}
+            </small>
+          </span>
+        </button>
+        <div
+          className="mx-list-body"
+          ref={bodyRef}
+          onPointerDown={(e) => sheet === "full" && startSheetDrag(e, true)}
+        >
+          {listed.map((p) => (
+            <article
+              key={p.id}
+              className="mx-home"
+              onClick={(e) => {
+                if (bodyRef.current?.dataset.dragged) return;
+                if (e.target.closest(".mx-heart, .mx-more, .mx-open")) return;
+                onOpen(p);
+              }}
+            >
+              <div className="mx-photo">
+                <img src={photo(p)} alt="" loading="lazy" draggable="false" />
+                <span className="mx-tag">{tagFor(p)}</span>
+                <button
+                  type="button"
+                  className={"mx-heart" + (saved.includes(p.id) ? " on" : "")}
+                  aria-label={(saved.includes(p.id) ? "Unsave " : "Save ") + p.title}
+                  aria-pressed={saved.includes(p.id)}
+                  onClick={() => onSave(p.id)}
+                >
+                  <Heart size={19} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="mx-info">
+                <button
+                  type="button"
+                  className="mx-open"
+                  aria-label={"View " + p.title}
+                  onClick={() => onOpen(p)}
+                >
+                  <HomeText p={p} />
+                </button>
+                <Ellipsis size={20} className="mx-more" aria-hidden="true" />
+              </div>
+            </article>
+          ))}
+          {!listed.length && (
+            <div className="mx-empty">
+              No homes match these filters.
+              <button type="button" onClick={clearAll}>
+                Clear filters
+              </button>
+            </div>
+          )}
+          <p className="mx-note">All listings and prices are illustrative.</p>
+        </div>
+      </section>
+      <button
+        type="button"
+        className={"mx-mapbtn" + (sheet === "full" ? " show" : "")}
+        onClick={() => setSheet("peek")}
+        tabIndex={sheet === "full" ? 0 : -1}
+      >
+        <MapIcon size={17} aria-hidden="true" /> Map
+      </button>
+
+      <div
+        className={"mx-cards" + (cardOpen ? " show" : "")}
+        ref={cardsRef}
+        aria-label="Selected home and nearby homes"
+        aria-hidden={!cardOpen}
+        onPointerDown={onCardDown}
+      >
+        <div className="mx-track" ref={trackRef}>
+          {near.map((p, i) => (
+            <div
+              className={"mx-card" + (i === cardIndex ? " current" : "")}
+              key={p.id}
+              data-id={p.id}
+              role="button"
+              tabIndex={cardOpen && i === cardIndex ? 0 : -1}
+              aria-label={"View " + p.title}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") onOpen(p);
+                if (e.key === "ArrowRight") focusCard(cardIndex + 1);
+                if (e.key === "ArrowLeft") focusCard(cardIndex - 1);
+              }}
+            >
+              <div className="mx-photo">
+                <img src={photo(p)} alt="" draggable="false" />
+                <span className="mx-tag">{tagFor(p)}</span>
+                <button
+                  type="button"
+                  className={"mx-heart" + (saved.includes(p.id) ? " on" : "")}
+                  aria-label={(saved.includes(p.id) ? "Unsave " : "Save ") + p.title}
+                  aria-pressed={saved.includes(p.id)}
+                  onClick={() => onSave(p.id)}
+                >
+                  <Heart size={19} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="mx-info">
+                <div className="mx-open">
+                  <HomeText p={p} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {popup?.kind === "pick" && (
+        <PickSheet {...pickSheet(popup.key)} onClose={() => setPopup(null)} />
+      )}
+      {popup?.kind === "filters" && (
+        <FilterSheet
+          mode={mode}
+          filters={filters}
+          sort={sort}
+          onClose={() => setPopup(null)}
+          onApply={(next, nextSort) => {
+            onFiltersChange(next);
+            onSortChange(nextSort);
+            setPopup(null);
+          }}
+        />
+      )}
+      {popup?.kind === "save" && (
+        <SaveSheet
+          city={city}
+          mode={mode}
+          filters={filters}
+          searchSaved={searchSaved}
+          onClose={() => setPopup(null)}
+          onSave={(entry) => {
+            onSaveSearch(entry);
+            setPopup(null);
+          }}
+        />
+      )}
+    </section>
+  );
+}
+
+function PickSheet({ title, hint, options, value, apply, onClose }) {
+  const [choice, setChoice] = useState(value);
+  return (
+    <Sheet label={title} onClose={onClose}>
+      <h3>{title}</h3>
+      <p className="mx-hint">{hint}</p>
+      <div className="mx-opts">
+        {options.map(([v, label]) => (
+          <button
+            type="button"
+            key={v}
+            className={"mx-opt" + (choice === v ? " on" : "")}
+            aria-pressed={choice === v}
+            onClick={() => setChoice(choice === v ? "" : v)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="mx-actions">
+        <button
+          type="button"
+          className="mx-ghost"
+          onClick={() => {
+            apply("");
+            onClose();
+          }}
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          className="mx-primary"
+          onClick={() => {
+            apply(choice);
+            onClose();
+          }}
+        >
+          View properties
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+function FilterSheet({ mode, filters, sort, onClose, onApply }) {
+  const [f, setF] = useState(filters);
+  const [s, setS] = useState(sort);
+  const budget = activeBudget(f, mode);
+  const showBeds = !["Land", "Commercial", "PG"].includes(f.type);
+  const row = (items, current, pick) => (
+    <div className="mx-opts">
+      {items.map(([v, label]) => (
+        <button
+          type="button"
+          key={v}
+          className={"mx-fopt" + (current === v ? " on" : "")}
+          aria-pressed={current === v}
+          onClick={() => pick(v)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <Sheet label="Filters" onClose={onClose}>
+      <div className="mx-fhead">
+        <h3>Filters</h3>
+        <button type="button" className="mx-x" aria-label="Close" onClick={onClose}>
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+      <section className="mx-fsec">
+        <h4>Sort by</h4>
+        {row(SORTS, s, setS)}
+      </section>
+      <section className="mx-fsec">
+        <h4>
+          Budget <small>{mode === "RENT" ? "per month" : f.type === "Land" ? "per cent" : "total price"}</small>
+        </h4>
+        {row(
+          budgetBandsFor(mode, f.type).map((b) => [b.id, b.label]),
+          budget?.id,
+          (id) => {
+            const band = budgetBandsFor(mode, f.type).find((b) => b.id === id);
+            setF((cur) => applyBudget(cur, band, mode));
+          },
+        )}
+      </section>
+      <section className="mx-fsec">
+        <h4>Property type</h4>
+        <div className="mx-tiles">
+          {propertyTypesFor(mode).map((t) => {
+            const Icon = TYPE_ICON[t] || House;
+            const on = f.type === t;
+            return (
+              <button
+                type="button"
+                key={t}
+                className={"mx-tile" + (on ? " on" : "")}
+                aria-pressed={on}
+                onClick={() => setF((cur) => retainFilters(cur, on ? "All" : t))}
+              >
+                <Icon size={22} aria-hidden="true" />
+                <span>{shortType(t)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      {showBeds && (
+        <section className="mx-fsec">
+          <h4>Bedrooms</h4>
+          <div className="mx-segb">
+            {[["Any", "Any"], ...BEDS].map(([v, label]) => (
+              <button
+                type="button"
+                key={v}
+                className={f.beds === v ? "on" : ""}
+                aria-pressed={f.beds === v}
+                onClick={() => setF((cur) => ({ ...cur, beds: v }))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {FACING_TYPES.includes(f.type) && (
+        <section className="mx-fsec">
+          <h4>Facing</h4>
+          {row(
+            [["Any", "Any"], ...FACING.map((d) => [d, d])],
+            f.facing,
+            (v) => setF((cur) => ({ ...cur, facing: v })),
+          )}
+        </section>
+      )}
+      <section className="mx-fsec last">
+        <h4>Listed by</h4>
+        {row(
+          [["Any", "Any"], ...SELLERS.map((x) => [x, x])],
+          f.seller,
+          (v) => setF((cur) => ({ ...cur, seller: v })),
+        )}
+      </section>
+      <div className="mx-actions sticky">
+        <button
+          type="button"
+          className="mx-ghost"
+          onClick={() => {
+            setF({ ...filterDefaults, unit: f.unit || filterDefaults.unit });
+            setS("recommended");
+          }}
+        >
+          Clear all
+        </button>
+        <button type="button" className="mx-primary" onClick={() => onApply(f, s)}>
+          View properties
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+function SaveSheet({ city, mode, filters, searchSaved, onClose, onSave }) {
+  const parts = [mode === "RENT" ? "Rent" : "Buy"];
+  const budget = activeBudget(filters, mode);
+  if (budget) parts.push(budget.label);
+  else if (filters.min || filters.max)
+    parts.push(
+      (filters.min ? money(filters.min) : "Any") +
+        "–" +
+        (filters.max ? money(filters.max) : "Any"),
+    );
+  if (filters.type !== "All") parts.push(shortType(filters.type));
+  if (filters.beds !== "Any") parts.push(bedsLabel(filters.beds));
+  if (filters.facing !== "Any") parts.push(filters.facing + " facing");
+  if (filters.seller !== "Any") parts.push("Listed by " + filters.seller);
+  const [name, setName] = useState(city + " · " + parts.join(" · "));
+  const [alerts, setAlerts] = useState("Daily");
+  const [error, setError] = useState(false);
+  if (searchSaved)
+    return (
+      <Sheet label="Saved search" onClose={onClose}>
+        <h3>This search is saved</h3>
+        <p className="mx-hint">
+          Find it any time under Activity. Change a filter to save a new search.
+        </p>
+        <div className="mx-actions">
+          <button type="button" className="mx-primary" onClick={onClose}>
+            Done
+          </button>
+        </div>
+      </Sheet>
+    );
+  return (
+    <Sheet label="Save this search" onClose={onClose}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!name.trim()) {
+            setError(true);
+            return;
+          }
+          onSave({ name: name.trim(), alerts });
+        }}
+      >
+        <h3>Save this search</h3>
+        <p className="mx-hint">Get alerts when new homes match.</p>
+        <label className="mx-field">
+          Search name
+          <input
+            value={name}
+            maxLength={70}
+            aria-invalid={error}
+            onChange={(e) => {
+              setName(e.target.value);
+              setError(false);
+            }}
+          />
+        </label>
+        {error && <p className="mx-error">Enter a name for this search.</p>}
+        <p className="mx-hint spaced">Filters in this search</p>
+        <div className="mx-opts">
+          {parts.map((part) => (
+            <span key={part} className="mx-opt on static">
+              {part}
+            </span>
+          ))}
+        </div>
+        <p className="mx-hint spaced">Alerts</p>
+        <div className="mx-opts">
+          {["Instantly", "Daily", "Never"].map((a) => (
+            <button
+              type="button"
+              key={a}
+              className={"mx-opt" + (alerts === a ? " on" : "")}
+              aria-pressed={alerts === a}
+              onClick={() => setAlerts(a)}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
+        <div className="mx-actions">
+          <button type="button" className="mx-ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="mx-primary">
+            Save search
+          </button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}

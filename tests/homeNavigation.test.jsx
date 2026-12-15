@@ -65,7 +65,7 @@ it("uses Home/Map/Agents/Activity/Profile and opens the full map from its tab", 
     within(nav).getByRole("button", { name: "Map", exact: true }),
   );
   await waitFor(() => expect(location.hash).toBe("#map"));
-  expect(document.querySelector(".map-only")).toBeTruthy();
+  expect(document.querySelector(".map-explorer")).toBeTruthy();
   expect(screen.getByTestId("map")).toBeTruthy();
   expect(
     within(nav)
@@ -73,8 +73,12 @@ it("uses Home/Map/Agents/Activity/Profile and opens the full map from its tab", 
       .getAttribute("aria-current"),
   ).toBe("page");
   expect(screen.queryByRole("button", { name: "Explore full map" })).toBeNull();
-  expect(screen.getByRole("button", { name: "View list" })).toBeTruthy();
-  expect(document.querySelector(".search-controls")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: /results, show list$/ }),
+  ).toBeTruthy();
+  expect(screen.getByRole("tablist", { name: "Buy or rent" })).toBeTruthy();
+  expect(screen.getByRole("group", { name: "Quick filters" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Save search" })).toBeTruthy();
 });
 it("adds SELL between BUY and RENT and opens the existing posting route", async () => {
   render(<App />);
@@ -127,29 +131,36 @@ it("retains BUY and RENT filtering on Home", async () => {
   expect(types.getAttribute("data-expanded")).toBe("true");
 });
 
-it("switches Map to its list and back without changing route or active tab", async () => {
+it("opens the Map results list and returns to the map without changing route or tab", async () => {
   history.replaceState(null, "", "#map");
   render(<App />);
   const nav = screen.getByRole("navigation", { name: "Main navigation" });
-  const toggle = screen.getByRole("button", { name: "View list", exact: true });
-  fireEvent.click(toggle);
+  const head = screen.getByRole("button", { name: /results, show list$/ });
+  expect(head.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.keyDown(head, { key: "Enter" });
   expect(location.hash).toBe("#map");
-  expect(document.querySelector(".map-list-mode")).toBeTruthy();
+  expect(head.getAttribute("aria-expanded")).toBe("true");
+  expect(document.querySelector(".map-explorer").dataset.mode).toBe("list");
   expect(
-    screen.getByRole("complementary", { name: "Property list" }),
+    screen.getByRole("region", { name: "Property list" }),
   ).toBeTruthy();
   expect(
     within(nav)
       .getByRole("button", { name: "Map", exact: true })
       .getAttribute("aria-current"),
   ).toBe("page");
-  fireEvent.click(screen.getByRole("button", { name: "Back to map" }));
+  fireEvent.click(document.querySelector(".mx-mapbtn"));
   expect(location.hash).toBe("#map");
-  expect(document.querySelector(".map-only")).toBeTruthy();
-  expect(
-    screen.queryByRole("complementary", { name: "Property list" }),
-  ).toBeNull();
-  expect(document.activeElement).toBe(toggle);
+  expect(head.getAttribute("aria-expanded")).toBe("false");
+  expect(document.querySelector(".map-explorer").dataset.mode).toBe("map");
+});
+it("opens a property's details page from the Map results list", async () => {
+  history.replaceState(null, "", "#map");
+  render(<App />);
+  const homes = document.querySelectorAll(".mx-home .mx-open");
+  expect(homes.length).toBeGreaterThan(0);
+  fireEvent.click(homes[0]);
+  await waitFor(() => expect(location.hash).toMatch(/^#(property|agent)\//));
 });
 it("keeps budget chips on Home and moves quick chips to results", () => {
   const home = render(<App />);
@@ -172,21 +183,13 @@ it("keeps the full property list off Home and ends with local agents", async () 
   ).toBe("Featured local agents");
 });
 
-it("keeps map-list properties when a hidden map emits collapsed bounds", () => {
+it("keeps every Map result in the list when the map area changes", () => {
   history.replaceState(null, "", "#map");
   const app = render(<App />);
-  act(() => mapCallbacks.bounds({ contains: () => true }));
-  fireEvent.click(
-    screen.getByRole("button", { name: "View list", exact: true }),
-  );
-  const count = app.container.querySelectorAll(
-    "#property-results .property-card",
-  ).length;
+  const count = app.container.querySelectorAll(".mx-home").length;
   expect(count).toBeGreaterThan(0);
-  act(() => mapCallbacks.bounds({ contains: () => false }));
-  expect(
-    app.container.querySelectorAll("#property-results .property-card"),
-  ).toHaveLength(count);
+  act(() => mapCallbacks.bounds?.({ contains: () => false }));
+  expect(app.container.querySelectorAll(".mx-home")).toHaveLength(count);
 });
 
 it("keeps home discovery listings when the preview map area is empty", () => {

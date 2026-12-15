@@ -67,29 +67,28 @@ test("approved Home sections, SELL posting and full Map tab retain search and li
   await expect(
     nav.getByRole("button", { name: "Map", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(page.locator(".map-only .leaflet-container")).toBeVisible();
-  await expect(page.locator(".search-controls")).toBeVisible();
-  await expect(page.locator(".listing-panel")).toHaveCount(0);
-  const map = await page.locator(".map-stage").boundingBox();
+  await expect(page.locator(".map-explorer .leaflet-container")).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Buy or rent" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Quick filters" })).toBeVisible();
+  const map = await page.locator(".map-explorer").boundingBox();
   expect(map.height).toBeGreaterThan(300);
   await shot(page, info, "map");
-  await page.getByRole("button", { name: "View list", exact: true }).click();
+  await page.getByRole("button", { name: /results, show list$/ }).click();
   await expect(page).toHaveURL(/#map$/);
+  await expect(page.locator(".map-explorer")).toHaveAttribute(
+    "data-mode",
+    "list",
+  );
   await expect(
     nav.getByRole("button", { name: "Map", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(page.locator("#property-results")).toBeVisible();
-  await expect(
-    page.locator("#property-results .property-card").first(),
-  ).toBeVisible();
+  await expect(page.locator(".mx-home").first()).toBeVisible();
   await shot(page, info, "map-list");
-  await page.getByRole("button", { name: "Back to map", exact: true }).click();
-  await expect(page).toHaveURL(/#map$/);
-  await expect(page.locator(".map-only .leaflet-container")).toBeVisible();
-  await page.getByRole("button", { name: "View list", exact: true }).click();
-  await expect(
-    page.getByRole("combobox", { name: "Sort properties" }),
-  ).toBeVisible();
+  await page.locator(".mx-mapbtn").click();
+  await expect(page.locator(".map-explorer")).toHaveAttribute(
+    "data-mode",
+    "map",
+  );
   expect(errors).toEqual([]);
 });
 test("suggestions retain save persistence, original list navigation and property detail", async ({
