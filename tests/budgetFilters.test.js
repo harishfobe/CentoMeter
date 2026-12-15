@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { filterDefaults, matches } from "../src/Discovery";
+import {
+  activeFilters,
+  filterDefaults,
+  matches,
+  retainFilters,
+  splitAreas,
+} from "../src/Discovery";
 import { activeBudget, applyBudget } from "../src/budgetFilters";
 
 describe("budget chips", () => {
@@ -53,5 +59,44 @@ describe("budget chips", () => {
         { ...filterDefaults, brokerage: "None" },
       ),
     ).toBe(false);
+  });
+});
+
+describe("multi-area search", () => {
+  const home = (locality) => ({
+    id: locality,
+    type: "Apartment",
+    mode: "BUY",
+    price: 5000000,
+    locality,
+  });
+  it("matches homes in any picked area or nearby area", () => {
+    const f = {
+      ...filterDefaults,
+      localities: "RS Puram|Peelamedu",
+      nearAreas: "Race Course",
+    };
+    expect(matches(home("RS Puram"), f)).toBe(true);
+    expect(matches(home("Peelamedu"), f)).toBe(true);
+    expect(matches(home("Race Course"), f)).toBe(true);
+    expect(matches(home("Gandhipuram"), f)).toBe(false);
+    expect(matches(home("Gandhipuram"), filterDefaults)).toBe(true);
+  });
+  it("keeps picked areas when the property type changes", () => {
+    const next = retainFilters(
+      { ...filterDefaults, localities: "RS Puram", areaRadius: 5, nearAreas: "Race Course" },
+      "Villa",
+    );
+    expect(splitAreas(next.localities)).toEqual(["RS Puram"]);
+    expect(next.areaRadius).toBe(5);
+    expect(next.nearAreas).toBe("Race Course");
+  });
+  it("does not count the computed nearby areas as a separate filter", () => {
+    const active = activeFilters({
+      ...filterDefaults,
+      localities: "RS Puram",
+      nearAreas: "Race Course",
+    }).map(([key]) => key);
+    expect(active).toEqual(["localities"]);
   });
 });

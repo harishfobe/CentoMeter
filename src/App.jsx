@@ -159,6 +159,7 @@ import {
   writeLocal,
   removeLocal,
   matches,
+  splitAreas,
   activeFilters,
   SmartFilters,
   Costs,
@@ -1600,7 +1601,16 @@ export default function App() {
                                 max: current.max,
                                 pricePer: current.pricePer,
                               }
-                            : { ...current, [key]: initialFilters[key] },
+                            : key === "localities"
+                              ? {
+                                  ...current,
+                                  localities: "",
+                                  nearAreas: "",
+                                  areaRadius: 0,
+                                }
+                              : key === "areaRadius"
+                                ? { ...current, areaRadius: 0, nearAreas: "" }
+                                : { ...current, [key]: initialFilters[key] },
                         )
                       }
                     >
@@ -1629,7 +1639,11 @@ export default function App() {
                                       ? "No brokerage"
                                       : key === "seller"
                                         ? value + " only"
-                                        : String(value)}{" "}
+                                        : key === "localities"
+                                          ? splitAreas(value).join(", ")
+                                          : key === "areaRadius"
+                                            ? "+" + value + " km around areas"
+                                            : String(value)}{" "}
                       <X size={12} />
                     </button>
                   ))}

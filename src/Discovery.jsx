@@ -53,7 +53,16 @@ export const filterDefaults = {
   facing: "Any",
   pricePer: "",
   brokerage: "Any",
+  /** Picked areas ("|"-separated), extra areas within areaRadius km, and that radius. */
+  localities: "",
+  nearAreas: "",
+  areaRadius: 0,
 };
+export const splitAreas = (value) =>
+  String(value || "")
+    .split("|")
+    .map((x) => x.trim())
+    .filter(Boolean);
 export function retainFilters(current, nextType) {
   const next = {
     ...filterDefaults,
@@ -64,6 +73,9 @@ export function retainFilters(current, nextType) {
     seller: current.seller || "Any",
     available: current.available || "Any",
     brokerage: current.brokerage || "Any",
+    localities: current.localities || "",
+    nearAreas: current.nearAreas || "",
+    areaRadius: current.areaRadius || 0,
   };
   if (nextType !== "Land" && next.pricePer === "cent") {
     next.min = 0;
@@ -151,7 +163,9 @@ export function matches(p, f) {
     ...(Array.isArray(p.amenities) ? p.amenities : []),
     ...(Array.isArray(p.facilities) ? p.facilities : []),
   ];
+  const areas = [...splitAreas(f.localities), ...splitAreas(f.nearAreas)];
   return (
+    (!areas.length || areas.includes(p.locality)) &&
     matchesPropertyType(p.type, f.type) &&
     (!f.min || price >= f.min) &&
     (!f.max || price <= f.max) &&
@@ -193,6 +207,7 @@ export const activeFilters = (f) =>
       Object.hasOwn(filterDefaults, k) &&
       k !== "unit" &&
       k !== "pricePer" &&
+      k !== "nearAreas" &&
       v !== filterDefaults[k],
   );
 export function RefineSearchPanel({

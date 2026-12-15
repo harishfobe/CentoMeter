@@ -1,0 +1,771 @@
+/* Search page (route #search): areas, type details, budget, listed by. */
+.search-page {
+  --sp-o: #f26a1b;
+  --sp-od: #c84f0b;
+  --sp-os: #fff1e8;
+  --sp-ink: #17130f;
+  --sp-mut: #6b645e;
+  --sp-line: #e7e2dd;
+  --sp-soft: #f4f0ec;
+  --sp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin: 0 auto;
+  background: #fff;
+  color: var(--sp-ink);
+  font-size: 15px;
+  line-height: 1.45;
+}
+/* Low-specificity reset so the component rules below win. */
+.search-page :where(button) {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+/* The app-wide 44px button minimum would stretch the compact chips. */
+.search-page.search-page button {
+  min-height: 0;
+}
+.search-page svg {
+  flex: none;
+}
+
+/* Header */
+.sp-head {
+  position: relative;
+  z-index: 5;
+  padding: calc(env(safe-area-inset-top) + 14px) 14px 10px;
+  background: #fff;
+}
+.sp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+}
+.sp-back {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sp-back:active {
+  background: var(--sp-soft);
+}
+.sp-row h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sp-city {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sp-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sp-city select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.sp-seg {
+  display: flex;
+  margin-top: 10px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sp-soft);
+}
+.search-page .sp-seg button {
+  flex: 1;
+  height: 36px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sp-mut);
+}
+.search-page .sp-seg button.on {
+  background: var(--sp-o);
+  color: #fff;
+}
+
+/* Search box with area tokens */
+.sp-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 52px;
+  margin: 12px 0 0;
+  padding: 8px 8px 8px 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--sp-line);
+}
+.sp-box.focus {
+  box-shadow:
+    inset 0 0 0 2px var(--sp-o),
+    0 0 0 4px rgba(242, 106, 27, 0.12);
+}
+.sp-box-icon {
+  margin-top: 9px;
+  color: var(--sp-o);
+}
+.sp-tokens {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.sp-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 6px 0 11px;
+  border-radius: 999px;
+  background: var(--sp-os);
+  color: var(--sp-od);
+  font-size: 13px;
+  font-weight: 600;
+  animation: sp-pop 0.22s var(--sp-ease);
+}
+.search-page .sp-token button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sp-od);
+}
+@keyframes sp-pop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+.sp-tokens input {
+  flex: 1 1 120px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 2px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--sp-ink);
+}
+.sp-tokens input::placeholder {
+  color: #9a928b;
+}
+.search-page .sp-locate {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--sp-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.search-page .sp-locate.on {
+  background: var(--sp-os);
+}
+.sp-hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--sp-mut);
+}
+.search-page .sp-hint button {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-od);
+}
+.sp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  margin: 0;
+}
+
+/* Body */
+.sp-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 110px;
+  scrollbar-width: none;
+}
+.sp-body::-webkit-scrollbar {
+  display: none;
+}
+.sp-sec {
+  padding: 20px 0;
+  border-top: 1px solid var(--sp-line);
+}
+.sp-sec:first-child {
+  border-top: 0;
+}
+.sp-sec h2,
+.sp-sh h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.sp-sh {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.sp-sh small {
+  font-size: 12px;
+  color: var(--sp-mut);
+}
+.sp-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-mut);
+}
+.sp-sec > .sp-label {
+  margin-top: 16px;
+}
+.sp-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sp-mut);
+}
+
+/* Chips */
+.search-page .sp-chip {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--sp-line);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.search-page .sp-chip.small {
+  height: 36px;
+  padding: 0 13px;
+  font-size: 13.5px;
+  background: #fff;
+}
+.search-page .sp-chip.on {
+  background: var(--sp-os);
+  color: var(--sp-od);
+  box-shadow: inset 0 0 0 1.5px var(--sp-o);
+  font-weight: 600;
+}
+.sp-even {
+  display: flex;
+  gap: 6px;
+}
+.search-page .sp-even .sp-chip {
+  flex: 1 1 0;
+  min-width: max-content;
+  padding: 0 8px;
+  font-size: 13.5px;
+}
+.sp-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sp-scroll {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sp-scroll::-webkit-scrollbar {
+  display: none;
+}
+.search-page .sp-add {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--sp-line);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.sp-add svg {
+  color: var(--sp-o);
+}
+.sp-add small {
+  font-weight: 500;
+  color: var(--sp-mut);
+}
+
+/* Recent searches */
+.search-page .sp-recent {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  height: 48px;
+  padding: 0 14px 0 12px;
+  border-radius: 14px;
+  background: var(--sp-soft);
+  text-align: left;
+}
+.sp-recent svg {
+  color: var(--sp-mut);
+}
+.sp-recent span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.2;
+}
+.sp-recent b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-recent small {
+  font-size: 11px;
+  color: var(--sp-mut);
+}
+
+/* Areas */
+.sp-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.search-page .sp-area {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--sp-line);
+  font-size: 14px;
+  font-weight: 500;
+}
+.sp-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.6px #cfc7c0;
+}
+.sp-dot svg {
+  opacity: 0;
+}
+.search-page .sp-area.on {
+  background: var(--sp-os);
+  color: var(--sp-od);
+  box-shadow: inset 0 0 0 1.5px var(--sp-o);
+  font-weight: 600;
+}
+.sp-area.on .sp-dot {
+  background: var(--sp-o);
+  box-shadow: none;
+}
+.sp-area.on .sp-dot svg {
+  opacity: 1;
+}
+.search-page .sp-area:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Property type tiles + details */
+.sp-types {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.search-page .sp-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 80px;
+  padding: 0 2px;
+  border-radius: 16px;
+  background: var(--sp-soft);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.sp-type i {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: var(--sp-mut);
+}
+.sp-type span {
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.search-page .sp-type.on {
+  background: var(--sp-os);
+  color: var(--sp-od);
+  box-shadow: inset 0 0 0 1.5px var(--sp-o);
+}
+.sp-type.on i {
+  background: var(--sp-o);
+  color: #fff;
+}
+.sp-details {
+  margin-top: 12px;
+  padding: 4px 14px 16px;
+  border-radius: 18px;
+  background: #fbf8f5;
+  box-shadow: inset 0 0 0 1px var(--sp-line);
+  overflow: hidden;
+  animation: sp-in 0.28s var(--sp-ease);
+}
+@keyframes sp-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.sp-details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 2px;
+}
+.sp-details-head b {
+  font-size: 15px;
+  font-weight: 700;
+}
+.search-page .sp-details-head button {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-od);
+}
+.sp-drow {
+  margin-top: 14px;
+}
+
+/* Budget range */
+.sp-range {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+.sp-range label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-mut);
+}
+.sp-range input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  outline: 0;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--sp-line);
+  font: inherit;
+  font-size: 15px;
+  color: var(--sp-ink);
+}
+.sp-range input:focus {
+  box-shadow: inset 0 0 0 2px var(--sp-o);
+}
+
+/* Suggested properties */
+.sp-cards {
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  scrollbar-width: none;
+}
+.sp-cards::-webkit-scrollbar {
+  display: none;
+}
+.sp-cards > div {
+  flex: none;
+  scroll-snap-align: start;
+}
+.search-page .sp-card {
+  display: block;
+  width: 220px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.06),
+    inset 0 0 0 1px var(--sp-line);
+  text-align: left;
+}
+.sp-card img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+.sp-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+}
+.sp-card-copy b {
+  font-size: 16px;
+  font-weight: 700;
+}
+.sp-card-copy b small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sp-mut);
+}
+.sp-card-copy strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-card-copy > small {
+  font-size: 12px;
+  color: var(--sp-mut);
+}
+.sp-none p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--sp-mut);
+}
+.sp-none b {
+  color: var(--sp-ink);
+}
+
+/* Suggestions while typing */
+.sp-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  overflow-y: auto;
+  padding: 0 16px 120px;
+  background: #fff;
+}
+.search-page .sp-quick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--sp-os);
+  text-align: left;
+}
+.sp-quick-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sp-o);
+  color: #fff;
+}
+.sp-quick-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sp-quick-text b {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sp-od);
+}
+.sp-sgroup h3 {
+  margin: 16px 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sp-mut);
+}
+.search-page .sp-sopt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 2px;
+  text-align: left;
+}
+.sp-sicon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sp-soft);
+  color: var(--sp-mut);
+}
+.sp-sopt.on .sp-sicon {
+  background: var(--sp-o);
+  color: #fff;
+}
+.sp-sthumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.sp-stext {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.sp-stext b {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-stext mark {
+  background: none;
+  color: var(--sp-ink);
+  font-weight: 700;
+}
+.sp-stext small {
+  font-size: 12px;
+  color: var(--sp-mut);
+}
+.sp-act {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-od);
+  white-space: nowrap;
+}
+.sp-empty {
+  padding: 28px 6px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--sp-mut);
+}
+
+/* Footer */
+.sp-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff 22%);
+}
+.search-page .sp-reset {
+  height: 50px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.search-page .sp-go {
+  flex: 1;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--sp-o);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(242, 106, 27, 0.32);
+  transition: transform 0.1s;
+}
+.search-page .sp-go:active {
+  transform: scale(0.98);
+}
+.search-page .sp-go:disabled {
+  background: #d8cfc8;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-page *,
+  .search-page *::before,
+  .search-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The search box draws its own focus ring around the whole field. */
+.search-page .sp-tokens input:focus,
+.search-page .sp-tokens input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

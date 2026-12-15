@@ -21,7 +21,7 @@ import MapView from "../MapView";
 import { money } from "../PropertyModel";
 import { publicAsset } from "../lib/publicAsset";
 import { mapPoint } from "../lib/locationAccess";
-import { filterDefaults, retainFilters } from "../Discovery";
+import { filterDefaults, retainFilters, splitAreas } from "../Discovery";
 import { propertyTypesFor, cardTypeLabel } from "../PropertyTypes";
 import { activeBudget, applyBudget, budgetBandsFor } from "../budgetFilters";
 import "../styles/map-explorer.css";
@@ -89,6 +89,12 @@ const distance = (a, b) =>
   Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos((a[0] * Math.PI) / 180));
 
 const NO_HOMES = [];
+// Areas picked on the search page are the search location, not a filter: keep them on "Clear all".
+const keepAreas = (f) => ({
+  localities: f.localities || "",
+  nearAreas: f.nearAreas || "",
+  areaRadius: f.areaRadius || 0,
+});
 
 function HomeText({ p }) {
   return (
@@ -443,7 +449,7 @@ export default function MapExplorer({
     (filters.min || filters.max ? 1 : 0) +
     Object.keys(filterDefaults).filter(
       (k) =>
-        !["min", "max", "pricePer", "unit"].includes(k) &&
+        !["min", "max", "pricePer", "unit", "localities", "nearAreas", "areaRadius"].includes(k) &&
         String(filters[k] ?? filterDefaults[k]) !== String(filterDefaults[k]),
     ).length;
   const setType = (t) => onFiltersChange(retainFilters(filters, t || "All"));
@@ -466,7 +472,7 @@ export default function MapExplorer({
     if (key === "facing") onFiltersChange({ ...filters, facing: "Any" });
   };
   const clearAll = () =>
-    onFiltersChange({ ...filterDefaults, unit: filters.unit || filterDefaults.unit });
+    onFiltersChange({ ...filterDefaults, unit: filters.unit || filterDefaults.unit, ...keepAreas(filters) });
 
   const pickSheet = (key) => {
     if (key === "budget")
@@ -554,7 +560,11 @@ export default function MapExplorer({
             <Search size={19} aria-hidden="true" className="mx-pill-icon" />
             <button type="button" className="mx-q" onClick={onOpenSearch}>
               <b>{city}</b>
-              <small>{query || "Search locality or project"}</small>
+              <small>
+                {splitAreas(filters.localities).join(", ") ||
+                  query ||
+                  "Search locality or project"}
+              </small>
             </button>
             <div className="mx-seg" role="tablist" aria-label="Buy or rent">
               {[
@@ -983,7 +993,7 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
           type="button"
           className="mx-ghost"
           onClick={() => {
-            setF({ ...filterDefaults, unit: f.unit || filterDefaults.unit });
+            setF({ ...filterDefaults, unit: f.unit || filterDefaults.unit, ...keepAreas(f) });
             setS("recommended");
           }}
         >
