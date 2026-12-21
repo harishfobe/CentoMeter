@@ -157,6 +157,240 @@ function Sheet({ label, onClose, children }) {
   );
 }
 
+function activeFilterCount(filters) {
+  return (
+    (filters.min || filters.max ? 1 : 0) +
+    Object.keys(filterDefaults).filter(
+      (k) =>
+        ![
+          "min",
+          "max",
+          "pricePer",
+          "unit",
+          "localities",
+          "nearAreas",
+          "areaRadius",
+        ].includes(k) &&
+        String(filters[k] ?? filterDefaults[k]) !== String(filterDefaults[k]),
+    ).length
+  );
+}
+
+/** Sort icon, Filters and quick filter chips with their sheets. Used on the map and the results list. */
+export function QuickFilterBar({
+  mode,
+  filters,
+  onFiltersChange,
+  sort,
+  onSortChange,
+  inline = false,
+}) {
+  const [popup, setPopup] = useState(null);
+  const budget = activeBudget(filters, mode);
+  const showBeds = !["Land", "Commercial", "PG"].includes(filters.type);
+  const showFacing = FACING_TYPES.includes(filters.type);
+  const active = activeFilterCount(filters);
+  const setType = (t) => onFiltersChange(retainFilters(filters, t || "All"));
+  const chips = [
+    ["budget", budget?.label || "Budget", !!budget],
+    ["type", shortType(filters.type), filters.type !== "All"],
+    ...(showBeds
+      ? [
+          [
+            "beds",
+            filters.beds !== "Any" ? bedsLabel(filters.beds) : "Bedrooms",
+            filters.beds !== "Any",
+          ],
+        ]
+      : []),
+    [
+      "seller",
+      filters.seller !== "Any" ? filters.seller : "Listed by",
+      filters.seller !== "Any",
+    ],
+    ...(showFacing && filters.facing !== "Any"
+      ? [["facing", filters.facing + " facing", true]]
+      : []),
+  ];
+  const clearChip = (key) => {
+    if (key === "budget")
+      onFiltersChange({ ...filters, min: 0, max: 0, pricePer: "" });
+    if (key === "type") setType("All");
+    if (key === "beds") onFiltersChange({ ...filters, beds: "Any" });
+    if (key === "seller") onFiltersChange({ ...filters, seller: "Any" });
+    if (key === "facing") onFiltersChange({ ...filters, facing: "Any" });
+  };
+  const clearAll = () =>
+    onFiltersChange({
+      ...filterDefaults,
+      unit: filters.unit || filterDefaults.unit,
+      ...keepAreas(filters),
+    });
+
+  const pickSheet = (key) => {
+    if (key === "budget")
+      return {
+        title: "Budget",
+        hint: mode === "RENT" ? "Monthly rent" : "Total price",
+        options: budgetBandsFor(mode, filters.type).map((b) => [b.id, b.label]),
+        value: budget?.id || "",
+        apply: (id) => {
+          const band = budgetBandsFor(mode, filters.type).find(
+            (b) => b.id === id,
+          );
+          onFiltersChange(
+            band
+              ? applyBudget(
+                  { ...filters, min: 0, max: 0, pricePer: "" },
+                  band,
+                  mode,
+                )
+              : { ...filters, min: 0, max: 0, pricePer: "" },
+          );
+        },
+      };
+    if (key === "type")
+      return {
+        title: "Property type",
+        hint: "Pick one",
+        options: propertyTypesFor(mode).map((t) => [t, shortType(t)]),
+        value: filters.type === "All" ? "" : filters.type,
+        apply: (t) => setType(t),
+      };
+    if (key === "beds")
+      return {
+        title: "Bedrooms",
+        hint: "Homes with this many bedrooms",
+        options: BEDS.map(([v, l]) => [v, l + " BHK"]),
+        value: filters.beds === "Any" ? "" : filters.beds,
+        apply: (v) => onFiltersChange({ ...filters, beds: v || "Any" }),
+      };
+    if (key === "seller")
+      return {
+        title: "Listed by",
+        hint: "Who posted the property",
+        options: SELLERS.map((s) => [s, s]),
+        value: filters.seller === "Any" ? "" : filters.seller,
+        apply: (v) => onFiltersChange({ ...filters, seller: v || "Any" }),
+      };
+    return {
+      title: "Facing",
+      hint: "Direction the property faces",
+      options: FACING.map((f) => [f, f]),
+      value: filters.facing === "Any" ? "" : filters.facing,
+      apply: (v) => onFiltersChange({ ...filters, facing: v || "Any" }),
+    };
+  };
+
+  const bar = (
+    <div
+      className={"mx-chips" + (inline ? " mx-chips-inline" : "")}
+      role="group"
+      aria-label="Quick filters"
+    >
+      <button
+        type="button"
+        className={"mx-chip mx-sortbtn" + (sort !== "recommended" ? " on" : "")}
+        aria-label="Sort properties"
+        onClick={() => setPopup({ kind: "sort" })}
+      >
+        <ArrowDownUp size={18} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className={"mx-chip mx-filterchip" + (active ? " on" : "")}
+        aria-label={active ? `Filters, ${active} applied` : "Filters"}
+        onClick={() => setPopup({ kind: "filters" })}
+      >
+        Filters
+        {active > 0 && <b className="mx-count">{active}</b>}
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {chips.map(([key, label, on]) => (
+        <button
+          type="button"
+          key={key}
+          className={"mx-chip" + (on ? " on" : "")}
+          aria-pressed={on}
+          onClick={(e) =>
+            on && e.target.closest(".mx-chip-x")
+              ? clearChip(key)
+              : setPopup({ kind: "pick", key })
+          }
+        >
+          {label}
+          {on ? (
+            <span className="mx-chip-x" aria-label={"Clear " + label}>
+              <X size={14} aria-hidden="true" />
+            </span>
+          ) : (
+            <ChevronDown size={14} aria-hidden="true" />
+          )}
+        </button>
+      ))}
+      {active > 1 && (
+        <button type="button" className="mx-chip" onClick={clearAll}>
+          Clear all
+        </button>
+      )}
+    </div>
+  );
+  const sheets = (
+    <>
+      {popup?.kind === "pick" && (
+        <PickSheet {...pickSheet(popup.key)} onClose={() => setPopup(null)} />
+      )}
+      {popup?.kind === "sort" && (
+        <Sheet label="Sort by" onClose={() => setPopup(null)}>
+          <h3>Sort by</h3>
+          <div className="mx-opts">
+            {SORTS.map(([v, label]) => (
+              <button
+                type="button"
+                key={v}
+                className={"mx-opt" + (sort === v ? " on" : "")}
+                aria-pressed={sort === v}
+                onClick={() => {
+                  onSortChange(v);
+                  setPopup(null);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
+      {popup?.kind === "filters" && (
+        <FilterSheet
+          mode={mode}
+          filters={filters}
+          sort={sort}
+          onClose={() => setPopup(null)}
+          onApply={(next, nextSort) => {
+            onFiltersChange(next);
+            onSortChange(nextSort);
+            setPopup(null);
+          }}
+        />
+      )}
+    </>
+  );
+  if (!inline)
+    return (
+      <>
+        {bar}
+        {sheets}
+      </>
+    );
+  return (
+    <div className="map-explorer mx-inline">
+      {bar}
+      {sheets}
+    </div>
+  );
+}
+
 export default function MapExplorer({
   city,
   mode,
@@ -465,115 +699,13 @@ export default function MapExplorer({
   }, []);
 
   /* ---------- filters ---------- */
-  const budget = activeBudget(filters, mode);
-  const showBeds = !["Land", "Commercial", "PG"].includes(filters.type);
-  const showFacing = FACING_TYPES.includes(filters.type);
-  const active =
-    (filters.min || filters.max ? 1 : 0) +
-    Object.keys(filterDefaults).filter(
-      (k) =>
-        ![
-          "min",
-          "max",
-          "pricePer",
-          "unit",
-          "localities",
-          "nearAreas",
-          "areaRadius",
-        ].includes(k) &&
-        String(filters[k] ?? filterDefaults[k]) !== String(filterDefaults[k]),
-    ).length;
-  const setType = (t) => onFiltersChange(retainFilters(filters, t || "All"));
-  const chips = [
-    ["budget", budget?.label || "Budget", !!budget],
-    ["type", shortType(filters.type), filters.type !== "All"],
-    ...(showBeds
-      ? [
-          [
-            "beds",
-            filters.beds !== "Any" ? bedsLabel(filters.beds) : "Bedrooms",
-            filters.beds !== "Any",
-          ],
-        ]
-      : []),
-    [
-      "seller",
-      filters.seller !== "Any" ? filters.seller : "Listed by",
-      filters.seller !== "Any",
-    ],
-    ...(showFacing && filters.facing !== "Any"
-      ? [["facing", filters.facing + " facing", true]]
-      : []),
-  ];
-  const clearChip = (key) => {
-    if (key === "budget")
-      onFiltersChange({ ...filters, min: 0, max: 0, pricePer: "" });
-    if (key === "type") setType("All");
-    if (key === "beds") onFiltersChange({ ...filters, beds: "Any" });
-    if (key === "seller") onFiltersChange({ ...filters, seller: "Any" });
-    if (key === "facing") onFiltersChange({ ...filters, facing: "Any" });
-  };
+  const active = activeFilterCount(filters);
   const clearAll = () =>
     onFiltersChange({
       ...filterDefaults,
       unit: filters.unit || filterDefaults.unit,
       ...keepAreas(filters),
     });
-
-  const pickSheet = (key) => {
-    if (key === "budget")
-      return {
-        title: "Budget",
-        hint: mode === "RENT" ? "Monthly rent" : "Total price",
-        options: budgetBandsFor(mode, filters.type).map((b) => [b.id, b.label]),
-        value: budget?.id || "",
-        apply: (id) => {
-          const band = budgetBandsFor(mode, filters.type).find(
-            (b) => b.id === id,
-          );
-          onFiltersChange(
-            band
-              ? applyBudget(
-                  { ...filters, min: 0, max: 0, pricePer: "" },
-                  band,
-                  mode,
-                )
-              : { ...filters, min: 0, max: 0, pricePer: "" },
-          );
-        },
-      };
-    if (key === "type")
-      return {
-        title: "Property type",
-        hint: "Pick one",
-        options: propertyTypesFor(mode).map((t) => [t, shortType(t)]),
-        value: filters.type === "All" ? "" : filters.type,
-        apply: (t) => setType(t),
-      };
-    if (key === "beds")
-      return {
-        title: "Bedrooms",
-        hint: "Homes with this many bedrooms",
-        options: BEDS.map(([v, l]) => [v, l + " BHK"]),
-        value: filters.beds === "Any" ? "" : filters.beds,
-        apply: (v) => onFiltersChange({ ...filters, beds: v || "Any" }),
-      };
-    if (key === "seller")
-      return {
-        title: "Listed by",
-        hint: "Who posted the property",
-        options: SELLERS.map((s) => [s, s]),
-        value: filters.seller === "Any" ? "" : filters.seller,
-        apply: (v) => onFiltersChange({ ...filters, seller: v || "Any" }),
-      };
-    return {
-      title: "Facing",
-      hint: "Direction the property faces",
-      options: FACING.map((f) => [f, f]),
-      value: filters.facing === "Any" ? "" : filters.facing,
-      apply: (v) => onFiltersChange({ ...filters, facing: v || "Any" }),
-    };
-  };
 
   const resultsLabel = `${listed.length} ${listed.length === 1 ? "result" : "results"}`;
   const focusPadding = cardOpen
@@ -653,55 +785,13 @@ export default function MapExplorer({
             {active > 0 && <span className="mx-badge">{active}</span>}
           </button>
         </div>
-        <div className="mx-chips" role="group" aria-label="Quick filters">
-          <button
-            type="button"
-            className={
-              "mx-chip mx-sortbtn" + (sort !== "recommended" ? " on" : "")
-            }
-            aria-label="Sort properties"
-            onClick={() => setPopup({ kind: "sort" })}
-          >
-            <ArrowDownUp size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={"mx-chip mx-filterchip" + (active ? " on" : "")}
-            aria-label={active ? `Filters, ${active} applied` : "Filters"}
-            onClick={() => setPopup({ kind: "filters" })}
-          >
-            Filters
-            {active > 0 && <b className="mx-count">{active}</b>}
-            <ChevronDown size={14} aria-hidden="true" />
-          </button>
-          {chips.map(([key, label, on]) => (
-            <button
-              type="button"
-              key={key}
-              className={"mx-chip" + (on ? " on" : "")}
-              aria-pressed={on}
-              onClick={(e) =>
-                on && e.target.closest(".mx-chip-x")
-                  ? clearChip(key)
-                  : setPopup({ kind: "pick", key })
-              }
-            >
-              {label}
-              {on ? (
-                <span className="mx-chip-x" aria-label={"Clear " + label}>
-                  <X size={14} aria-hidden="true" />
-                </span>
-              ) : (
-                <ChevronDown size={14} aria-hidden="true" />
-              )}
-            </button>
-          ))}
-          {active > 1 && (
-            <button type="button" className="mx-chip" onClick={clearAll}>
-              Clear all
-            </button>
-          )}
-        </div>
+        <QuickFilterBar
+          mode={mode}
+          filters={filters}
+          onFiltersChange={onFiltersChange}
+          sort={sort}
+          onSortChange={onSortChange}
+        />
       </div>
 
       <div className="mx-side">
@@ -884,30 +974,6 @@ export default function MapExplorer({
         </div>
       </div>
 
-      {popup?.kind === "pick" && (
-        <PickSheet {...pickSheet(popup.key)} onClose={() => setPopup(null)} />
-      )}
-      {popup?.kind === "sort" && (
-        <Sheet label="Sort by" onClose={() => setPopup(null)}>
-          <h3>Sort by</h3>
-          <div className="mx-opts">
-            {SORTS.map(([v, label]) => (
-              <button
-                type="button"
-                key={v}
-                className={"mx-opt" + (sort === v ? " on" : "")}
-                aria-pressed={sort === v}
-                onClick={() => {
-                  onSortChange(v);
-                  setPopup(null);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </Sheet>
-      )}
       {popup?.kind === "filters" && (
         <FilterSheet
           mode={mode}

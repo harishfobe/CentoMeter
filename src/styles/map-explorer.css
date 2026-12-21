@@ -921,3 +921,25 @@
   margin-top: 16px;
   text-align: center;
 }
+
+/* Inline chip row on the results list (outside the full-screen map). */
+.map-explorer.mx-inline {
+  position: static;
+  inset: auto;
+  max-width: none;
+  margin: 0;
+  z-index: auto;
+  overflow: visible;
+  background: transparent;
+}
+.mx-inline .mx-chips-inline {
+  margin: 0;
+  padding: 8px 16px 10px;
+}
+.mx-inline .mx-chip {
+  box-shadow: inset 0 0 0 1px var(--mx-line);
+}
+.mx-inline .mx-overlay {
+  position: fixed;
+  z-index: 2000;
+}

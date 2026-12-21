@@ -141,9 +141,7 @@ it("opens the Map results list and returns to the map without changing route or 
   expect(location.hash).toBe("#map");
   expect(head.getAttribute("aria-expanded")).toBe("true");
   expect(document.querySelector(".map-explorer").dataset.mode).toBe("list");
-  expect(
-    screen.getByRole("region", { name: "Property list" }),
-  ).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Property list" })).toBeTruthy();
   expect(
     within(nav)
       .getByRole("button", { name: "Map", exact: true })
@@ -162,16 +160,18 @@ it("opens a property's details page from the Map results list", async () => {
   fireEvent.click(homes[0]);
   await waitFor(() => expect(location.hash).toMatch(/^#(property|agent)\//));
 });
-it("keeps budget chips on Home and moves quick chips to results", () => {
+it("keeps budget chips on Home and shows the filter chip row on results", () => {
   const home = render(<App />);
   expect(screen.getByRole("group", { name: "Budget" })).toBeTruthy();
   expect(screen.queryByRole("group", { name: "Quick filters" })).toBeNull();
   home.unmount();
   history.replaceState(null, "", "#results");
   render(<App />);
-  expect(screen.getByRole("group", { name: "Budget" })).toBeTruthy();
+  expect(screen.queryByRole("group", { name: "Budget" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Owner only" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Save search" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Sort properties" })).toBeTruthy();
   expect(screen.getByRole("group", { name: "Quick filters" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Owner only" })).toBeTruthy();
 });
 it("keeps the full property list off Home and ends with local agents", async () => {
   const app = render(<App />);

@@ -59,17 +59,12 @@ import {
   Share2,
   IndianRupee,
 } from "lucide-react";
-import MapExplorer from "./pages/MapExplorer";
+import MapExplorer, { QuickFilterBar } from "./pages/MapExplorer";
 import ProfilePhoto, {
   profileInitials,
   readProfilePhoto,
 } from "./components/ProfilePhoto";
-import {
-  properties,
-  agents,
-  agentListings,
-  useCatalog,
-} from "./lib/catalog";
+import { properties, agents, agentListings, useCatalog } from "./lib/catalog";
 import {
   resetStore,
   useAgentStore,
@@ -165,12 +160,7 @@ import {
   Costs,
   Gallery,
 } from "./Discovery";
-import {
-  activeBudget,
-  applyBudget,
-  budgetBandsFor,
-  quickFiltersFor,
-} from "./budgetFilters";
+import { activeBudget, applyBudget, budgetBandsFor } from "./budgetFilters";
 
 // Commit focus after a deferred route has actually rendered, not on its placeholder.
 function ReadyView({ Component, ...props }) {
@@ -539,7 +529,9 @@ export default function App() {
   const [resetKey, setResetKey] = useState(0);
   const [profile, setProfile] = useState(() => {
     // With Supabase the session comes from auth, never from device storage.
-    const session = backendEnabled ? null : readLocal("centometer-session", null);
+    const session = backendEnabled
+      ? null
+      : readLocal("centometer-session", null);
     const stored = session?.signedIn === true ? session.profile : null;
     if (
       stored &&
@@ -557,7 +549,8 @@ export default function App() {
   });
   const [signedIn, setSignedIn] = useState(
     () =>
-      !backendEnabled && readLocal("centometer-session", null)?.signedIn === true,
+      !backendEnabled &&
+      readLocal("centometer-session", null)?.signedIn === true,
   );
   const [accountRole, setAccountRole] = useState(() =>
     !backendEnabled &&
@@ -939,7 +932,10 @@ export default function App() {
   // Owner/builder numbers are private on the server; fetch them for signed-in viewers.
   const detailId = detail?.id;
   const detailNeedsContact =
-    backendEnabled && !!detail && !detail.agentId && !backend.hasContact(detail);
+    backendEnabled &&
+    !!detail &&
+    !detail.agentId &&
+    !backend.hasContact(detail);
   const revealContact = backend.revealContact;
   useEffect(() => {
     if (detailNeedsContact && signedIn) void revealContact(detail);
@@ -1263,56 +1259,56 @@ export default function App() {
         view !== "login" &&
         view !== "map" &&
         !agentHandle && (
-        <header className="header">
-          <button
-            className="brand"
-            onClick={() => navigate("home")}
-            aria-label="CentoMeter home"
-          >
-            <Wordmark />
-          </button>
-          <div className="header-end">
-            <span className="prototype-tag">DESIGN PREVIEW</span>
+          <header className="header">
             <button
-              className="avatar small-avatar"
-              onClick={() => (signedIn ? navigate("profile") : openLogin())}
-              aria-label={signedIn ? "Open profile" : "Sign in"}
+              className="brand"
+              onClick={() => navigate("home")}
+              aria-label="CentoMeter home"
             >
-              {signedIn ? (
-                profile.photo ? (
-                  <img src={publicAsset(profile.photo)} alt="" />
+              <Wordmark />
+            </button>
+            <div className="header-end">
+              <span className="prototype-tag">DESIGN PREVIEW</span>
+              <button
+                className="avatar small-avatar"
+                onClick={() => (signedIn ? navigate("profile") : openLogin())}
+                aria-label={signedIn ? "Open profile" : "Sign in"}
+              >
+                {signedIn ? (
+                  profile.photo ? (
+                    <img src={publicAsset(profile.photo)} alt="" />
+                  ) : (
+                    profileInitials(profile.name)
+                  )
                 ) : (
-                  profileInitials(profile.name)
-                )
-              ) : (
-                <User size={18} aria-hidden="true" />
-              )}
-            </button>
-            <button
-              className="header-post"
-              aria-label="Post Property — Free"
-              onClick={() => {
-                setPostingAgent(null);
-                navigate("post");
-              }}
-            >
-              <span className="header-post-icon" aria-hidden="true">
-                <Plus size={17} />
-              </span>
-              <span className="header-post-copy">
-                <span>Post Property</span>
-                <strong>FREE</strong>
-              </span>
-            </button>
-            <IconButton
-              label="Notifications"
-              onClick={() => setModal("notifications")}
-            >
-              <Bell size={21} />
-            </IconButton>
-          </div>
-        </header>
-      )}
+                  <User size={18} aria-hidden="true" />
+                )}
+              </button>
+              <button
+                className="header-post"
+                aria-label="Post Property — Free"
+                onClick={() => {
+                  setPostingAgent(null);
+                  navigate("post");
+                }}
+              >
+                <span className="header-post-icon" aria-hidden="true">
+                  <Plus size={17} />
+                </span>
+                <span className="header-post-copy">
+                  <span>Post Property</span>
+                  <strong>FREE</strong>
+                </span>
+              </button>
+              <IconButton
+                label="Notifications"
+                onClick={() => setModal("notifications")}
+              >
+                <Bell size={21} />
+              </IconButton>
+            </div>
+          </header>
+        )}
       <main>
         {!browse &&
           !detail &&
@@ -1488,26 +1484,40 @@ export default function App() {
                 </TapButton>
               ))}
             </div>
-            <div className="explore-toolbar property-type-toolbar">
-              <PropertyTypes
+            {view === "results" ? (
+              <QuickFilterBar
+                inline
                 mode={mode}
-                value={filters.type}
-                allowAll
-                expanded={typeTabsOpen}
-                onChange={(t) => {
-                  if (t !== filters.type) {
-                    setFilters((f) => ({
-                      ...filterDefaults,
-                      type: t,
-                      min: f.min,
-                      max: f.max,
-                    }));
-                    setSelected(null);
-                  }
+                filters={filters}
+                onFiltersChange={(next) => {
+                  setFilters(next);
+                  setSelected(null);
                 }}
+                sort={sort}
+                onSortChange={setSort}
               />
-            </div>
-            {(view === "home" || view === "results") && (
+            ) : (
+              <div className="explore-toolbar property-type-toolbar">
+                <PropertyTypes
+                  mode={mode}
+                  value={filters.type}
+                  allowAll
+                  expanded={typeTabsOpen}
+                  onChange={(t) => {
+                    if (t !== filters.type) {
+                      setFilters((f) => ({
+                        ...filterDefaults,
+                        type: t,
+                        min: f.min,
+                        max: f.max,
+                      }));
+                      setSelected(null);
+                    }
+                  }}
+                />
+              </div>
+            )}
+            {view === "home" && (
               <div className="budget-chips" role="group" aria-label="Budget">
                 {budgetBandsFor(mode, filters.type).map((band) => (
                   <TapButton
@@ -1519,32 +1529,6 @@ export default function App() {
                     }
                   >
                     {band.label}
-                  </TapButton>
-                ))}
-              </div>
-            )}
-            {view === "results" && (
-              <div
-                className="quick-filter-chips"
-                role="group"
-                aria-label="Quick filters"
-              >
-                {quickFiltersFor({ mode, type: filters.type }).map((chip) => (
-                  <TapButton
-                    type="button"
-                    key={chip.id}
-                    aria-pressed={filters[chip.key] === chip.value}
-                    onClick={() =>
-                      setFilters((current) => ({
-                        ...current,
-                        [chip.key]:
-                          current[chip.key] === chip.value
-                            ? filterDefaults[chip.key]
-                            : chip.value,
-                      }))
-                    }
-                  >
-                    {chip.label}
                   </TapButton>
                 ))}
               </div>
@@ -1643,7 +1627,9 @@ export default function App() {
                                           ? splitAreas(value).join(", ")
                                           : key === "areaRadius"
                                             ? "+" + value + " km around areas"
-                                            : String(value).split("|").join(", ")}{" "}
+                                            : String(value)
+                                                .split("|")
+                                                .join(", ")}{" "}
                       <X size={12} />
                     </button>
                   ))}
@@ -1847,86 +1833,123 @@ export default function App() {
                   >
                     <span />
                   </button>
-                  <div className="results-heading">
-                    <h2 aria-live="polite">
-                      {sorted.length}{" "}
-                      {sorted.length === 1 ? "property" : "properties"}
-                    </h2>
-                    {view === "map" ? (
-                      <button
-                        className="secondary list-map-button"
-                        onClick={() => setMapList(false)}
-                      >
-                        <MapIcon size={18} /> Back to map
-                      </button>
-                    ) : view === "results" ? (
-                      <button
-                        className="secondary list-map-button"
-                        onClick={openMap}
-                      >
-                        <MapIcon size={18} />
-                        Map View
-                      </button>
-                    ) : (
-                      <>
+                  {view === "results" ? (
+                    <div className="results-bar">
+                      <div className="rb-top">
+                        <div className="rb-title">
+                          <h2 aria-live="polite">
+                            {sorted.length}{" "}
+                            {sorted.length === 1 ? "property" : "properties"}
+                          </h2>
+                          <p>
+                            {typeLabel(filters.type)} · {city}
+                          </p>
+                        </div>
                         <button
-                          className="secondary home-list-map-button"
-                          onClick={openMap}
+                          type="button"
+                          className="rb-save"
+                          aria-label="Save search"
+                          onClick={() => {
+                            setSearchName(`${city} · ${mode}`);
+                            setModal("saveSearch");
+                          }}
                         >
-                          <MapIcon size={18} />
-                          Map
+                          <Bookmark size={17} aria-hidden="true" />
                         </button>
                         <button
-                          className="icon-button desktop-expand"
-                          aria-label="Expand map"
+                          type="button"
+                          className="rb-map"
                           onClick={openMap}
                         >
-                          <Maximize2 size={18} />
+                          <MapIcon size={16} aria-hidden="true" />
+                          Map View
                         </button>
-                      </>
-                    )}
-                  </div>
-                  <div className="search-scope">
-                    <button
-                      className="text-button"
-                      onClick={() => {
-                        setSearchName(`${city} · ${mode}`);
-                        setModal("saveSearch");
-                      }}
-                    >
-                      <Bookmark size={14} aria-hidden="true" /> Save search
-                    </button>
-                    <span>
-                      {view === "map" && areaOnly
-                        ? "Within map area"
-                        : "Across " + city}
-                    </span>
-                    {areaOnly && (
-                      <button
-                        className="text-button"
-                        onClick={() => setAreaOnly(false)}
-                      >
-                        Search entire city
-                      </button>
-                    )}
-                  </div>
-                  <div className="sort-row">
-                    <span>{typeLabel(filters.type)}</span>
-                    <label>
-                      Sort:{" "}
-                      <select
-                        aria-label="Sort properties"
-                        value={sort}
-                        onChange={(e) => setSort(e.target.value)}
-                      >
-                        <option value="recommended">Recommended</option>
-                        <option value="newest">Newest</option>
-                        <option value="sqft">Price per sq ft</option>
-                        <option value="low">Price: low to high</option>
-                        <option value="high">Price: high to low</option>
-                      </select>
-                    </label>
-                  </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="results-heading">
+                        <h2 aria-live="polite">
+                          {sorted.length}{" "}
+                          {sorted.length === 1 ? "property" : "properties"}
+                        </h2>
+                        {view === "map" ? (
+                          <button
+                            className="secondary list-map-button"
+                            onClick={() => setMapList(false)}
+                          >
+                            <MapIcon size={18} /> Back to map
+                          </button>
+                        ) : view === "results" ? (
+                          <button
+                            className="secondary list-map-button"
+                            onClick={openMap}
+                          >
+                            <MapIcon size={18} />
+                            Map View
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              className="secondary home-list-map-button"
+                              onClick={openMap}
+                            >
+                              <MapIcon size={18} />
+                              Map
+                            </button>
+                            <button
+                              className="icon-button desktop-expand"
+                              aria-label="Expand map"
+                              onClick={openMap}
+                            >
+                              <Maximize2 size={18} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                      <div className="search-scope">
+                        <button
+                          className="text-button"
+                          onClick={() => {
+                            setSearchName(`${city} · ${mode}`);
+                            setModal("saveSearch");
+                          }}
+                        >
+                          <Bookmark size={14} aria-hidden="true" /> Save search
+                        </button>
+                        <span>
+                          {view === "map" && areaOnly
+                            ? "Within map area"
+                            : "Across " + city}
+                        </span>
+                        {areaOnly && (
+                          <button
+                            className="text-button"
+                            onClick={() => setAreaOnly(false)}
+                          >
+                            Search entire city
+                          </button>
+                        )}
+                      </div>
+                      <div className="sort-row">
+                        <span>{typeLabel(filters.type)}</span>
+                        <label>
+                          Sort:{" "}
+                          <select
+                            aria-label="Sort properties"
+                            value={sort}
+                            onChange={(e) => setSort(e.target.value)}
+                          >
+                            <option value="recommended">Recommended</option>
+                            <option value="newest">Newest</option>
+                            <option value="sqft">Price per sq ft</option>
+                            <option value="low">Price: low to high</option>
+                            <option value="high">Price: high to low</option>
+                          </select>
+                        </label>
+                      </div>
+                    </>
+                  )}
                   <div
                     className={
                       view === "results"
@@ -2939,7 +2962,11 @@ export default function App() {
           {contactSent ? (
             <div className="empty">
               <CheckCircle2 size={40} />
-              <h3>{backendEnabled ? "Visit request sent" : "Visit request recorded"}</h3>
+              <h3>
+                {backendEnabled
+                  ? "Visit request sent"
+                  : "Visit request recorded"}
+              </h3>
               <p>
                 {backendEnabled
                   ? "The lister will confirm the visit with you directly."
@@ -2973,7 +3000,10 @@ export default function App() {
                   try {
                     await recordVisitRequest(
                       contactProperty,
-                      { name: String(f.get("name") || ""), phone: f.get("phone") },
+                      {
+                        name: String(f.get("name") || ""),
+                        phone: f.get("phone"),
+                      },
                       String(f.get("date") || ""),
                       {
                         email: f.get("email"),
@@ -3141,7 +3171,10 @@ export default function App() {
                   return;
                 }
                 try {
-                  await backend.saveProfile({ name: next.name, phone: next.phone });
+                  await backend.saveProfile({
+                    name: next.name,
+                    phone: next.phone,
+                  });
                   if (next.email && next.email !== profile.email) {
                     await updateEmail(next.email);
                     notify("Check your new email to confirm the change.");

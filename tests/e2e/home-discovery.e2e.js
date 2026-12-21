@@ -131,7 +131,7 @@ test("suggestions retain save persistence, original list navigation and property
     .click();
   await expect(page).toHaveURL(/#results$/);
   await expect(
-    page.getByRole("combobox", { name: "Sort properties" }),
+    page.getByRole("button", { name: "Sort properties" }),
   ).toBeVisible();
   await expect(
     page.locator("#property-results .property-card").first(),
