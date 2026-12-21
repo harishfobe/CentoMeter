@@ -76,7 +76,6 @@ export function AgentSaved({ onNavigate }) {
   const s = useAgentStore();
   return (
     <section>
-      <h2>Agent shortlist</h2>
       {agents.map((a) => {
         const rows = mergeListings(listings, s.customListings || []).filter(
           (p) => p.agentId === a.id && s.saved.includes(p.id),
