@@ -31,8 +31,8 @@ test("rental results cards expose type, price basis and costs", async ({
   page,
 }) => {
   await page.goto("/#home");
-  const tabs = page.getByRole("tablist", { name: "Property intent" });
-  await tabs.getByRole("tab", { name: "RENT", exact: true }).click();
+  const tabs = page.getByRole("group", { name: "Property intent" });
+  await tabs.getByRole("button", { name: "Rent", exact: true }).click();
   await expect(page).toHaveURL(/#search$/);
   await page.goBack();
   const popular = page.getByRole("region", { name: "Popular properties" });

@@ -60,6 +60,7 @@ import {
   IndianRupee,
 } from "lucide-react";
 import MapExplorer, { QuickFilterBar } from "./pages/MapExplorer";
+import HomeShortcuts from "./components/HomeShortcuts";
 import ProfilePhoto, {
   profileInitials,
   readProfilePhoto,
@@ -1441,53 +1442,78 @@ export default function App() {
                 </button>
               </div>
             </section>
-            <div
-              className="intent-tabs browse-tabs"
-              role="tablist"
-              aria-label="Property intent"
-            >
-              {(view === "home"
-                ? ["BUY", "SELL", "RENT"]
-                : ["BUY", "RENT"]
-              ).map((m) => (
-                <TapButton
-                  key={m}
-                  role="tab"
-                  aria-selected={mode === m}
-                  className={mode === m ? "active" : ""}
-                  onClick={() => {
-                    if (m === "SELL") {
-                      setPostingAgent(null);
-                      navigate("post");
-                    } else if (view === "home") {
-                      // Home: Buy / Rent opens the search page for that intent.
-                      if (m !== mode) setIntent(m);
-                      openSearch();
-                    } else if (m === mode) {
-                      setTypeTabsOpen((open) => !open);
-                    } else {
-                      setTypeTabsOpen(true);
-                      setIntent(m);
-                    }
-                  }}
-                >
-                  {m === "BUY" ? (
-                    <Home size={18} />
-                  ) : m === "SELL" ? (
-                    <Plus size={18} />
-                  ) : (
-                    <KeyRound size={18} />
-                  )}
-                  <span>{m === "SELL" ? "POST" : m}</span>
-                  {mode === m && (
-                    <SlidingIndicator
-                      id="browse-intent"
-                      className="tab-indicator"
-                    />
-                  )}
-                </TapButton>
-              ))}
-            </div>
+            {view === "home" ? (
+              <HomeShortcuts
+                mode={mode}
+                onIntent={(m) => {
+                  if (m !== mode) setIntent(m);
+                  openSearch();
+                }}
+                onPost={() => {
+                  setPostingAgent(null);
+                  navigate("post");
+                }}
+                onType={(t) => {
+                  const nextMode =
+                    t === "PG" ? "RENT" : t === "Land" ? "BUY" : mode;
+                  if (nextMode !== mode) setIntent(nextMode);
+                  setFilters({ ...filterDefaults, type: t });
+                  setQuery("");
+                  setNearPlace(null);
+                  setAreaOnly(false);
+                  setSelected(null);
+                  navigate("results");
+                }}
+              />
+            ) : (
+              <div
+                className="intent-tabs browse-tabs"
+                role="tablist"
+                aria-label="Property intent"
+              >
+                {(view === "home"
+                  ? ["BUY", "SELL", "RENT"]
+                  : ["BUY", "RENT"]
+                ).map((m) => (
+                  <TapButton
+                    key={m}
+                    role="tab"
+                    aria-selected={mode === m}
+                    className={mode === m ? "active" : ""}
+                    onClick={() => {
+                      if (m === "SELL") {
+                        setPostingAgent(null);
+                        navigate("post");
+                      } else if (view === "home") {
+                        // Home: Buy / Rent opens the search page for that intent.
+                        if (m !== mode) setIntent(m);
+                        openSearch();
+                      } else if (m === mode) {
+                        setTypeTabsOpen((open) => !open);
+                      } else {
+                        setTypeTabsOpen(true);
+                        setIntent(m);
+                      }
+                    }}
+                  >
+                    {m === "BUY" ? (
+                      <Home size={18} />
+                    ) : m === "SELL" ? (
+                      <Plus size={18} />
+                    ) : (
+                      <KeyRound size={18} />
+                    )}
+                    <span>{m === "SELL" ? "POST" : m}</span>
+                    {mode === m && (
+                      <SlidingIndicator
+                        id="browse-intent"
+                        className="tab-indicator"
+                      />
+                    )}
+                  </TapButton>
+                ))}
+              </div>
+            )}
             {view === "results" ? (
               <QuickFilterBar
                 inline

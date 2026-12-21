@@ -82,13 +82,16 @@ it("uses Home/Map/Agents/Activity/Profile and opens the full map from its tab", 
 });
 it("adds SELL between BUY and RENT and opens the existing posting route", async () => {
   render(<App />);
-  const tabs = screen.getByRole("tablist", { name: "Property intent" });
+  const intent = screen.getByRole("group", { name: "Property intent" });
   expect(
-    within(tabs)
-      .getAllByRole("tab")
+    within(intent)
+      .getAllByRole("button")
       .map((el) => el.textContent),
-  ).toEqual(["BUY", "POST", "RENT"]);
-  fireEvent.click(within(tabs).getByRole("tab", { name: "POST" }));
+  ).toEqual(["Buy", "Rent"]);
+  expect(
+    screen.getByRole("group", { name: "Browse by type" }).children.length,
+  ).toBe(6);
+  fireEvent.click(screen.getByRole("button", { name: "Post free" }));
   expect(
     await screen.findByRole("heading", { name: "Post property" }),
   ).toBeTruthy();
@@ -98,8 +101,8 @@ it("opens the search page from the Home BUY and RENT tabs", async () => {
   render(<App />);
   expect(document.querySelector(".property-types-reveal")).toBeNull();
   expect(screen.queryByRole("group", { name: "Budget" })).toBeNull();
-  const tabs = screen.getByRole("tablist", { name: "Property intent" });
-  fireEvent.click(within(tabs).getByRole("tab", { name: "RENT" }));
+  const tabs = screen.getByRole("group", { name: "Property intent" });
+  fireEvent.click(within(tabs).getByRole("button", { name: "Rent" }));
   await waitFor(() => expect(location.hash).toBe("#search"));
   const intent = await screen.findByRole("tablist", { name: "Buy or rent" });
   expect(

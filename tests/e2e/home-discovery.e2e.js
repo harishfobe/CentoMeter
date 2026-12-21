@@ -39,8 +39,8 @@ test("approved Home sections, SELL posting and full Map tab retain search and li
   await expect(
     nav.getByRole("button", { name: "Home", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  const tabs = page.getByRole("tablist", { name: "Property intent" });
-  await expect(tabs.getByRole("tab")).toHaveText(["BUY", "POST", "RENT"]);
+  const tabs = page.getByRole("group", { name: "Property intent" });
+  await expect(tabs.getByRole("button")).toHaveText(["Buy", "Rent"]);
   await expect(page.locator(".home-section-heading h2")).toHaveText([
     "Suggested for you",
     "Spotlight",
@@ -53,7 +53,7 @@ test("approved Home sections, SELL posting and full Map tab retain search and li
     page.getByRole("button", { name: "Explore full map" }),
   ).toHaveCount(0);
   await shot(page, info, "home");
-  await tabs.getByRole("tab", { name: "POST", exact: true }).click();
+  await page.getByRole("button", { name: "Post free", exact: true }).click();
   await expect(
     page
       .locator(".post-flow header")
@@ -145,10 +145,10 @@ test("suggestions retain save persistence, original list navigation and property
 test("Spotlight, Projects, popular rows and BUY/RENT use existing listing actions", async ({
   page,
 }, info) => {
-  const tabs = page.getByRole("tablist", { name: "Property intent" });
+  const tabs = page.getByRole("group", { name: "Property intent" });
   await expect(page.locator(".property-types-reveal")).toHaveCount(0);
   await expect(page.getByRole("group", { name: "Budget" })).toHaveCount(0);
-  await tabs.getByRole("tab", { name: "RENT", exact: true }).click();
+  await tabs.getByRole("button", { name: "Rent", exact: true }).click();
   await expect(page).toHaveURL(/#search$/);
   await expect(
     page
@@ -157,7 +157,7 @@ test("Spotlight, Projects, popular rows and BUY/RENT use existing listing action
   ).toHaveAttribute("aria-selected", "true");
   await page.goBack();
   await expect(page.locator(".home-discovery")).toBeVisible();
-  await tabs.getByRole("tab", { name: "BUY", exact: true }).click();
+  await tabs.getByRole("button", { name: "Buy", exact: true }).click();
   await expect(page).toHaveURL(/#search$/);
   await page.goBack();
   await expect(page.locator(".home-discovery")).toBeVisible();
