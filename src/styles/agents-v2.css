@@ -11,7 +11,7 @@
   --av-mut: #7a726b;
   --av-line: #ece6df;
   --av-soft: #f4f0ec;
-  --av-bg: #faf8f5;
+  --av-bg: #f4f4f5;
   --av-green: #15803d;
   background: var(--av-bg);
   color: var(--av-ink);
@@ -405,7 +405,7 @@
   justify-content: space-between;
   height: 56px;
   padding: 0 12px;
-  background: rgba(250, 248, 245, 0.9);
+  background: rgba(244, 244, 245, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 0;
