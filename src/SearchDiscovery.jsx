@@ -19,7 +19,6 @@ import {
 import { properties } from "./lib/catalog";
 import { cityNames, landmarkSuggestions } from "./data/cities";
 import {
-  facingDirections,
   filterDefaults,
   matches,
   matchesSearchTerm,
@@ -27,22 +26,19 @@ import {
   retainFilters,
   splitAreas,
   writeLocal,
-  pickedValues,
-  PG_GENDERS,
 } from "./Discovery";
 import { cityForLocation, distanceKm, money } from "./PropertyModel";
 import { propertyTypesFor, typeLabel } from "./PropertyTypes";
 import { publicAsset } from "./lib/publicAsset";
 import { orderedLocalities } from "./SearchSuggestions";
 import { activeBudget, applyBudget, budgetBandsFor } from "./budgetFilters";
+import { builderMayList } from "./listingFit";
 import {
-  FURNISHING_OPTIONS,
-  POSSESSION_OPTIONS,
-  builderMayList,
-  commercialFacilitiesFor,
-  commercialSubtypesFor,
-  furnishingOptionsFor,
-} from "./listingFit";
+  DETAIL_KEYS,
+  detailRows,
+  optionOn as detailOptionOn,
+  toggleDetail,
+} from "./detailOptions";
 import "./styles/search-page.css";
 
 const MAX_AREAS = 5;
@@ -77,105 +73,6 @@ const DETAILS_TITLE = {
   Commercial: "Commercial space details",
   PG: "PG details",
 };
-const BEDS = [
-  ["1", "1 BHK"],
-  ["2", "2 BHK"],
-  ["3", "3 BHK"],
-  ["4,5,6", "4+ BHK"],
-];
-const RENT_MOVE_IN = ["Ready now", "Within 30 days"];
-
-/** Rows of options shown under the selected property type (field = filter key). */
-function detailRows(type, intent) {
-  const possession =
-    intent === "RENT"
-      ? { key: "available", label: "Move-in", options: RENT_MOVE_IN }
-      : { key: "available", label: "Possession", options: POSSESSION_OPTIONS };
-  if (type === "Land")
-    return [
-      {
-        key: "subtype",
-        label: "Plot type",
-        options: ["Residential", "Commercial", "Agricultural"],
-      },
-      { key: "facing", label: "Facing", options: facingDirections },
-      {
-        key: "minArea",
-        label: "Plot size",
-        options: [
-          ["3", "3+ cents"],
-          ["5", "5+ cents"],
-          ["10", "10+ cents"],
-          ["20", "20+ cents"],
-        ],
-      },
-      {
-        key: "feature",
-        label: "Must have",
-        options: ["Road access", "Corner plot"],
-      },
-      possession,
-    ];
-  if (type === "Commercial")
-    return [
-      {
-        key: "subtype",
-        label: "Space type",
-        options: commercialSubtypesFor(intent),
-      },
-      {
-        key: "furnishing",
-        label: "Furnishing",
-        options: furnishingOptionsFor("Commercial"),
-      },
-      {
-        key: "feature",
-        label: intent === "RENT" ? "Amenities" : "Facilities",
-        options: commercialFacilitiesFor(intent),
-      },
-      possession,
-    ];
-  if (type === "PG")
-    return [
-      {
-        key: "occupancy",
-        label: "Room",
-        options: ["Private room", "Twin sharing", "Triple sharing"],
-      },
-      { key: "gender", label: "Suitable for", options: PG_GENDERS },
-      { key: "meals", label: "Meals", options: ["Included", "Not included"] },
-      possession,
-    ];
-  return [
-    { key: "beds", label: "Bedrooms", options: BEDS, multi: true },
-    { key: "furnishing", label: "Furnishing", options: FURNISHING_OPTIONS },
-    { key: "facing", label: "Facing", options: facingDirections },
-    {
-      key: "feature",
-      label: "Must have",
-      options: ["Parking", "Lift access", "Balcony"],
-    },
-    ...(intent === "RENT"
-      ? [{ key: "pets", label: "Pets allowed", options: ["Yes", "No"] }]
-      : []),
-    possession,
-  ];
-}
-
-const DETAIL_KEYS = [
-  "beds",
-  "furnishing",
-  "facing",
-  "feature",
-  "subtype",
-  "occupancy",
-  "gender",
-  "meals",
-  "pets",
-  "available",
-  "minArea",
-];
-
 function nearestListedArea(point, source) {
   const foundCity = cityForLocation(point);
   const pool = source.filter(
@@ -284,7 +181,13 @@ export default function SearchDiscovery({
 }) {
   const source = catalog || properties;
   const [intent, setIntent] = useState(mode === "RENT" ? "RENT" : "BUY");
-  const [f, setF] = useState(() => ({ ...filterDefaults, ...filters }));
+  const [f, setF] = useState(() => {
+    const start = { ...filterDefaults, ...filters };
+    // The map filter sheet can hold several types or sellers; this page takes one.
+    if (String(start.type).includes("|")) start.type = "All";
+    if (String(start.seller).includes("|")) start.seller = "Any";
+    return start;
+  });
   const [text, setText] = useState("");
   const [focused, setFocused] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -631,39 +534,9 @@ export default function SearchDiscovery({
     (k) => String(f[k] ?? filterDefaults[k]) !== String(filterDefaults[k]),
   );
 
-  const optionOn = (row, value) =>
-    row.multi
-      ? f[row.key] !== "Any" &&
-        value.split(",").every((v) => String(f[row.key]).split(",").includes(v))
-      : row.key === "minArea"
-        ? String(f[row.key]) === String(value)
-        : pickedValues(f[row.key]).includes(String(value));
-  const toggleOption = (row, value) => {
-    if (row.multi) {
-      const current = f.beds === "Any" ? [] : String(f.beds).split(",");
-      const values = value.split(",");
-      const on = values.every((v) => current.includes(v));
-      const next = on
-        ? current.filter((v) => !values.includes(v))
-        : [...new Set([...current, ...values])];
-      setKey("beds", next.length ? next.join(",") : "Any");
-      return;
-    }
-    if (row.key === "minArea") {
-      const on = String(f.minArea) === String(value);
-      setF((cur) => ({
-        ...cur,
-        minArea: on ? 0 : Number(value),
-        unit: on ? filterDefaults.unit : "cent",
-      }));
-      return;
-    }
-    const current = pickedValues(f[row.key]);
-    const next = current.includes(String(value))
-      ? current.filter((v) => v !== String(value))
-      : [...current, String(value)];
-    setKey(row.key, next.length ? next.join("|") : filterDefaults[row.key]);
-  };
+  const optionOn = (row, value) => detailOptionOn(f, row, value);
+  const toggleOption = (row, value) =>
+    setF((cur) => ({ ...cur, ...toggleDetail(cur, row, value) }));
 
   return (
     <section className="search-page" aria-label={`Refine search in ${city}`}>

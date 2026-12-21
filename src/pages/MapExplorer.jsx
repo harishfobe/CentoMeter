@@ -22,7 +22,17 @@ import MapView from "../MapView";
 import { money, sortProperties } from "../PropertyModel";
 import { publicAsset } from "../lib/publicAsset";
 import { mapPoint } from "../lib/locationAccess";
-import { filterDefaults, retainFilters, splitAreas } from "../Discovery";
+import {
+  filterDefaults,
+  pickedValues,
+  retainFilters,
+  splitAreas,
+} from "../Discovery";
+import {
+  detailRows,
+  optionOn as detailOptionOn,
+  toggleDetail,
+} from "../detailOptions";
 import { propertyTypesFor, cardTypeLabel } from "../PropertyTypes";
 import { activeBudget, applyBudget, budgetBandsFor } from "../budgetFilters";
 import "../styles/map-explorer.css";
@@ -64,7 +74,13 @@ const TYPE_ICON = {
   PG: BedDouble,
 };
 const shortType = (t) =>
-  t === "Independent House" ? "House" : t === "All" ? "Property type" : t;
+  String(t).includes("|")
+    ? String(t).split("|").map(shortType).join(", ")
+    : t === "Independent House"
+      ? "House"
+      : t === "All"
+        ? "Property type"
+        : t;
 const bedsLabel = (beds) =>
   String(beds).includes(",") ? "4+ BHK" : beds + " BHK";
 const photo = (p) =>
@@ -508,12 +524,7 @@ export default function MapExplorer({
     if (key === "budget")
       return {
         title: "Budget",
-        hint:
-          mode === "RENT"
-            ? "Monthly rent"
-            : filters.type === "Land"
-              ? "Price per cent"
-              : "Total price",
+        hint: mode === "RENT" ? "Monthly rent" : "Total price",
         options: budgetBandsFor(mode, filters.type).map((b) => [b.id, b.label]),
         value: budget?.id || "",
         apply: (id) => {
@@ -981,11 +992,21 @@ function PickSheet({ title, hint, options, value, apply, onClose }) {
   );
 }
 
+const HOME_TYPES = ["Apartment", "Independent House", "Villa"];
+
 function FilterSheet({ mode, filters, sort, onClose, onApply }) {
   const [f, setF] = useState(filters);
   const [s, setS] = useState(sort);
   const budget = activeBudget(f, mode);
-  const showBeds = !["Land", "Commercial", "PG"].includes(f.type);
+  const types = f.type === "All" ? [] : pickedValues(f.type);
+  const sellers = pickedValues(f.seller);
+  // Type-specific rows show for one type, or for several home types together.
+  const detailType =
+    types.length === 1 ||
+    (types.length > 1 && types.every((t) => HOME_TYPES.includes(t)))
+      ? types[0]
+      : null;
+  const rows = detailType ? detailRows(detailType, mode) : [];
   const row = (items, current, pick) => (
     <div className="mx-opts">
       {items.map(([v, label]) => (
@@ -1001,6 +1022,18 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
       ))}
     </div>
   );
+  const toggleType = (t) => {
+    const next = types.includes(t)
+      ? types.filter((x) => x !== t)
+      : [...types, t];
+    setF((cur) => retainFilters(cur, next.length ? next.join("|") : "All"));
+  };
+  const toggleSeller = (name) => {
+    const next = sellers.includes(name)
+      ? sellers.filter((x) => x !== name)
+      : [...sellers.filter((x) => x !== "Any"), name];
+    setF((cur) => ({ ...cur, seller: next.length ? next.join("|") : "Any" }));
+  };
   return (
     <Sheet label="Filters" onClose={onClose}>
       <div className="mx-fhead">
@@ -1020,14 +1053,7 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
       </section>
       <section className="mx-fsec">
         <h4>
-          Budget{" "}
-          <small>
-            {mode === "RENT"
-              ? "per month"
-              : f.type === "Land"
-                ? "per cent"
-                : "total price"}
-          </small>
+          Budget <small>{mode === "RENT" ? "per month" : "total price"}</small>
         </h4>
         {row(
           budgetBandsFor(mode, f.type).map((b) => [b.id, b.label]),
@@ -1039,20 +1065,20 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
         )}
       </section>
       <section className="mx-fsec">
-        <h4>Property type</h4>
+        <h4>
+          Property type <small>pick one or more</small>
+        </h4>
         <div className="mx-tiles">
           {propertyTypesFor(mode).map((t) => {
             const Icon = TYPE_ICON[t] || House;
-            const on = f.type === t;
+            const on = types.includes(t);
             return (
               <button
                 type="button"
                 key={t}
                 className={"mx-tile" + (on ? " on" : "")}
                 aria-pressed={on}
-                onClick={() =>
-                  setF((cur) => retainFilters(cur, on ? "All" : t))
-                }
+                onClick={() => toggleType(t)}
               >
                 <Icon size={22} aria-hidden="true" />
                 <span>{shortType(t)}</span>
@@ -1061,37 +1087,52 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
           })}
         </div>
       </section>
-      {showBeds && (
-        <section className="mx-fsec">
-          <h4>Bedrooms</h4>
-          <div className="mx-segb">
-            {[["Any", "Any"], ...BEDS].map(([v, label]) => (
-              <button
-                type="button"
-                key={v}
-                className={f.beds === v ? "on" : ""}
-                aria-pressed={f.beds === v}
-                onClick={() => setF((cur) => ({ ...cur, beds: v }))}
-              >
-                {label}
-              </button>
-            ))}
+      {rows.map((r) => (
+        <section className="mx-fsec" key={detailType + r.key}>
+          <h4>{r.label}</h4>
+          <div className="mx-opts">
+            {r.options.map((option) => {
+              const [value, label] = Array.isArray(option)
+                ? option
+                : [option, option];
+              const on = detailOptionOn(f, r, value);
+              return (
+                <button
+                  type="button"
+                  key={value}
+                  className={"mx-fopt" + (on ? " on" : "")}
+                  aria-pressed={on}
+                  onClick={() =>
+                    setF((cur) => ({ ...cur, ...toggleDetail(cur, r, value) }))
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </section>
-      )}
-      {FACING_TYPES.includes(f.type) && (
-        <section className="mx-fsec">
-          <h4>Facing</h4>
-          {row([["Any", "Any"], ...FACING.map((d) => [d, d])], f.facing, (v) =>
-            setF((cur) => ({ ...cur, facing: v })),
-          )}
-        </section>
-      )}
+      ))}
       <section className="mx-fsec last">
-        <h4>Listed by</h4>
-        {row([["Any", "Any"], ...SELLERS.map((x) => [x, x])], f.seller, (v) =>
-          setF((cur) => ({ ...cur, seller: v })),
-        )}
+        <h4>
+          Listed by <small>pick one or more</small>
+        </h4>
+        <div className="mx-opts">
+          {(mode === "RENT" ? ["Owner", "Agent"] : SELLERS).map((name) => {
+            const on = sellers.includes(name);
+            return (
+              <button
+                type="button"
+                key={name}
+                className={"mx-fopt" + (on ? " on" : "")}
+                aria-pressed={on}
+                onClick={() => toggleSeller(name)}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
       </section>
       <div className="mx-actions sticky">
         <button

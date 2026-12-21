@@ -51,6 +51,11 @@ const propertyTypeDetails = {
 
 export const matchesPropertyType = (listingType, filterType) => {
   if (filterType === "All") return true;
+  // The map filter sheet can hold several types joined by "|".
+  if (String(filterType).includes("|"))
+    return String(filterType)
+      .split("|")
+      .some((type) => matchesPropertyType(listingType, type));
   // Legacy agent filter value "House" matched both; keep that for saved URLs only.
   if (filterType === "House") {
     return ["Independent House", "Villa"].includes(
@@ -74,6 +79,8 @@ const typesFor = propertyTypesFor;
 
 export const typeLabel = (type) => {
   if (type === "All") return "All properties";
+  if (String(type).includes("|"))
+    return String(type).split("|").map(typeLabel).join(", ");
   const key = canonicalizePropertyType(type);
   return propertyTypeDetails[key]?.label || type;
 };

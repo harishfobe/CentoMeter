@@ -209,7 +209,7 @@ export function matches(p, f) {
     anyPick(f.gender, (v) => p.gender === v) &&
     anyPick(f.meals, (v) => p.meals === v) &&
     anyPick(f.available, (v) => matchesPossessionFilter(p, v)) &&
-    (f.seller === "Any" || listedByRole(p) === f.seller) &&
+    anyPick(f.seller, (v) => listedByRole(p) === v) &&
     matchesPetsFilter(p, f.pets) &&
     ["bathroom", "ac", "facing"].every((k) =>
       anyPick(f[k] || "Any", (v) => p[k] === v),

@@ -151,3 +151,16 @@ describe("PG gender filter", () => {
     expect(matches(pg("Male"), f)).toBe(false);
   });
 });
+
+describe("multi property type and listed by", () => {
+  const home = (type, seller) => ({ type, seller, price: 1, area: 1 });
+  it("matches any picked type and any picked seller", () => {
+    const f = { ...filterDefaults, type: "Land|Villa", seller: "Owner|Agent" };
+    expect(matches(home("Land", "Owner"), f)).toBe(true);
+    expect(matches(home("Villa", "Agent"), f)).toBe(true);
+    expect(matches(home("Apartment", "Owner"), f)).toBe(false);
+    expect(matches(home("Land", "Owner"), { ...f, seller: "Agent" })).toBe(
+      false,
+    );
+  });
+});
