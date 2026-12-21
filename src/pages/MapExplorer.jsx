@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import MapView from "../MapView";
-import { money } from "../PropertyModel";
+import { money, sortProperties } from "../PropertyModel";
 import { publicAsset } from "../lib/publicAsset";
 import { mapPoint } from "../lib/locationAccess";
 import { filterDefaults, retainFilters, splitAreas } from "../Discovery";
@@ -51,6 +51,7 @@ const BEDS = [
 const SELLERS = ["Owner", "Agent", "Builder"];
 const SORTS = [
   ["recommended", "Recommended"],
+  ["newest", "Newest first"],
   ["low", "Price: low to high"],
   ["high", "Price: high to low"],
 ];
@@ -193,6 +194,7 @@ export default function MapExplorer({
     const list = [...items];
     if (sort === "low") list.sort((a, b) => a.price - b.price);
     if (sort === "high") list.sort((a, b) => b.price - a.price);
+    if (sort === "newest") return sortProperties(list, "newest");
     return list;
   }, [items, sort]);
   const near = useMemo(
