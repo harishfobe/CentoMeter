@@ -94,41 +94,19 @@ it("adds SELL between BUY and RENT and opens the existing posting route", async 
   ).toBeTruthy();
   expect(location.hash).toBe("#post");
 });
-it("retains BUY and RENT filtering on Home", async () => {
+it("opens the search page from the Home BUY and RENT tabs", async () => {
   render(<App />);
+  expect(document.querySelector(".property-types-reveal")).toBeNull();
+  expect(screen.queryByRole("group", { name: "Budget" })).toBeNull();
   const tabs = screen.getByRole("tablist", { name: "Property intent" });
-  const types = document.querySelector(".property-types-reveal");
-  expect(types.getAttribute("data-expanded")).toBe("false");
-  fireEvent.click(within(tabs).getByRole("tab", { name: "BUY" }));
-  expect(types.getAttribute("data-expanded")).toBe("true");
-  expect(screen.getByRole("region", { name: "Property type" })).toBeTruthy();
   fireEvent.click(within(tabs).getByRole("tab", { name: "RENT" }));
+  await waitFor(() => expect(location.hash).toBe("#search"));
+  const intent = await screen.findByRole("tablist", { name: "Buy or rent" });
   expect(
-    within(tabs)
-      .getByRole("tab", { name: "RENT" })
+    within(intent)
+      .getByRole("tab", { name: "Rent" })
       .getAttribute("aria-selected"),
   ).toBe("true");
-  expect(types.getAttribute("data-expanded")).toBe("true");
-  fireEvent.click(within(tabs).getByRole("tab", { name: "BUY" }));
-  expect(types.getAttribute("data-expanded")).toBe("true");
-  fireEvent.click(within(tabs).getByRole("tab", { name: "BUY" }));
-  expect(types.getAttribute("data-expanded")).toBe("false");
-  fireEvent.click(within(tabs).getByRole("tab", { name: "RENT" }));
-  expect(
-    within(tabs)
-      .getByRole("tab", { name: "RENT" })
-      .getAttribute("aria-selected"),
-  ).toBe("true");
-  expect(types.getAttribute("data-expanded")).toBe("true");
-  fireEvent.click(within(tabs).getByRole("tab", { name: "RENT" }));
-  expect(types.getAttribute("data-expanded")).toBe("false");
-  fireEvent.click(within(tabs).getByRole("tab", { name: "BUY" }));
-  expect(
-    within(tabs)
-      .getByRole("tab", { name: "BUY" })
-      .getAttribute("aria-selected"),
-  ).toBe("true");
-  expect(types.getAttribute("data-expanded")).toBe("true");
 });
 
 it("opens the Map results list and returns to the map without changing route or tab", async () => {
@@ -160,9 +138,9 @@ it("opens a property's details page from the Map results list", async () => {
   fireEvent.click(homes[0]);
   await waitFor(() => expect(location.hash).toMatch(/^#(property|agent)\//));
 });
-it("keeps budget chips on Home and shows the filter chip row on results", () => {
+it("keeps chips off Home and shows the filter chip row on results", () => {
   const home = render(<App />);
-  expect(screen.getByRole("group", { name: "Budget" })).toBeTruthy();
+  expect(screen.queryByRole("group", { name: "Budget" })).toBeNull();
   expect(screen.queryByRole("group", { name: "Quick filters" })).toBeNull();
   home.unmount();
   history.replaceState(null, "", "#results");

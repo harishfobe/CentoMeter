@@ -68,8 +68,12 @@ test("approved Home sections, SELL posting and full Map tab retain search and li
     nav.getByRole("button", { name: "Map", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".map-explorer .leaflet-container")).toBeVisible();
-  await expect(page.getByRole("tablist", { name: "Buy or rent" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Quick filters" })).toBeVisible();
+  await expect(
+    page.getByRole("tablist", { name: "Buy or rent" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: "Quick filters" }),
+  ).toBeVisible();
   const map = await page.locator(".map-explorer").boundingBox();
   expect(map.height).toBeGreaterThan(300);
   await shot(page, info, "map");
@@ -142,35 +146,21 @@ test("Spotlight, Projects, popular rows and BUY/RENT use existing listing action
   page,
 }, info) => {
   const tabs = page.getByRole("tablist", { name: "Property intent" });
-  const types = page.locator(".property-types-reveal");
-  await expect(types).toHaveAttribute("data-expanded", "false");
-  await tabs.getByRole("tab", { name: "BUY", exact: true }).click();
-  await expect(types).toHaveAttribute("data-expanded", "true");
-  await expect(
-    page.getByRole("region", { name: "Property type" }),
-  ).toBeVisible();
+  await expect(page.locator(".property-types-reveal")).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Budget" })).toHaveCount(0);
   await tabs.getByRole("tab", { name: "RENT", exact: true }).click();
+  await expect(page).toHaveURL(/#search$/);
   await expect(
-    tabs.getByRole("tab", { name: "RENT", exact: true }),
+    page
+      .getByRole("tablist", { name: "Buy or rent" })
+      .getByRole("tab", { name: "Rent" }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(types).toHaveAttribute("data-expanded", "true");
-  await expect(
-    page.getByRole("group", { name: "Rental property types" }),
-  ).toBeVisible();
-  await tabs.getByRole("tab", { name: "BUY", exact: true }).click();
-  await expect(types).toHaveAttribute("data-expanded", "true");
-  await tabs.getByRole("tab", { name: "BUY", exact: true }).click();
-  await expect(types).toHaveAttribute("data-expanded", "false");
-  await tabs.getByRole("tab", { name: "RENT", exact: true }).click();
-  await expect(
-    tabs.getByRole("tab", { name: "RENT", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-  await expect(types).toHaveAttribute("data-expanded", "true");
-  await tabs.getByRole("tab", { name: "RENT", exact: true }).click();
-  await expect(types).toHaveAttribute("data-expanded", "false");
+  await page.goBack();
   await expect(page.locator(".home-discovery")).toBeVisible();
   await tabs.getByRole("tab", { name: "BUY", exact: true }).click();
-  await expect(types).toHaveAttribute("data-expanded", "true");
+  await expect(page).toHaveURL(/#search$/);
+  await page.goBack();
+  await expect(page.locator(".home-discovery")).toBeVisible();
   const spotlight = page.getByRole("region", { name: "Spotlight property" });
   await spotlight.scrollIntoViewIfNeeded();
   await shot(page, info, "spotlight");

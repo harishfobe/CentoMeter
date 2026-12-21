@@ -52,10 +52,13 @@ test("browse, property filters, save, and Finder filters remain usable", async (
 }, info) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/#home");
-  await expect(page.locator(".leaflet-container").first()).toBeVisible();
-  const budgets = page.getByRole("group", { name: "Budget" });
-  await budgets.getByRole("button", { name: "Under ₹50L" }).click();
+  await page.goto("/#results");
+  await page
+    .getByRole("group", { name: "Quick filters" })
+    .getByRole("button", { name: "Budget" })
+    .click();
+  await page.getByRole("button", { name: "Under ₹50L" }).click();
+  await page.getByRole("button", { name: "View properties" }).click();
   const activeFilters = page.getByRole("region", { name: "Active filters" });
   await expect(
     activeFilters.getByRole("button", { name: /Under ₹50L/ }),
@@ -73,9 +76,7 @@ test("browse, property filters, save, and Finder filters remain usable", async (
   await expect(page.locator(".explore-heading")).toHaveCount(0);
   await expect(page.locator(".bottom-nav")).toHaveCount(0);
   const areas = searchPage.getByRole("group", { name: /Areas in / });
-  await expect(
-    areas.getByRole("checkbox", { name: "RS Puram" }),
-  ).toBeVisible();
+  await expect(areas.getByRole("checkbox", { name: "RS Puram" })).toBeVisible();
   const searchBox = searchPage.getByRole("combobox", {
     name: "Search by locality, landmark or project",
   });
@@ -121,7 +122,7 @@ test("browse, property filters, save, and Finder filters remain usable", async (
     searchPage.getByRole("group", { name: "Bedrooms" }),
   ).toBeVisible();
   await expect(
-    searchPage.getByLabel("Minimum price (₹)", { exact: true }),
+    searchPage.getByLabel("Minimum total price (₹)", { exact: true }),
   ).toBeVisible();
   await apartment.click();
   await expect(typeGroup.getByRole("button", { pressed: true })).toHaveCount(0);
@@ -146,7 +147,7 @@ test("browse, property filters, save, and Finder filters remain usable", async (
   ).toHaveCount(0);
   await apartment.click();
   await searchPage
-    .getByLabel("Minimum price (₹)", { exact: true })
+    .getByLabel("Minimum total price (₹)", { exact: true })
     .fill("1000");
   await searchPage.getByRole("button", { name: "Show Properties" }).click();
   await expect(page).toHaveURL(/#results/);

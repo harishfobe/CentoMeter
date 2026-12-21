@@ -160,7 +160,7 @@ import {
   Costs,
   Gallery,
 } from "./Discovery";
-import { activeBudget, applyBudget, budgetBandsFor } from "./budgetFilters";
+import { activeBudget } from "./budgetFilters";
 
 // Commit focus after a deferred route has actually rendered, not on its placeholder.
 function ReadyView({ Component, ...props }) {
@@ -1459,6 +1459,10 @@ export default function App() {
                     if (m === "SELL") {
                       setPostingAgent(null);
                       navigate("post");
+                    } else if (view === "home") {
+                      // Home: Buy / Rent opens the search page for that intent.
+                      if (m !== mode) setIntent(m);
+                      openSearch();
                     } else if (m === mode) {
                       setTypeTabsOpen((open) => !open);
                     } else {
@@ -1496,7 +1500,7 @@ export default function App() {
                 sort={sort}
                 onSortChange={setSort}
               />
-            ) : (
+            ) : view === "home" ? null : (
               <div className="explore-toolbar property-type-toolbar">
                 <PropertyTypes
                   mode={mode}
@@ -1515,22 +1519,6 @@ export default function App() {
                     }
                   }}
                 />
-              </div>
-            )}
-            {view === "home" && (
-              <div className="budget-chips" role="group" aria-label="Budget">
-                {budgetBandsFor(mode, filters.type).map((band) => (
-                  <TapButton
-                    type="button"
-                    key={band.id}
-                    aria-pressed={activeBudget(filters, mode)?.id === band.id}
-                    onClick={() =>
-                      setFilters((current) => applyBudget(current, band, mode))
-                    }
-                  >
-                    {band.label}
-                  </TapButton>
-                ))}
               </div>
             )}
             {(displayedFilters.length > 0 || nearPlace || query) && (
