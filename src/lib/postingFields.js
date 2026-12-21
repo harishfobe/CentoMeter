@@ -131,18 +131,6 @@ const access = (d) =>
       hint: "Not sure about a measurement? Leave it blank rather than guessing.",
     },
   );
-const disclosures = () =>
-  g(
-    "Registration & seller declarations",
-    [
-      multi("approvals", "Approval claimed by seller", ["DTCP", "RERA"]),
-      t("reraNumber", "RERA registration number", {
-        hint: "Only enter a known number. A seller claim is not CentoMeter verification.",
-      }),
-    ],
-    { hint: "Optional. No ownership-document upload is required." },
-  );
-
 export function priceExtras(d) {
   const fields = [];
   if (d.intent === "RENT")
@@ -155,7 +143,14 @@ export function priceExtras(d) {
       n("maintenance", "Monthly maintenance (₹)", { min: 0, money: true }),
     );
   if (d.seller === "Agent")
-    fields.push(n("brokerage", "Brokerage (₹)", { min: 0, money: true }));
+    fields.push(
+      n("brokerageRate", "Brokerage (% of price)", {
+        min: 0,
+        max: 100,
+        percent: true,
+        hint: "Enter a percentage. CentoMeter works out the rupee amount.",
+      }),
+    );
   return fields;
 }
 export function detailGroups(d) {
@@ -208,12 +203,12 @@ export function detailGroups(d) {
             DECLARATION_YES_NO_NA_UNSURE,
           ),
           s("reraRegistered", "RERA registered", DECLARATION_YES_NO_NA_UNSURE),
+          multi("approvals", "Approval claimed by seller", ["DTCP", "RERA"]),
         ],
         {
           hint: "These are seller-provided declarations and have not been independently verified by CentoMeter. No document upload is required.",
         },
       ),
-      disclosures(),
     ];
   if (home(d)) {
     const apartment = d.type === "Apartment",
@@ -319,14 +314,6 @@ export function detailGroups(d) {
       );
     if (!apartment && !rent) groups.push(access(d));
     if (rent) groups.push(rentRules());
-    if (!rent)
-      groups.push(
-        g("Registration", [
-          t("reraNumber", "RERA registration number", {
-            hint: "Optional. Enter it only if known; do not guess.",
-          }),
-        ]),
-      );
     return groups;
   }
   if (d.type === "PG")
@@ -532,7 +519,7 @@ const numericKeys = new Set([
   "frontage",
   "deposit",
   "maintenance",
-  "brokerage",
+  "brokerageRate",
 ]);
 export function buildPayload(d) {
   const result = {
@@ -589,6 +576,10 @@ export function buildPayload(d) {
     /^\d+$/.test(String(d.carParking))
   )
     result.carParking = Number(d.carParking);
+  if (present(d.brokerageRate) && d.seller === "Agent" && Number(d.price) > 0)
+    result.brokerage = Math.round(
+      (Number(d.price) * Number(d.brokerageRate)) / 100,
+    );
   if (present(result.reraNumber)) result.reraNo = result.reraNumber;
   // Match the repository's services/facilities fields; do not merge unrelated option pools.
   return result;
@@ -609,6 +600,13 @@ export function validateDetails(d) {
     )
       errors[f.key] =
         `Enter ${f.integer ? "a whole number" : "a number"} ${f.min > 0 ? "greater than zero" : "of zero or more"}.`;
+    if (
+      f.max != null &&
+      present(value) &&
+      Number.isFinite(Number(value)) &&
+      Number(value) > f.max
+    )
+      errors[f.key] = `Enter ${f.max} or less.`;
     if (f.type === "select" && present(value) && !f.values.includes(value))
       errors[f.key] = "Choose one of the available options.";
   }

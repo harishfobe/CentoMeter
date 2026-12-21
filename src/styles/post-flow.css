@@ -66,6 +66,7 @@
   background: #fff;
 }
 .post-flow header strong {
+  flex: 1 1 auto;
   font-size: 16px;
   letter-spacing: -0.02em;
 }
@@ -458,14 +459,46 @@
   flex: 0 0 auto;
   min-width: 112px;
 }
-.post-flow .try-example {
-  display: block;
-  font-size: 11px;
-  text-decoration: underline;
-  color: #71717a;
-  margin: 2px auto 8px;
-  min-height: 44px;
-  padding: 8px;
+.post-flow .area-box {
+  position: relative;
+}
+.post-flow .area-box input {
+  padding-right: 118px;
+}
+.post-flow .unit-select {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  width: auto;
+  min-height: 0;
+  padding: 0 30px 0 12px;
+  border: 0;
+  border-left: 1px solid #e4e4e7;
+  border-radius: 0 8px 8px 0;
+  background-color: #f4f4f5;
+  font-size: 14px;
+  font-weight: 600;
+  color: #18181b;
+  cursor: pointer;
+}
+.post-flow .discard-draft {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 24px 0 8px;
+  padding: 0 16px;
+  border: 1px solid #fca5a5;
+  border-radius: 12px;
+  background: #fff;
+  color: #b91c1c;
+  font-size: 15px;
+  font-weight: 600;
+}
+.post-flow .discard-draft:disabled {
+  opacity: 0.45;
 }
 .post-flow .photo-grid {
   display: grid;
@@ -636,8 +669,11 @@
 .post-flow .review-section {
   display: flex;
   gap: 10px;
-  padding: 17px 0;
-  border-bottom: 1px solid #e4e4e7;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #e4e4e7;
+  border-radius: 16px;
+  background: #fff;
   align-items: flex-start;
 }
 .post-flow .review-section > div:nth-child(2) {
@@ -667,7 +703,11 @@
   margin-top: -10px;
 }
 .post-flow .contact-section {
-  margin-top: 23px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid #e4e4e7;
+  border-radius: 16px;
+  background: #fff;
 }
 .post-flow .contact-section h2 {
   display: flex;

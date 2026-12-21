@@ -77,7 +77,14 @@ export function listingFromPosting(data, id) {
   const result = buildPayload(data);
   // Preserve unrelated metadata on edits, while removing fields belonging to a different context.
   const legacy = { ...data };
-  for (const key of ["builtUpArea", "carpetArea", "plotArea", "carParking"])
+  // Brokerage in rupees is derived from the percentage now, so stale amounts never carry over.
+  for (const key of [
+    "builtUpArea",
+    "carpetArea",
+    "plotArea",
+    "carParking",
+    "brokerage",
+  ])
     delete legacy[key];
   const allKeys = new Set();
   for (const intent of ["SELL", "RENT"])

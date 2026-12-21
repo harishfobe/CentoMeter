@@ -70,6 +70,8 @@ const typeIcon = (type) =>
   })[type] || House;
 const fmt = (value) =>
   Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+// Square feet are shown as whole numbers; the exact value is still saved.
+const sqft = (value) => Math.round(Number(value)).toLocaleString("en-IN");
 function Choices({
   id,
   label,
@@ -284,7 +286,7 @@ export default function PostFlow({
         ...current,
         seller: value,
         posterRole: value,
-        ...(value !== "Agent" ? { brokerage: "" } : {}),
+        ...(value !== "Agent" ? { brokerageRate: "" } : {}),
       }));
     else set(key, value);
   };
@@ -341,7 +343,7 @@ export default function PostFlow({
       () => {
         if (mounted.current && version === gpsVersion.current)
           setError(
-            "Location permission was unavailable. Tap the map or place the pin at map centre.",
+            "Location permission was unavailable. Tap the map to place the pin.",
           );
       },
       { timeout: 10000 },
@@ -468,13 +470,11 @@ export default function PostFlow({
       min = 0,
       integer = false,
       readOnly = false,
+      max,
+      suffix = null,
     } = {},
-  ) => (
-    <label className="field" htmlFor={`post-${key}`} key={key}>
-      <span>
-        {label}
-        {optional && <small>Optional</small>}
-      </span>
+  ) => {
+    const control = (
       <input
         id={`post-${key}`}
         aria-label={label}
@@ -496,19 +496,36 @@ export default function PostFlow({
               : undefined
         }
         min={type === "number" ? min : undefined}
+        max={type === "number" ? max : undefined}
         step={type === "number" ? (integer ? 1 : "any") : undefined}
         aria-invalid={!!errors[key]}
         aria-describedby={errors[key] ? `post-${key}-error` : undefined}
         onChange={(e) => set(key, e.target.value)}
       />
-      {hint && <small className="hint">{hint}</small>}
-      {errors[key] && (
-        <span className="error" id={`post-${key}-error`}>
-          {errors[key]}
+    );
+    return (
+      <label className="field" htmlFor={`post-${key}`} key={key}>
+        <span>
+          {label}
+          {optional && <small>Optional</small>}
         </span>
-      )}
-    </label>
-  );
+        {suffix ? (
+          <div className="area-box">
+            {control}
+            {suffix}
+          </div>
+        ) : (
+          control
+        )}
+        {hint && <small className="hint">{hint}</small>}
+        {errors[key] && (
+          <span className="error" id={`post-${key}-error`}>
+            {errors[key]}
+          </span>
+        )}
+      </label>
+    );
+  };
   const choices = (key, label, values, optional = false) => (
     <Choices
       key={key}
@@ -572,9 +589,11 @@ export default function PostFlow({
             <dd>
               {Array.isArray(payload[f.key])
                 ? payload[f.key].join(", ")
-                : f.money
-                  ? money(payload[f.key])
-                  : String(payload[f.key])}
+                : f.percent
+                  ? `${payload[f.key]}%${payload.brokerage != null ? ` · ${money(payload.brokerage)}` : ""}`
+                  : f.money
+                    ? money(payload[f.key])
+                    : String(payload[f.key])}
             </dd>
           </div>
         ))}
@@ -599,23 +618,6 @@ export default function PostFlow({
       </button>
     </section>
   );
-  const sample = () => {
-    setData((current) => ({
-      ...current,
-      price: rent ? "18000" : "4480000",
-      area: isLand ? "5.6" : "1200",
-      areaUnit: isLand ? "cents" : "sq ft",
-      beds: "2",
-      baths: "2",
-      occupancy: data.type === "PG" ? "Twin sharing" : "",
-      locality: "Kovilpalayam",
-      address: "Kovilpalayam",
-      city: "Coimbatore",
-      location: [11.1179, 77.0369],
-      photos: [isLand ? "/land.jpg" : "/apartment.jpg"],
-    }));
-    setError("");
-  };
   return (
     <section className="post-flow">
       <div className="shell">
@@ -847,18 +849,36 @@ export default function PostFlow({
                   </p>
                   {field(
                     "area",
-                    `${areaBasis(data)} (${isLand ? data.areaUnit : "sq ft"})`,
-                    { type: "number", min: 0.01, placeholder: "Enter area" },
+                    isLand ? areaBasis(data) : `${areaBasis(data)} (sq ft)`,
+                    {
+                      type: "number",
+                      min: 0.01,
+                      placeholder: "Enter area",
+                      suffix: isLand ? (
+                        <select
+                          className="unit-select"
+                          aria-label="Area unit"
+                          value={data.areaUnit}
+                          onChange={(e) => choose("areaUnit", e.target.value)}
+                        >
+                          {[
+                            "cents",
+                            "sq ft",
+                            ...(data.landType === "Agricultural"
+                              ? ["acres"]
+                              : []),
+                          ].map((unit) => (
+                            <option key={unit} value={unit}>
+                              {unit}
+                            </option>
+                          ))}
+                        </select>
+                      ) : null,
+                    },
                   )}
-                  {isLand &&
-                    choices("areaUnit", "Area unit", [
-                      "cents",
-                      "sq ft",
-                      ...(data.landType === "Agricultural" ? ["acres"] : []),
-                    ])}
                   <p className="hint">
                     {Number(data.area) > 0
-                      ? `${fmt(toSqft(data))} sq ft${isLand ? ` · ${fmt(toSqft(data) / 435.6)} cents` : ""}`
+                      ? `${sqft(toSqft(data))} sq ft${isLand ? ` · ${fmt(toSqft(data) / 435.6)} cents` : ""}`
                       : "Use the measured property area; don’t guess."}
                   </p>
                   {choices(
@@ -973,7 +993,6 @@ export default function PostFlow({
                       city={data.city}
                       point={data.location}
                       onPick={pickPoint}
-                      disabled={busy}
                     />
                   </Suspense>
                   <div className="map-actions">
@@ -988,9 +1007,8 @@ export default function PostFlow({
                     </button>
                   </div>
                   <p className="hint">
-                    Tap the map or drag the pin. With a keyboard, use the map’s
-                    arrow and +/− keys, then “Place pin at map centre”. Use
-                    current location only if you’re at the property.
+                    Tap the map or drag the pin. Use current location only if
+                    you’re at the property.
                   </p>
                   <p className="context-notice" role="status">
                     {lookup.message ||
@@ -1069,7 +1087,7 @@ export default function PostFlow({
                       <p className="card-price">{money(data.price)}</p>
                       <p>{basis}</p>
                       <p>
-                        {fmt(toSqft(data))} sq ft ·{" "}
+                        {sqft(toSqft(data))} sq ft ·{" "}
                         {areaBasis(data).toLowerCase()}
                       </p>
                       <p className="muted">{data.seller}</p>
@@ -1090,7 +1108,7 @@ export default function PostFlow({
                         </div>
                         <div>
                           <dt>{areaBasis(data)}</dt>
-                          <dd>{fmt(toSqft(data))} sq ft</dd>
+                          <dd>{sqft(toSqft(data))} sq ft</dd>
                         </div>
                         {data.type === "PG" && (
                           <div>
@@ -1194,22 +1212,12 @@ export default function PostFlow({
                   </p>
                 </>
               )}
-              {step < 5 && (
-                <button
-                  type="button"
-                  className="try-example"
-                  onClick={sample}
-                  disabled={busy}
-                >
-                  Autofill details
-                </button>
-              )}
             </>
           )}
           <div className="draft-tools">
             <button
               type="button"
-              className="text-button"
+              className="discard-draft"
               onClick={() => setDiscardOpen(true)}
               disabled={busy || done}
             >

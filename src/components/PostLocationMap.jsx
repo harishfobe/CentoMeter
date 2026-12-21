@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { centers } from "../PropertyModel";
 
-export default function PostLocationMap({ city, point, onPick, disabled }) {
+export default function PostLocationMap({ city, point, onPick }) {
   const host = useRef(null),
     map = useRef(null),
     marker = useRef(null);
@@ -53,17 +53,6 @@ export default function PostLocationMap({ city, point, onPick, disabled }) {
         role="region"
         aria-label="Property location map"
       />
-      <button
-        type="button"
-        className="secondary"
-        disabled={disabled}
-        onClick={() => {
-          const ll = map.current.getCenter();
-          pick.current([ll.lat, ll.lng]);
-        }}
-      >
-        Place pin at map centre
-      </button>
     </>
   );
 }

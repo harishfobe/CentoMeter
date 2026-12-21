@@ -75,7 +75,9 @@ it("the back action saves a draft and stays in the editor if the write fails", a
       screen.getByRole("button", { name: "Back to exploring" }).disabled,
     ).toBe(false),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Autofill details" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Gated villa", exact: true }),
+  );
   fireEvent.click(screen.getByRole("button", { name: "Back to exploring" }));
   await waitFor(() =>
     expect(screen.getByRole("alert").textContent).toMatch(/before leaving/),

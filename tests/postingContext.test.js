@@ -79,12 +79,16 @@ it("agent outputs keep gating and disclose brokerage without changing exact pin 
     seller: "Agent",
     price: 4000000,
     area: 2440,
-    brokerage: 0,
+    brokerageRate: 2,
     shareDefault: { mode: "radius", radiusM: 500 },
     location: [11, 77],
   });
   expect(listingFromPosting(data, 2)).toMatchObject({
-    brokerage: 0,
+    brokerage: 80000,
+    brokerageRate: 2,
     shareDefault: { mode: "radius", radiusM: 500 },
   });
+  expect(listingFromPosting({ ...data, brokerageRate: 0 }, 2).brokerage).toBe(
+    0,
+  );
 });
