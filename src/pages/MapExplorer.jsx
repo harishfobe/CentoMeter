@@ -4,6 +4,7 @@ import {
   BookmarkCheck,
   Building2,
   ChevronDown,
+  ArrowDownUp,
   Ellipsis,
   Focus,
   Heart,
@@ -282,7 +283,10 @@ export default function MapExplorer({
     else setSheet(next);
     if (d.fromBody) {
       bodyRef.current.dataset.dragged = "1";
-      setTimeout(() => bodyRef.current && delete bodyRef.current.dataset.dragged, 60);
+      setTimeout(
+        () => bodyRef.current && delete bodyRef.current.dataset.dragged,
+        60,
+      );
     }
   };
   useEffect(() => {
@@ -307,7 +311,8 @@ export default function MapExplorer({
       .filter((p) => p.id !== id && points.has(p.id))
       .sort(
         (a, b) =>
-          distance(origin, points.get(a.id)) - distance(origin, points.get(b.id)),
+          distance(origin, points.get(a.id)) -
+          distance(origin, points.get(b.id)),
       )
       .slice(0, 8);
     // Nearest homes alternate right and left, so either swipe shows a neighbour.
@@ -449,7 +454,15 @@ export default function MapExplorer({
     (filters.min || filters.max ? 1 : 0) +
     Object.keys(filterDefaults).filter(
       (k) =>
-        !["min", "max", "pricePer", "unit", "localities", "nearAreas", "areaRadius"].includes(k) &&
+        ![
+          "min",
+          "max",
+          "pricePer",
+          "unit",
+          "localities",
+          "nearAreas",
+          "areaRadius",
+        ].includes(k) &&
         String(filters[k] ?? filterDefaults[k]) !== String(filterDefaults[k]),
     ).length;
   const setType = (t) => onFiltersChange(retainFilters(filters, t || "All"));
@@ -457,35 +470,61 @@ export default function MapExplorer({
     ["budget", budget?.label || "Budget", !!budget],
     ["type", shortType(filters.type), filters.type !== "All"],
     ...(showBeds
-      ? [["beds", filters.beds !== "Any" ? bedsLabel(filters.beds) : "Bedrooms", filters.beds !== "Any"]]
+      ? [
+          [
+            "beds",
+            filters.beds !== "Any" ? bedsLabel(filters.beds) : "Bedrooms",
+            filters.beds !== "Any",
+          ],
+        ]
       : []),
-    ["seller", filters.seller !== "Any" ? filters.seller : "Listed by", filters.seller !== "Any"],
+    [
+      "seller",
+      filters.seller !== "Any" ? filters.seller : "Listed by",
+      filters.seller !== "Any",
+    ],
     ...(showFacing && filters.facing !== "Any"
       ? [["facing", filters.facing + " facing", true]]
       : []),
   ];
   const clearChip = (key) => {
-    if (key === "budget") onFiltersChange({ ...filters, min: 0, max: 0, pricePer: "" });
+    if (key === "budget")
+      onFiltersChange({ ...filters, min: 0, max: 0, pricePer: "" });
     if (key === "type") setType("All");
     if (key === "beds") onFiltersChange({ ...filters, beds: "Any" });
     if (key === "seller") onFiltersChange({ ...filters, seller: "Any" });
     if (key === "facing") onFiltersChange({ ...filters, facing: "Any" });
   };
   const clearAll = () =>
-    onFiltersChange({ ...filterDefaults, unit: filters.unit || filterDefaults.unit, ...keepAreas(filters) });
+    onFiltersChange({
+      ...filterDefaults,
+      unit: filters.unit || filterDefaults.unit,
+      ...keepAreas(filters),
+    });
 
   const pickSheet = (key) => {
     if (key === "budget")
       return {
         title: "Budget",
-        hint: mode === "RENT" ? "Monthly rent" : filters.type === "Land" ? "Price per cent" : "Total price",
+        hint:
+          mode === "RENT"
+            ? "Monthly rent"
+            : filters.type === "Land"
+              ? "Price per cent"
+              : "Total price",
         options: budgetBandsFor(mode, filters.type).map((b) => [b.id, b.label]),
         value: budget?.id || "",
         apply: (id) => {
-          const band = budgetBandsFor(mode, filters.type).find((b) => b.id === id);
+          const band = budgetBandsFor(mode, filters.type).find(
+            (b) => b.id === id,
+          );
           onFiltersChange(
             band
-              ? applyBudget({ ...filters, min: 0, max: 0, pricePer: "" }, band, mode)
+              ? applyBudget(
+                  { ...filters, min: 0, max: 0, pricePer: "" },
+                  band,
+                  mode,
+                )
               : { ...filters, min: 0, max: 0, pricePer: "" },
           );
         },
@@ -524,7 +563,12 @@ export default function MapExplorer({
   };
 
   const resultsLabel = `${listed.length} ${listed.length === 1 ? "result" : "results"}`;
-  const focusPadding = cardOpen ? [[40, 150], [40, 360]] : null;
+  const focusPadding = cardOpen
+    ? [
+        [40, 150],
+        [40, 360],
+      ]
+    : null;
 
   return (
     <section
@@ -587,7 +631,9 @@ export default function MapExplorer({
           <button
             type="button"
             className="mx-round"
-            aria-label={active ? `All filters, ${active} applied` : "All filters"}
+            aria-label={
+              active ? `All filters, ${active} applied` : "All filters"
+            }
             onClick={() => setPopup({ kind: "filters" })}
           >
             <SlidersHorizontal size={20} aria-hidden="true" />
@@ -595,6 +641,26 @@ export default function MapExplorer({
           </button>
         </div>
         <div className="mx-chips" role="group" aria-label="Quick filters">
+          <button
+            type="button"
+            className={
+              "mx-chip mx-sortbtn" + (sort !== "recommended" ? " on" : "")
+            }
+            aria-label="Sort properties"
+            onClick={() => setPopup({ kind: "sort" })}
+          >
+            <ArrowDownUp size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={"mx-chip mx-filterchip" + (active ? " on" : "")}
+            aria-label={active ? `Filters, ${active} applied` : "Filters"}
+            onClick={() => setPopup({ kind: "filters" })}
+          >
+            Filters
+            {active > 0 && <b className="mx-count">{active}</b>}
+            <ChevronDown size={14} aria-hidden="true" />
+          </button>
           {chips.map(([key, label, on]) => (
             <button
               type="button"
@@ -674,7 +740,9 @@ export default function MapExplorer({
           type="button"
           className="mx-list-head"
           aria-expanded={sheet === "full"}
-          aria-label={sheet === "full" ? "Show map" : resultsLabel + ", show list"}
+          aria-label={
+            sheet === "full" ? "Show map" : resultsLabel + ", show list"
+          }
           onPointerDown={(e) => startSheetDrag(e, false)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -714,7 +782,9 @@ export default function MapExplorer({
                 <button
                   type="button"
                   className={"mx-heart" + (saved.includes(p.id) ? " on" : "")}
-                  aria-label={(saved.includes(p.id) ? "Unsave " : "Save ") + p.title}
+                  aria-label={
+                    (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
+                  }
                   aria-pressed={saved.includes(p.id)}
                   onClick={() => onSave(p.id)}
                 >
@@ -782,7 +852,9 @@ export default function MapExplorer({
                 <button
                   type="button"
                   className={"mx-heart" + (saved.includes(p.id) ? " on" : "")}
-                  aria-label={(saved.includes(p.id) ? "Unsave " : "Save ") + p.title}
+                  aria-label={
+                    (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
+                  }
                   aria-pressed={saved.includes(p.id)}
                   onClick={() => onSave(p.id)}
                 >
@@ -801,6 +873,27 @@ export default function MapExplorer({
 
       {popup?.kind === "pick" && (
         <PickSheet {...pickSheet(popup.key)} onClose={() => setPopup(null)} />
+      )}
+      {popup?.kind === "sort" && (
+        <Sheet label="Sort by" onClose={() => setPopup(null)}>
+          <h3>Sort by</h3>
+          <div className="mx-opts">
+            {SORTS.map(([v, label]) => (
+              <button
+                type="button"
+                key={v}
+                className={"mx-opt" + (sort === v ? " on" : "")}
+                aria-pressed={sort === v}
+                onClick={() => {
+                  onSortChange(v);
+                  setPopup(null);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </Sheet>
       )}
       {popup?.kind === "filters" && (
         <FilterSheet
@@ -910,7 +1003,12 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
     <Sheet label="Filters" onClose={onClose}>
       <div className="mx-fhead">
         <h3>Filters</h3>
-        <button type="button" className="mx-x" aria-label="Close" onClick={onClose}>
+        <button
+          type="button"
+          className="mx-x"
+          aria-label="Close"
+          onClick={onClose}
+        >
           <X size={18} aria-hidden="true" />
         </button>
       </div>
@@ -920,7 +1018,14 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
       </section>
       <section className="mx-fsec">
         <h4>
-          Budget <small>{mode === "RENT" ? "per month" : f.type === "Land" ? "per cent" : "total price"}</small>
+          Budget{" "}
+          <small>
+            {mode === "RENT"
+              ? "per month"
+              : f.type === "Land"
+                ? "per cent"
+                : "total price"}
+          </small>
         </h4>
         {row(
           budgetBandsFor(mode, f.type).map((b) => [b.id, b.label]),
@@ -943,7 +1048,9 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
                 key={t}
                 className={"mx-tile" + (on ? " on" : "")}
                 aria-pressed={on}
-                onClick={() => setF((cur) => retainFilters(cur, on ? "All" : t))}
+                onClick={() =>
+                  setF((cur) => retainFilters(cur, on ? "All" : t))
+                }
               >
                 <Icon size={22} aria-hidden="true" />
                 <span>{shortType(t)}</span>
@@ -973,19 +1080,15 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
       {FACING_TYPES.includes(f.type) && (
         <section className="mx-fsec">
           <h4>Facing</h4>
-          {row(
-            [["Any", "Any"], ...FACING.map((d) => [d, d])],
-            f.facing,
-            (v) => setF((cur) => ({ ...cur, facing: v })),
+          {row([["Any", "Any"], ...FACING.map((d) => [d, d])], f.facing, (v) =>
+            setF((cur) => ({ ...cur, facing: v })),
           )}
         </section>
       )}
       <section className="mx-fsec last">
         <h4>Listed by</h4>
-        {row(
-          [["Any", "Any"], ...SELLERS.map((x) => [x, x])],
-          f.seller,
-          (v) => setF((cur) => ({ ...cur, seller: v })),
+        {row([["Any", "Any"], ...SELLERS.map((x) => [x, x])], f.seller, (v) =>
+          setF((cur) => ({ ...cur, seller: v })),
         )}
       </section>
       <div className="mx-actions sticky">
@@ -993,13 +1096,21 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
           type="button"
           className="mx-ghost"
           onClick={() => {
-            setF({ ...filterDefaults, unit: f.unit || filterDefaults.unit, ...keepAreas(f) });
+            setF({
+              ...filterDefaults,
+              unit: f.unit || filterDefaults.unit,
+              ...keepAreas(f),
+            });
             setS("recommended");
           }}
         >
           Clear all
         </button>
-        <button type="button" className="mx-primary" onClick={() => onApply(f, s)}>
+        <button
+          type="button"
+          className="mx-primary"
+          onClick={() => onApply(f, s)}
+        >
           View properties
         </button>
       </div>
@@ -1007,14 +1118,28 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
   );
 }
 
-function SavedSheet({ name, alerts, homes, savedHomes, saved, onToggleSave, onOpen, onClose }) {
+function SavedSheet({
+  name,
+  alerts,
+  homes,
+  savedHomes,
+  saved,
+  onToggleSave,
+  onOpen,
+  onClose,
+}) {
   const [tab, setTab] = useState("search");
   const shown = tab === "search" ? homes : savedHomes;
   return (
     <Sheet label="Saved" onClose={onClose}>
       <div className="mx-fhead">
         <h3>Saved</h3>
-        <button type="button" className="mx-x" aria-label="Close" onClick={onClose}>
+        <button
+          type="button"
+          className="mx-x"
+          aria-label="Close"
+          onClick={onClose}
+        >
           <X size={18} aria-hidden="true" />
         </button>
       </div>
@@ -1052,7 +1177,10 @@ function SavedSheet({ name, alerts, homes, savedHomes, saved, onToggleSave, onOp
           </div>
         </div>
       )}
-      <ul className="mx-saved-list" aria-label={tab === "search" ? "Homes in this search" : "Saved homes"}>
+      <ul
+        className="mx-saved-list"
+        aria-label={tab === "search" ? "Homes in this search" : "Saved homes"}
+      >
         {shown.map((p) => (
           <li key={p.id} className="mx-saved-row">
             <button
@@ -1076,7 +1204,9 @@ function SavedSheet({ name, alerts, homes, savedHomes, saved, onToggleSave, onOp
             <button
               type="button"
               className={"mx-saved-heart" + (saved.includes(p.id) ? " on" : "")}
-              aria-label={(saved.includes(p.id) ? "Unsave " : "Save ") + p.title}
+              aria-label={
+                (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
+              }
               aria-pressed={saved.includes(p.id)}
               onClick={() => onToggleSave(p.id)}
             >

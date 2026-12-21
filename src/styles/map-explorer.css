@@ -183,6 +183,24 @@
   color: var(--mx-od);
   box-shadow: inset 0 0 0 1.5px var(--mx-o);
 }
+.map-explorer .mx-sortbtn {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+.mx-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--mx-o);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .mx-chip-x {
   display: inline-flex;
   margin: -6px -6px -6px 0;
