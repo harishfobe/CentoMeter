@@ -1023,10 +1023,8 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
     </div>
   );
   const toggleType = (t) => {
-    const next = types.includes(t)
-      ? types.filter((x) => x !== t)
-      : [...types, t];
-    setF((cur) => retainFilters(cur, next.length ? next.join("|") : "All"));
+    const next = types.includes(t) ? "All" : t;
+    setF((cur) => retainFilters(cur, next));
   };
   const toggleSeller = (name) => {
     const next = sellers.includes(name)
@@ -1065,9 +1063,7 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
         )}
       </section>
       <section className="mx-fsec">
-        <h4>
-          Property type <small>pick one or more</small>
-        </h4>
+        <h4>Property type</h4>
         <div className="mx-tiles">
           {propertyTypesFor(mode).map((t) => {
             const Icon = TYPE_ICON[t] || House;
