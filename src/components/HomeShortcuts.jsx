@@ -5,17 +5,17 @@ import {
   Home,
   House,
   KeyRound,
-  LandPlot,
   Plus,
   Store,
-  TreePalm,
+  LandPlot,
 } from "lucide-react";
+import VillaIcon from "./VillaIcon";
 import "../styles/home-shortcuts.css";
 
 export const HOME_TYPES = [
   { type: "Land", label: "Plots", Icon: LandPlot },
   { type: "Independent House", label: "Houses", Icon: House },
-  { type: "Villa", label: "Villas", Icon: TreePalm },
+  { type: "Villa", label: "Villas", Icon: VillaIcon },
   { type: "Apartment", label: "Apartments", Icon: Building2 },
   { type: "Commercial", label: "Commercial", Icon: Store },
   { type: "PG", label: "PG", Icon: BedDouble },

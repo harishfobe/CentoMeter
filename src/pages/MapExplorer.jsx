@@ -13,12 +13,13 @@ import {
   Map as MapIcon,
   Search,
   SlidersHorizontal,
+  LandPlot,
   Store,
   BedDouble,
-  Trees,
   X,
 } from "lucide-react";
 import MapView from "../MapView";
+import VillaIcon from "../components/VillaIcon";
 import { money, sortProperties } from "../PropertyModel";
 import { publicAsset } from "../lib/publicAsset";
 import { mapPoint } from "../lib/locationAccess";
@@ -68,8 +69,8 @@ const SORTS = [
 const TYPE_ICON = {
   Apartment: Building2,
   "Independent House": House,
-  Villa: House,
-  Land: Trees,
+  Villa: VillaIcon,
+  Land: LandPlot,
   Commercial: Store,
   PG: BedDouble,
 };

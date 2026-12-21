@@ -2,13 +2,13 @@ import React, { useEffect, useState } from "react";
 import {
   Building2,
   House,
-  Home,
-  Trees,
+  LandPlot,
   BriefcaseBusiness,
   BedDouble,
   LayoutGrid,
 } from "lucide-react";
 import { TapButton } from "./lib/motionUi";
+import VillaIcon from "./components/VillaIcon";
 import {
   PROPERTY_TYPE,
   canonicalizePropertyType,
@@ -42,9 +42,9 @@ const propertyTypeDetails = {
     label: "Gated Villa",
     mobileLabel: "Gated Villa",
     description: "Inside a gated community / layout",
-    Icon: Home,
+    Icon: VillaIcon,
   },
-  Land: { label: "Plot / Land", mobileLabel: "Land", Icon: Trees },
+  Land: { label: "Plot / Land", mobileLabel: "Land", Icon: LandPlot },
   Commercial: { label: "Commercial", Icon: BriefcaseBusiness },
   PG: { label: "PG", Icon: BedDouble },
 };

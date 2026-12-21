@@ -13,7 +13,7 @@ import {
   Search,
   Sparkles,
   Store,
-  Trees,
+  LandPlot,
   X,
 } from "lucide-react";
 import { properties } from "./lib/catalog";
@@ -39,6 +39,7 @@ import {
   optionOn as detailOptionOn,
   toggleDetail,
 } from "./detailOptions";
+import VillaIcon from "./components/VillaIcon";
 import "./styles/search-page.css";
 
 const MAX_AREAS = 5;
@@ -50,9 +51,9 @@ const RADII = [
 ];
 const HISTORY_KEY = "centometer-search-history";
 const TYPE_ICON = {
-  Land: Trees,
+  Land: LandPlot,
   "Independent House": House,
-  Villa: House,
+  Villa: VillaIcon,
   Apartment: Building2,
   Commercial: Store,
   PG: BedDouble,
