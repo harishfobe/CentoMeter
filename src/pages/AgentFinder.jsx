@@ -22,6 +22,7 @@ import { agents, listings, findAgents } from "../lib/agents";
 import { readLocal } from "../Discovery";
 import { cityForLocation } from "../PropertyModel";
 import AgentCard from "../components/agent/AgentCard";
+import "../styles/agents-v2.css";
 import { ExitGate } from "../lib/motionUi";
 import FinderFilterSheet, {
   cities,
@@ -221,9 +222,9 @@ function AgentFinder({ onNavigate, Modal }) {
   return (
     <section
       ref={host}
-      className="page agent-finder agent-feature finder-refined"
+      className="page agent-finder agent-feature finder-refined av2"
     >
-      <div className="agent-finder-intro">
+      <div className="agent-finder-intro av-intro">
         <h1>Find your local expert</h1>
       </div>
       <div className="finder-sticky">

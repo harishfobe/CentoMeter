@@ -1,4 +1,4 @@
-import { ArrowUpRight, Compass, Flag } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Compass, Flag, Share2 } from "lucide-react";
 import { backendEnabled } from "../lib/supabase";
 import { reportAgent as sendAgentReport } from "../lib/backend";
 import Empty from "../components/Empty";
@@ -44,6 +44,7 @@ import FilterBar from "../components/agent/FilterBar";
 import FilterSheet from "../components/agent/FilterSheet";
 import { ExitGate } from "../lib/motionUi";
 import ListingCard from "../components/agent/ListingCard";
+import "../styles/agents-v2.css";
 import { shareAgentLink } from "../lib/agentShare";
 export { shareAgentLink } from "../lib/agentShare";
 export default function AgentProfile({
@@ -225,19 +226,37 @@ export default function AgentProfile({
     />
   );
   return (
-    <section ref={host} className="page agent-feature agent-public">
-      <nav className="agent-slim-bar">
-        <button onClick={() => onNavigate("home")}>← CentoMeter</button>
+    <section ref={host} className="page agent-feature agent-public av2">
+      <nav className="agent-slim-bar av-bar">
+        <button
+          type="button"
+          className="av-back"
+          aria-label="Back to agents"
+          onClick={() => onNavigate("agents")}
+        >
+          <ArrowLeft size={20} aria-hidden="true" />
+        </button>
+        <span>Agent profile</span>
+        <button
+          type="button"
+          className="av-back"
+          aria-label="Share profile"
+          onClick={() => shareAgentLink(link, a.name)}
+        >
+          <Share2 size={18} aria-hidden="true" />
+        </button>
       </nav>
-      <p className="fine-print agent-demo-note">Location gating is simulated</p>
       <AgentHeader
         agent={a}
         count={activeListings(items, a.id).length}
         onShare={() => shareAgentLink(link, a.name)}
       />
 
-      <section className="agent-profile-listings">
+      <section className="agent-profile-listings av-listings">
         <>
+          <h2 className="av-listings-title">
+            Listings <span>{activeListings(items, a.id).length} active</span>
+          </h2>
           <FilterBar f={f} onChange={change} onMore={() => setMore(true)} />
           <p className="agent-result-count" aria-live="polite">
             {rows.length} {rows.length === 1 ? "property" : "properties"}
