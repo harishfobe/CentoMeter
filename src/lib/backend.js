@@ -73,9 +73,30 @@ export async function signUpWithEmail({ name, email, password, phone, role }) {
 }
 
 export async function signInWithEmail(email, password) {
-  return must(
+  const data = must(
     await supabase.auth.signInWithPassword({ email: email.trim(), password }),
     "Could not sign you in.",
+  );
+  // Report the account's real role so the app doesn't trust the User/Agent tab.
+  currentUser = data?.user || currentUser;
+  try {
+    const account = await loadAccount();
+    return {
+      role: account?.role === "agent" || account?.agent ? "agent" : "user",
+    };
+  } catch {
+    return { role: "user" };
+  }
+}
+
+export async function resendConfirmation(email) {
+  must(
+    await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: redirectTo() },
+    }),
+    "Could not resend the confirmation email.",
   );
 }
 

@@ -4,6 +4,7 @@ import { indianMobile } from "../PropertyModel";
 import { publicAsset } from "../lib/publicAsset";
 import { backendEnabled } from "../lib/supabase";
 import {
+  resendConfirmation,
   sendPasswordReset,
   sendPhoneCode,
   setNewPassword,
@@ -106,6 +107,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
   const [code, setCode] = useState("");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const creating = mode === "create";
   const phoneSignIn = !creating && signInWith === "phone";
   // With Supabase, phone log-in is a one-time code only, so it needs no password.
@@ -114,10 +116,12 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
   const run = async (task) => {
     setBusy(true);
     setError("");
+    setUnconfirmed(false);
     try {
       await task();
     } catch (err) {
       setError(err?.message || "Something went wrong. Please retry.");
+      if (/Confirm your email/i.test(err?.message || "")) setUnconfirmed(true);
     } finally {
       setBusy(false);
     }
@@ -196,6 +200,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
             setMode("sign-in");
             setPassword("");
             setConfirm("");
+            setUnconfirmed(true);
             setNotice(
               "Check your email and tap the link to finish signing up.",
             );
@@ -205,8 +210,8 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
         sendCode();
       } else {
         void run(async () => {
-          await signInWithEmail(trimmedEmail, password);
-          onSignIn({ role });
+          const account = await signInWithEmail(trimmedEmail, password);
+          onSignIn({ role: account?.role || "user" });
         });
       }
       return;
@@ -514,6 +519,23 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
             <p role="alert" className="form-error">
               {error}
             </p>
+          ) : null}
+          {unconfirmed && emailOk(email) ? (
+            <button
+              type="button"
+              className="login-forgot"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  await resendConfirmation(email);
+                  setNotice(
+                    "We sent a new confirmation link. Check your email.",
+                  );
+                })
+              }
+            >
+              Resend email
+            </button>
           ) : null}
           <button
             className="primary login-submit"

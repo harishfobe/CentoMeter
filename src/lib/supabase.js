@@ -39,7 +39,7 @@ export function friendlyError(
   if (/Invalid login credentials/i.test(message))
     return "That email and password don’t match an account.";
   if (/Email not confirmed/i.test(message))
-    return "Confirm your email first. We sent you a link.";
+    return "Confirm your email first. Tap “Resend email” to get a new link.";
   if (/User already registered/i.test(message))
     return "An account already exists for that email. Log in instead.";
   if (/rate limit|too many/i.test(message))
