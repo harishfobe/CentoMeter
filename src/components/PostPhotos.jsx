@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { backendEnabled } from "../lib/supabase";
 import {
   Camera,
   ChevronDown,
@@ -237,8 +238,9 @@ export default function PostPhotos({
       </details>
       <p className="pp-note">
         <Info size={15} aria-hidden="true" />
-        Photos are stored on this device. No upload or publication service is
-        connected.
+        {backendEnabled
+          ? "Photos are uploaded to your account when you post the listing."
+          : "Photos are stored on this device. No upload or publication service is connected."}
       </p>
 
       <input
