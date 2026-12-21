@@ -33,6 +33,7 @@ import {
 import { builderMayList } from "./listingFit";
 import { publicAsset } from "./lib/publicAsset";
 import { Modal } from "./Modal";
+import PostPhotos from "./components/PostPhotos";
 import {
   areaBasis,
   commercialTypes,
@@ -425,19 +426,28 @@ export default function PostFlow({
       if (mounted.current) setFinishing(false);
     }
   };
-  const upload = async (e) => {
-    const input = e.target,
-      files = [...input.files].slice(0, 6 - data.photos.length);
+  const upload = async (chosen, replaceAt = null) => {
+    const room = replaceAt === null ? 6 - data.photos.length : 1,
+      files = [...chosen].slice(0, Math.max(0, room));
     if (!files.length) return;
     setUploading(true);
     setError("");
     try {
       const photos = await compressPhotos(files);
-      if (mounted.current)
-        setData((current) => ({
-          ...current,
-          photos: [...current.photos, ...photos].slice(0, 6),
-        }));
+      if (mounted.current) {
+        setData((current) => {
+          if (replaceAt !== null && photos[0]) {
+            const next = [...current.photos];
+            next[replaceAt] = photos[0];
+            return { ...current, photos: next };
+          }
+          return {
+            ...current,
+            photos: [...current.photos, ...photos].slice(0, 6),
+          };
+        });
+        setErrors((current) => ({ ...current, photos: undefined }));
+      }
     } catch (e) {
       if (mounted.current)
         setError(
@@ -445,7 +455,6 @@ export default function PostFlow({
         );
     } finally {
       if (mounted.current) setUploading(false);
-      input.value = "";
     }
   };
   const field = (
@@ -919,62 +928,13 @@ export default function PostFlow({
                   <p className="intro">
                     Add 1–6 clear photos. The first photo becomes the cover.
                   </p>
-                  <div className="photo-grid">
-                    {data.photos.map((photo, i) => (
-                      <div className="photo-item" key={i}>
-                        <img
-                          src={publicAsset(photo)}
-                          alt={`Property photo ${i + 1}`}
-                          width="200"
-                          height="200"
-                        />
-                        <button
-                          type="button"
-                          className="remove-photo icon-button"
-                          aria-label={`Remove photo ${i + 1}`}
-                          onClick={() =>
-                            set(
-                              "photos",
-                              data.photos.filter((_, index) => index !== i),
-                            )
-                          }
-                        >
-                          <X size={18} />
-                        </button>
-                        <button
-                          type="button"
-                          className={`cover ${i === 0 ? "is-cover" : ""}`}
-                          onClick={() =>
-                            set("photos", [
-                              photo,
-                              ...data.photos.filter((_, index) => index !== i),
-                            ])
-                          }
-                        >
-                          {i === 0 ? "Cover photo" : "Make cover"}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                  <label className="upload">
-                    <Camera size={24} />
-                    <strong>
-                      {uploading ? "Preparing photos…" : "Add photos"}
-                    </strong>
-                    <span>JPG, PNG or WebP · up to 10 MB each</span>
-                    <input
-                      aria-label="Upload property photos"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      multiple
-                      disabled={busy || data.photos.length >= 6}
-                      onChange={upload}
-                    />
-                  </label>
-                  <p className="hint">
-                    Photos are stored on this device. No upload or publication
-                    service is connected.
-                  </p>
+                  <PostPhotos
+                    photos={data.photos}
+                    onChange={(photos) => set("photos", photos)}
+                    onFiles={upload}
+                    uploading={uploading}
+                    disabled={busy}
+                  />
                 </>
               )}
               {step === 4 && (
