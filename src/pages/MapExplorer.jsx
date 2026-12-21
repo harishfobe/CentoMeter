@@ -3,6 +3,7 @@ import {
   Bookmark,
   BookmarkCheck,
   Building2,
+  Check,
   ChevronDown,
   ArrowDownUp,
   Ellipsis,
@@ -343,20 +344,32 @@ export function QuickFilterBar({
       )}
       {popup?.kind === "sort" && (
         <Sheet label="Sort by" onClose={() => setPopup(null)}>
-          <h3>Sort by</h3>
-          <div className="mx-opts">
+          <div className="mx-fhead">
+            <h3>Sort by</h3>
+            <button
+              type="button"
+              className="mx-x"
+              aria-label="Close"
+              onClick={() => setPopup(null)}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="mx-sort-list" role="radiogroup" aria-label="Sort by">
             {SORTS.map(([v, label]) => (
               <button
                 type="button"
                 key={v}
-                className={"mx-opt" + (sort === v ? " on" : "")}
-                aria-pressed={sort === v}
+                role="radio"
+                aria-checked={sort === v}
+                className={"mx-sort-row" + (sort === v ? " on" : "")}
                 onClick={() => {
                   onSortChange(v);
                   setPopup(null);
                 }}
               >
                 {label}
+                {sort === v && <Check size={18} aria-hidden="true" />}
               </button>
             ))}
           </div>

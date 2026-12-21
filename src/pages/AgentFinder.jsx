@@ -360,6 +360,7 @@ function AgentFinder({ onNavigate, Modal }) {
           {active.map((a) => (
             <button
               key={a.key + a.value}
+              className="follow-button"
               onClick={() =>
                 set(
                   a.key,
@@ -375,7 +376,9 @@ function AgentFinder({ onNavigate, Modal }) {
               <X size={12} />
             </button>
           ))}
-          <button onClick={reset}>Clear all</button>
+          <button className="follow-button av-clear-all" onClick={reset}>
+            Clear all
+          </button>
         </div>
       )}
       <div className="finder-results">
