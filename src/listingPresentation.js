@@ -490,7 +490,7 @@ export function listingCardArea(p) {
   const area = areaWithBasis(p);
   if (type === PROPERTY_TYPE.pg) {
     const meals = mealsLine(p.meals);
-    return [p.occupancy, area, meals].filter(Boolean).join(" • ") || null;
+    return [p.gender, p.occupancy, area, meals].filter(Boolean).join(" • ") || null;
   }
   if (type === PROPERTY_TYPE.commercial) return area;
   const baths = bathCount(p);

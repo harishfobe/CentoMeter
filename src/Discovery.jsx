@@ -43,6 +43,7 @@ export const filterDefaults = {
   feature: "Any",
   subtype: "Any",
   occupancy: "Any",
+  gender: "Any",
   meals: "Any",
   available: "Any",
   seller: "Any",
@@ -104,6 +105,7 @@ export function retainFilters(current, nextType) {
     next.feature = current.feature;
     next.subtype = current.subtype;
     next.occupancy = current.occupancy;
+    next.gender = current.gender;
     next.meals = current.meals;
     next.floor = current.floor;
     next.bathroom = current.bathroom;
@@ -123,6 +125,7 @@ export function matchesSearchTerm(property, term) {
     query,
   );
 }
+export const PG_GENDERS = ["Male", "Female", "Couple friendly"];
 export const readLocal = (key, fallback) => {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -203,6 +206,7 @@ export function matches(p, f) {
     ) &&
     anyPick(f.subtype, (v) => p.subtype === v) &&
     anyPick(f.occupancy, (v) => p.occupancy === v) &&
+    anyPick(f.gender, (v) => p.gender === v) &&
     anyPick(f.meals, (v) => p.meals === v) &&
     anyPick(f.available, (v) => matchesPossessionFilter(p, v)) &&
     (f.seller === "Any" || listedByRole(p) === f.seller) &&
@@ -492,6 +496,7 @@ export function RefineSearchPanel({
                   "Twin sharing",
                   "Triple sharing",
                 ])}
+                {select("gender", "Suitable for", PG_GENDERS)}
                 {select("meals", "Meals", ["Included", "Not included"])}
               </>
             ) : (

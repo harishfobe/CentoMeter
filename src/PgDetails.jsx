@@ -61,6 +61,11 @@ export function pgAcLabel(p) {
   return text;
 }
 
+export function pgGenderLabel(p) {
+  if (!hasValue(p.gender)) return null;
+  return String(p.gender).trim();
+}
+
 export function pgMealsLabel(p) {
   if (!hasValue(p.meals)) return null;
   return String(p.meals).trim();
@@ -69,7 +74,11 @@ export function pgMealsLabel(p) {
 export function pgHousekeepingLabel(p) {
   if (hasValue(p.housekeeping)) return String(p.housekeeping).trim();
   const hit = featurePool(p).find((value) => /housekeep/i.test(value));
-  return hit ? (/not\s+included/i.test(hit) ? "Not included" : "Included") : null;
+  return hit
+    ? /not\s+included/i.test(hit)
+      ? "Not included"
+      : "Included"
+    : null;
 }
 
 export function pgElectricityLabel(p) {
@@ -123,6 +132,7 @@ export function pgRentPriceMeta(p) {
 
 export function buildPgDetailRows(p) {
   return [
+    { label: "Suitable for", value: pgGenderLabel(p) },
     { label: "Occupancy", value: pgOccupancyLabel(p) },
     { label: "Bathroom", value: pgBathroomLabel(p) },
     { label: "Air conditioning", value: pgAcLabel(p) },
@@ -138,10 +148,12 @@ export function buildPgDetailRows(p) {
 
 export function pgSnapshotItems(p) {
   const occupancy = pgOccupancyLabel(p);
+  const gender = pgGenderLabel(p);
   const bathroom = pgBathroomLabel(p);
   const meals = pgMealsLabel(p);
   const ac = pgAcLabel(p);
   return [
+    gender ? { value: gender, label: "Suitable for" } : null,
     occupancy
       ? {
           value: occupancy.replace(/\s+sharing$/i, ""),
@@ -178,17 +190,14 @@ export function pgHighlightPills(p) {
   }
   const pills = [];
   const meals = pgMealsLabel(p);
-  if (
-    meals &&
-    /included/i.test(meals) &&
-    !/not\s+included/i.test(meals)
-  ) {
+  if (meals && /included/i.test(meals) && !/not\s+included/i.test(meals)) {
     pills.push("Meals included");
   }
   const pool = featurePool(p);
   if (pool.some((x) => /wi-?fi/i.test(x))) pills.push("Wi-Fi");
   const housekeeping = pgHousekeepingLabel(p);
-  if (housekeeping && /included/i.test(housekeeping)) pills.push("Housekeeping");
+  if (housekeeping && /included/i.test(housekeeping))
+    pills.push("Housekeeping");
   const bathroom = pgBathroomLabel(p);
   if (bathroom && /attached/i.test(bathroom)) pills.push("Attached bathroom");
   if (pills.length) return pills;
@@ -252,11 +261,7 @@ function DetailsList({ items }) {
   );
 }
 
-export function PgSummary({
-  p,
-  onReport = null,
-  heading = "Rental details",
-}) {
+export function PgSummary({ p, onReport = null, heading = "Rental details" }) {
   const snapshot = pgSnapshotItems(p);
   const detailRows = buildPgDetailRows(p);
   const hasContent =
@@ -293,7 +298,10 @@ export function PgHighlights({ p }) {
   const pills = pgHighlightPills(p);
   if (!pills.length) return null;
   return (
-    <section className="commercial-highlights pg-highlights" aria-label="Highlights">
+    <section
+      className="commercial-highlights pg-highlights"
+      aria-label="Highlights"
+    >
       <h2>Highlights</h2>
       <div className="commercial-highlight-pills">
         {pills.map((pill) => (
@@ -310,7 +318,10 @@ export function PgServices({ p }) {
   const items = pgServices(p);
   if (!items.length) return null;
   return (
-    <section className="commercial-facilities pg-services" aria-label="Services">
+    <section
+      className="commercial-facilities pg-services"
+      aria-label="Services"
+    >
       <h2>Services</h2>
       <div className="commercial-facilities-grid">
         {items.map((item) => (

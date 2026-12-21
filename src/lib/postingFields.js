@@ -561,6 +561,7 @@ export function buildPayload(d) {
   if (d.type === "Commercial" && d.intent === "RENT" && !openLand(d))
     result.carpetArea = toSqft(d);
   if (d.type === "PG" && present(d.occupancy)) result.occupancy = d.occupancy;
+  if (d.type === "PG" && present(d.gender)) result.gender = d.gender;
   for (const f of applicableFields(d)) {
     const v = d[f.key];
     if (!present(v) || (Array.isArray(v) && !v.length)) continue;
@@ -676,7 +677,10 @@ export function changeContext(d, key, value) {
       delete next[field];
       removed++;
     }
-  if (next.type !== "PG") delete next.occupancy;
+  if (next.type !== "PG") {
+    delete next.occupancy;
+    delete next.gender;
+  }
   if (next.type !== "Land") delete next.landType;
   if (next.type === "Land" && !next.landType) next.landType = "Residential";
   if (next.areaUnit === "acres" && next.landType !== "Agricultural") {

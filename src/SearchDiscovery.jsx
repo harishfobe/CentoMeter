@@ -28,6 +28,7 @@ import {
   splitAreas,
   writeLocal,
   pickedValues,
+  PG_GENDERS,
 } from "./Discovery";
 import { cityForLocation, distanceKm, money } from "./PropertyModel";
 import { propertyTypesFor, typeLabel } from "./PropertyTypes";
@@ -141,6 +142,7 @@ function detailRows(type, intent) {
         label: "Room",
         options: ["Private room", "Twin sharing", "Triple sharing"],
       },
+      { key: "gender", label: "Suitable for", options: PG_GENDERS },
       { key: "meals", label: "Meals", options: ["Included", "Not included"] },
       possession,
     ];
@@ -167,6 +169,7 @@ const DETAIL_KEYS = [
   "feature",
   "subtype",
   "occupancy",
+  "gender",
   "meals",
   "pets",
   "available",

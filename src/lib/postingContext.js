@@ -108,7 +108,7 @@ export function listingFromPosting(data, id) {
           allKeys.add(field.key);
     }
   for (const key of allKeys) delete legacy[key];
-  for (const key of ["landType", "subtype", "occupancy"])
+  for (const key of ["landType", "subtype", "occupancy", "gender"])
     if (!(key in result)) delete legacy[key];
   if (data.seller !== "Agent")
     for (const key of ["agentId", "privacy", "approx"]) delete legacy[key];

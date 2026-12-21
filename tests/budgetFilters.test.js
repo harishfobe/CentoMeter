@@ -137,3 +137,17 @@ describe("multi-pick details and total land budget", () => {
     expect(budgetBandsFor("BUY", "Land").every((b) => !b.pricePer)).toBe(true);
   });
 });
+
+describe("PG gender filter", () => {
+  const pg = (gender) => ({ type: "PG", gender, price: 1, area: 1 });
+  it("matches any picked gender option", () => {
+    const f = {
+      ...filterDefaults,
+      type: "PG",
+      gender: "Female|Couple friendly",
+    };
+    expect(matches(pg("Female"), f)).toBe(true);
+    expect(matches(pg("Couple friendly"), f)).toBe(true);
+    expect(matches(pg("Male"), f)).toBe(false);
+  });
+});

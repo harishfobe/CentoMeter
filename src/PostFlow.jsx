@@ -358,6 +358,8 @@ export default function PostFlow({
         found.area = "Enter a positive property area.";
       if (data.type === "PG" && !data.occupancy)
         found.occupancy = "Choose sharing to confirm per-bed or per-room rent.";
+      if (data.type === "PG" && !data.gender)
+        found.gender = "Choose who the PG is suitable for.";
       const details = validateDetails(data);
       for (const f of priceExtras(data))
         if (details[f.key]) found[f.key] = details[f.key];
@@ -828,6 +830,12 @@ export default function PostFlow({
                       "Twin sharing",
                       "Triple sharing",
                     ])}
+                  {data.type === "PG" &&
+                    choices("gender", "Suitable for", [
+                      "Male",
+                      "Female",
+                      "Couple friendly",
+                    ])}
                   {field(
                     "price",
                     rent
@@ -1114,6 +1122,12 @@ export default function PostFlow({
                           <div>
                             <dt>Occupancy</dt>
                             <dd>{data.occupancy}</dd>
+                          </div>
+                        )}
+                        {data.type === "PG" && (
+                          <div>
+                            <dt>Suitable for</dt>
+                            <dd>{data.gender}</dd>
                           </div>
                         )}
                         {present(data.negotiable) && (

@@ -154,6 +154,7 @@ export function normalizePostedListing(d, profileName = "Property owner") {
     preferredTenant: text(d.preferredTenant, ""),
     community: text(d.community, type === "Villa" ? "Gated" : ""),
     occupancy: text(d.occupancy),
+    gender: text(d.gender, ""),
     meals: text(d.meals),
     bathroom: text(d.bathroom),
     ac: text(d.ac),
