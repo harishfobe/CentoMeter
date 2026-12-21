@@ -1643,7 +1643,7 @@ export default function App() {
                                           ? splitAreas(value).join(", ")
                                           : key === "areaRadius"
                                             ? "+" + value + " km around areas"
-                                            : String(value)}{" "}
+                                            : String(value).split("|").join(", ")}{" "}
                       <X size={12} />
                     </button>
                   ))}

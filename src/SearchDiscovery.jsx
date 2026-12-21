@@ -27,6 +27,7 @@ import {
   retainFilters,
   splitAreas,
   writeLocal,
+  pickedValues,
 } from "./Discovery";
 import { cityForLocation, distanceKm, money } from "./PropertyModel";
 import { propertyTypesFor, typeLabel } from "./PropertyTypes";
@@ -339,7 +340,8 @@ export default function SearchDiscovery({
     return areaNames.filter((name) => {
       if (picked.includes(name) || !centres.has(name)) return false;
       return picked.some(
-        (p) => centres.has(p) && distanceKm(centres.get(p), centres.get(name)) <= km,
+        (p) =>
+          centres.has(p) && distanceKm(centres.get(p), centres.get(name)) <= km,
       );
     });
   };
@@ -372,9 +374,7 @@ export default function SearchDiscovery({
     const next = f.type === type ? "All" : type;
     setF((cur) => {
       const kept = retainFilters(cur, next);
-      // Plot budgets are per cent; other types use the total price.
-      if ((cur.type === "Land") !== (next === "Land"))
-        Object.assign(kept, { min: 0, max: 0, pricePer: "" });
+      kept.pricePer = "";
       for (const key of DETAIL_KEYS) kept[key] = filterDefaults[key];
       kept.unit = filterDefaults.unit;
       return kept;
@@ -471,10 +471,13 @@ export default function SearchDiscovery({
           : { ...cur };
       if (quick.type && quick.type !== cur.type)
         for (const key of DETAIL_KEYS) next[key] = filterDefaults[key];
-      const picked = [...new Set([...splitAreas(cur.localities), ...quick.areas])]
-        .slice(0, MAX_AREAS);
+      const picked = [
+        ...new Set([...splitAreas(cur.localities), ...quick.areas]),
+      ].slice(0, MAX_AREAS);
       next.localities = picked.join("|");
-      next.nearAreas = nearAreasFor(picked, Number(cur.areaRadius) || 0).join("|");
+      next.nearAreas = nearAreasFor(picked, Number(cur.areaRadius) || 0).join(
+        "|",
+      );
       if (quick.min || quick.max) {
         next.min = quick.min;
         next.max = quick.max;
@@ -491,7 +494,8 @@ export default function SearchDiscovery({
   const results = useMemo(
     () =>
       modeListings.filter(
-        (p) => matches(p, draft) && matchesSearchTerm(p, areas.length ? "" : term),
+        (p) =>
+          matches(p, draft) && matchesSearchTerm(p, areas.length ? "" : term),
       ),
     [modeListings, JSON.stringify(draft), term, areas.length],
   );
@@ -512,7 +516,8 @@ export default function SearchDiscovery({
         `Any ${TILE_LABEL[f.type].toLowerCase()} details`,
         { ...clearDetails, unit: filterDefaults.unit },
       ]);
-    if (f.seller !== "Any") options.push(["Listed by anyone", { seller: "Any" }]);
+    if (f.seller !== "Any")
+      options.push(["Listed by anyone", { seller: "Any" }]);
     if (f.min || f.max)
       options.push(["Any budget", { min: 0, max: 0, pricePer: "" }]);
     if (f.type !== "All")
@@ -534,7 +539,13 @@ export default function SearchDiscovery({
       .map(([label, patch]) => [label, patch, count(patch)])
       .filter(([, , n]) => n > 0)
       .slice(0, 3);
-  }, [results.length, JSON.stringify(draft), modeListings, areas.length, radius]);
+  }, [
+    results.length,
+    JSON.stringify(draft),
+    modeListings,
+    areas.length,
+    radius,
+  ]);
 
   const rememberSearch = () => {
     if (!areas.length && !term) return;
@@ -550,7 +561,8 @@ export default function SearchDiscovery({
     const next = [
       entry,
       ...history.filter(
-        (x) => x.city !== city || x.name !== entry.name || x.mode !== entry.mode,
+        (x) =>
+          x.city !== city || x.name !== entry.name || x.mode !== entry.mode,
       ),
     ].slice(0, 8);
     setHistory(next);
@@ -558,7 +570,8 @@ export default function SearchDiscovery({
   };
   const recent = history.filter((x) => x.city === city && x.name).slice(0, 6);
   const restore = (entry) => {
-    const nextIntent = entry.mode === "RENT" ? "RENT" : entry.mode === "BUY" ? "BUY" : intent;
+    const nextIntent =
+      entry.mode === "RENT" ? "RENT" : entry.mode === "BUY" ? "BUY" : intent;
     if (nextIntent !== intent) switchIntent(nextIntent);
     if (entry.areas?.length) {
       setF((cur) => ({
@@ -594,8 +607,7 @@ export default function SearchDiscovery({
       : ["Owner", "Agent"];
   const bands = budgetBandsFor(intent, f.type);
   const budget = activeBudget(f, intent);
-  const land = f.type === "Land";
-  const priceLabel = land ? "per cent" : intent === "RENT" ? "rent" : "price";
+  const priceLabel = intent === "RENT" ? "rent" : "total price";
   const nearChoices = areas.length
     ? areaNames
         .filter((name) => !areas.includes(name) && centres.has(name))
@@ -620,7 +632,9 @@ export default function SearchDiscovery({
     row.multi
       ? f[row.key] !== "Any" &&
         value.split(",").every((v) => String(f[row.key]).split(",").includes(v))
-      : String(f[row.key]) === String(value);
+      : row.key === "minArea"
+        ? String(f[row.key]) === String(value)
+        : pickedValues(f[row.key]).includes(String(value));
   const toggleOption = (row, value) => {
     if (row.multi) {
       const current = f.beds === "Any" ? [] : String(f.beds).split(",");
@@ -641,14 +655,15 @@ export default function SearchDiscovery({
       }));
       return;
     }
-    setKey(row.key, String(f[row.key]) === String(value) ? filterDefaults[row.key] : value);
+    const current = pickedValues(f[row.key]);
+    const next = current.includes(String(value))
+      ? current.filter((v) => v !== String(value))
+      : [...current, String(value)];
+    setKey(row.key, next.length ? next.join("|") : filterDefaults[row.key]);
   };
 
   return (
-    <section
-      className="search-page"
-      aria-label={`Refine search in ${city}`}
-    >
+    <section className="search-page" aria-label={`Refine search in ${city}`}>
       <header className="sp-head" ref={headerRef}>
         <div className="sp-row">
           <button
@@ -669,7 +684,12 @@ export default function SearchDiscovery({
               value={city}
               onChange={(e) => {
                 onCityChange?.(e.target.value);
-                setF((cur) => ({ ...cur, localities: "", nearAreas: "", areaRadius: 0 }));
+                setF((cur) => ({
+                  ...cur,
+                  localities: "",
+                  nearAreas: "",
+                  areaRadius: 0,
+                }));
               }}
             >
               {cityNames.map((name) => (
@@ -835,7 +855,11 @@ export default function SearchDiscovery({
                     }}
                   >
                     <span className="sp-sicon">
-                      {on ? <Check size={16} aria-hidden="true" /> : <MapPin size={17} aria-hidden="true" />}
+                      {on ? (
+                        <Check size={16} aria-hidden="true" />
+                      ) : (
+                        <MapPin size={17} aria-hidden="true" />
+                      )}
                     </span>
                     <span className="sp-stext">
                       <b>
@@ -879,7 +903,9 @@ export default function SearchDiscovery({
                       </b>
                       <small>Landmark · near {locality}</small>
                     </span>
-                    <span className="sp-act">{on ? "Added" : "Add " + locality}</span>
+                    <span className="sp-act">
+                      {on ? "Added" : "Add " + locality}
+                    </span>
                   </button>
                 );
               })}
@@ -926,7 +952,11 @@ export default function SearchDiscovery({
         {areas.length > 0 && (
           <section className="sp-sec">
             <h2>Search distance</h2>
-            <div className="sp-even" role="radiogroup" aria-label="Search distance">
+            <div
+              className="sp-even"
+              role="radiogroup"
+              aria-label="Search distance"
+            >
               {RADII.map(([km, label]) => (
                 <button
                   type="button"
@@ -950,7 +980,11 @@ export default function SearchDiscovery({
             {areas.length < MAX_AREAS && nearChoices.length > 0 && (
               <>
                 <p className="sp-label">Nearby areas to add</p>
-                <div className="sp-scroll" role="group" aria-label="Nearby areas to add">
+                <div
+                  className="sp-scroll"
+                  role="group"
+                  aria-label="Nearby areas to add"
+                >
                   {nearChoices.map((a) => (
                     <button
                       type="button"
@@ -984,7 +1018,11 @@ export default function SearchDiscovery({
                   <span>
                     <b>{entry.name}</b>
                     <small>
-                      {entry.mode === "RENT" ? "Rent" : entry.mode === "BUY" ? "Buy" : "Search"}
+                      {entry.mode === "RENT"
+                        ? "Rent"
+                        : entry.mode === "BUY"
+                          ? "Buy"
+                          : "Search"}
                       {entry.type ? " · " + typeLabel(entry.type) : ""}
                     </small>
                   </span>
@@ -996,7 +1034,11 @@ export default function SearchDiscovery({
 
         <section className="sp-sec">
           <h2>Areas in {city}</h2>
-          <div className="sp-areas" role="group" aria-label={`Areas in ${city}`}>
+          <div
+            className="sp-areas"
+            role="group"
+            aria-label={`Areas in ${city}`}
+          >
             {areaList.map((a) => {
               const on = areas.includes(a.name);
               return (
@@ -1009,9 +1051,11 @@ export default function SearchDiscovery({
                   className={"sp-area" + (on ? " on" : "")}
                   onClick={() => toggleArea(a.name)}
                 >
-                  <span className="sp-dot">
-                    <Check size={12} strokeWidth={3.2} aria-hidden="true" />
-                  </span>
+                  {on ? (
+                    <Check size={14} strokeWidth={3} aria-hidden="true" />
+                  ) : (
+                    <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
+                  )}
                   {a.name}
                 </button>
               );
@@ -1024,7 +1068,9 @@ export default function SearchDiscovery({
           <div
             className="sp-types"
             role="group"
-            aria-label={intent === "RENT" ? "Rental property types" : "Property types"}
+            aria-label={
+              intent === "RENT" ? "Rental property types" : "Property types"
+            }
           >
             {types.map((type) => {
               const Icon = TYPE_ICON[type] || House;
@@ -1096,7 +1142,7 @@ export default function SearchDiscovery({
         </section>
 
         <section className="sp-sec">
-          <h2>{land ? "Budget per cent" : "Budget"}</h2>
+          <h2>Budget</h2>
           <div className="sp-even" role="group" aria-label="Budget">
             {bands.map((band) => (
               <button
@@ -1106,7 +1152,7 @@ export default function SearchDiscovery({
                 className={"sp-chip" + (budget?.id === band.id ? " on" : "")}
                 onClick={() => setF((cur) => applyBudget(cur, band, intent))}
               >
-                {band.label.replace(/\/cent$/, "")}
+                {band.label}
               </button>
             ))}
           </div>
@@ -1126,7 +1172,7 @@ export default function SearchDiscovery({
                     setF((cur) => ({
                       ...cur,
                       [key]: n,
-                      pricePer: land ? "cent" : "",
+                      pricePer: "",
                     }));
                   }}
                 />

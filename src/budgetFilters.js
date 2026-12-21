@@ -17,41 +17,18 @@ export const BUDGET_BANDS = {
     { id: "35k-plus", label: "₹35k+", min: 35000, max: 0 },
   ],
   LAND: [
-    {
-      id: "under-10l-cent",
-      label: "Under ₹10L/cent",
-      min: 0,
-      max: 10 * LAKH,
-      pricePer: "cent",
-    },
-    {
-      id: "10-15l-cent",
-      label: "₹10–15L/cent",
-      min: 10 * LAKH,
-      max: 15 * LAKH,
-      pricePer: "cent",
-    },
-    {
-      id: "15-25l-cent",
-      label: "₹15–25L/cent",
-      min: 15 * LAKH,
-      max: 25 * LAKH,
-      pricePer: "cent",
-    },
-    {
-      id: "25l-plus-cent",
-      label: "₹25L+/cent",
-      min: 25 * LAKH,
-      max: 0,
-      pricePer: "cent",
-    },
+    { id: "under-25l", label: "Under ₹25L", min: 0, max: 25 * LAKH },
+    { id: "25-50l", label: "₹25–50L", min: 25 * LAKH, max: 50 * LAKH },
+    { id: "50l-1cr", label: "₹50L–1Cr", min: 50 * LAKH, max: CRORE },
+    { id: "1cr-plus", label: "₹1Cr+", min: CRORE, max: 0 },
   ],
 };
 
 export const budgetKind = (mode, type) =>
   type === "Land" ? "LAND" : mode === "RENT" ? "RENT" : "BUY";
 
-export const budgetBandsFor = (mode, type) => BUDGET_BANDS[budgetKind(mode, type)];
+export const budgetBandsFor = (mode, type) =>
+  BUDGET_BANDS[budgetKind(mode, type)];
 
 export function activeBudget(filters, mode) {
   const pricePer = filters.pricePer || "";

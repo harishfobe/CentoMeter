@@ -6,7 +6,11 @@ import {
   retainFilters,
   splitAreas,
 } from "../src/Discovery";
-import { activeBudget, applyBudget } from "../src/budgetFilters";
+import {
+  activeBudget,
+  applyBudget,
+  budgetBandsFor,
+} from "../src/budgetFilters";
 
 describe("budget chips", () => {
   it("toggles a buy band on the shared min and max fields", () => {
@@ -49,13 +53,25 @@ describe("budget chips", () => {
     ).toBe(false);
     expect(
       matches(
-        { ...plot, type: "Apartment", mode: "RENT", price: 20000, brokerage: 0 },
+        {
+          ...plot,
+          type: "Apartment",
+          mode: "RENT",
+          price: 20000,
+          brokerage: 0,
+        },
         { ...filterDefaults, brokerage: "None" },
       ),
     ).toBe(true);
     expect(
       matches(
-        { ...plot, type: "Apartment", mode: "RENT", price: 20000, brokerage: 5000 },
+        {
+          ...plot,
+          type: "Apartment",
+          mode: "RENT",
+          price: 20000,
+          brokerage: 5000,
+        },
         { ...filterDefaults, brokerage: "None" },
       ),
     ).toBe(false);
@@ -84,7 +100,12 @@ describe("multi-area search", () => {
   });
   it("keeps picked areas when the property type changes", () => {
     const next = retainFilters(
-      { ...filterDefaults, localities: "RS Puram", areaRadius: 5, nearAreas: "Race Course" },
+      {
+        ...filterDefaults,
+        localities: "RS Puram",
+        areaRadius: 5,
+        nearAreas: "Race Course",
+      },
       "Villa",
     );
     expect(splitAreas(next.localities)).toEqual(["RS Puram"]);
@@ -98,5 +119,21 @@ describe("multi-area search", () => {
       nearAreas: "Race Course",
     }).map(([key]) => key);
     expect(active).toEqual(["localities"]);
+  });
+});
+
+describe("multi-pick details and total land budget", () => {
+  const base = { ...filterDefaults, type: "All" };
+  it("matches a listing when any picked detail fits", () => {
+    const north = { type: "Land", facing: "North", price: 1, area: 1 };
+    const east = { type: "Land", facing: "East", price: 1, area: 1 };
+    const south = { type: "Land", facing: "South", price: 1, area: 1 };
+    const f = { ...base, facing: "North|East" };
+    expect(matches(north, f)).toBe(true);
+    expect(matches(east, f)).toBe(true);
+    expect(matches(south, f)).toBe(false);
+  });
+  it("land budget bands use the total price", () => {
+    expect(budgetBandsFor("BUY", "Land").every((b) => !b.pricePer)).toBe(true);
   });
 });

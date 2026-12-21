@@ -152,6 +152,18 @@ function matchesPetsFilter(property, filterValue) {
   return petsAllowedAnswer(property?.pets) === want;
 }
 
+/** Detail chips can hold several picks joined by "|"; a listing fits when any pick fits. */
+export const pickedValues = (value) =>
+  String(value ?? "")
+    .split("|")
+    .map((v) => v.trim())
+    .filter(Boolean);
+const anyPick = (value, test) => {
+  if (value === undefined || value === null || value === "Any") return true;
+  const picks = pickedValues(value);
+  return !picks.length || picks.some(test);
+};
+
 export function matches(p, f) {
   f = { ...filterDefaults, ...f };
   const price =
@@ -171,7 +183,7 @@ export function matches(p, f) {
     (!f.max || price <= f.max) &&
     (f.brokerage !== "None" || Number(p.brokerage) === 0) &&
     (f.beds === "Any" || String(f.beds).split(",").includes(String(p.beds))) &&
-    (f.furnishing === "Any" || p.furnishing === f.furnishing) &&
+    anyPick(f.furnishing, (v) => p.furnishing === v) &&
     (!f.minArea ||
       p.area >=
         f.minArea *
@@ -182,21 +194,21 @@ export function matches(p, f) {
               : f.unit === "cent"
                 ? SQFT_PER_CENT
                 : 1)) &&
-    (f.feature === "Any" ||
-      (p.type === "Commercial"
-        ? matchesCommercialFacility(facilityPool, f.feature)
+    anyPick(f.feature, (v) =>
+      p.type === "Commercial"
+        ? matchesCommercialFacility(facilityPool, v)
         : facilityPool.some(
-            (item) =>
-              String(item).toLowerCase() === String(f.feature).toLowerCase(),
-          ))) &&
-    (f.subtype === "Any" || p.subtype === f.subtype) &&
-    (f.occupancy === "Any" || p.occupancy === f.occupancy) &&
-    (f.meals === "Any" || p.meals === f.meals) &&
-    matchesPossessionFilter(p, f.available === "Any" ? "Any" : f.available) &&
+            (item) => String(item).toLowerCase() === String(v).toLowerCase(),
+          ),
+    ) &&
+    anyPick(f.subtype, (v) => p.subtype === v) &&
+    anyPick(f.occupancy, (v) => p.occupancy === v) &&
+    anyPick(f.meals, (v) => p.meals === v) &&
+    anyPick(f.available, (v) => matchesPossessionFilter(p, v)) &&
     (f.seller === "Any" || listedByRole(p) === f.seller) &&
     matchesPetsFilter(p, f.pets) &&
-    ["bathroom", "ac", "facing"].every(
-      (k) => !f[k] || f[k] === "Any" || p[k] === f[k],
+    ["bathroom", "ac", "facing"].every((k) =>
+      anyPick(f[k] || "Any", (v) => p[k] === v),
     ) &&
     matchesFloorFilter(p.floor, f.floor)
   );

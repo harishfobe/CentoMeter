@@ -379,24 +379,15 @@
   justify-content: center;
   gap: 7px;
   height: 40px;
-  padding: 0 14px 0 10px;
+  padding: 0 14px 0 11px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px var(--sp-line);
   font-size: 14px;
   font-weight: 500;
 }
-.sp-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  box-shadow: inset 0 0 0 1.6px #cfc7c0;
-}
-.sp-dot svg {
-  opacity: 0;
+.sp-area svg {
+  flex: none;
+  color: #8a8078;
 }
 .search-page .sp-area.on {
   background: var(--sp-os);
@@ -404,12 +395,8 @@
   box-shadow: inset 0 0 0 1.5px var(--sp-o);
   font-weight: 600;
 }
-.sp-area.on .sp-dot {
-  background: var(--sp-o);
-  box-shadow: none;
-}
-.sp-area.on .sp-dot svg {
-  opacity: 1;
+.sp-area.on svg {
+  color: var(--sp-o);
 }
 .search-page .sp-area:disabled {
   opacity: 0.45;
