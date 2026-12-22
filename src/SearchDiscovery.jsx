@@ -10,6 +10,7 @@ import {
   House,
   MapPin,
   Plus,
+  RotateCcw,
   Search,
   Sparkles,
   Store,
@@ -1154,7 +1155,8 @@ export default function SearchDiscovery({
           aria-label="Reset all filters"
           onClick={reset}
         >
-          Reset all
+          <RotateCcw size={16} aria-hidden="true" />
+          Reset
         </button>
         <button
           type="button"
@@ -1162,7 +1164,9 @@ export default function SearchDiscovery({
           disabled={Boolean(f.min && f.max && Number(f.min) > Number(f.max))}
           onClick={apply}
         >
-          Show Properties
+          {results.length
+            ? `Show ${results.length} ${results.length === 1 ? "property" : "properties"}`
+            : "Show properties"}
         </button>
       </footer>
     </section>

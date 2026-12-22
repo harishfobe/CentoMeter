@@ -149,7 +149,7 @@ test("browse, property filters, save, and Finder filters remain usable", async (
   await searchPage
     .getByLabel("Minimum total price (₹)", { exact: true })
     .fill("1000");
-  await searchPage.getByRole("button", { name: "Show Properties" }).click();
+  await searchPage.getByRole("button", { name: /^Show .*propert/i }).click();
   await expect(page).toHaveURL(/#results/);
   const card = page.locator(".property-card").first();
   const title = (
@@ -408,7 +408,7 @@ test("picking several areas searches homes in any of them", async ({
   const areas = searchPage.getByRole("group", { name: /Areas in / });
   await areas.getByRole("checkbox", { name: "RS Puram" }).click();
   await areas.getByRole("checkbox", { name: "Peelamedu" }).click();
-  await searchPage.getByRole("button", { name: "Show Properties" }).click();
+  await searchPage.getByRole("button", { name: /^Show .*propert/i }).click();
   await expect(page).toHaveURL(/#results/);
   const chip = page
     .getByRole("region", { name: "Active filters" })
