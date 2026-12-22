@@ -20,7 +20,7 @@ export const HOME_TYPES = [
   { type: "PG", label: "PG", Icon: BedDouble },
 ];
 
-/** Home entry points: Buy/Rent toggle, then a "Browse by type" row. */
+/** Home entry points: Buy/Rent toggle, then a "Property type" row. */
 export default function HomeShortcuts({ mode = "BUY", onIntent, onType }) {
   return (
     <section className="home-shortcuts" aria-label="Start here">
@@ -43,9 +43,9 @@ export default function HomeShortcuts({ mode = "BUY", onIntent, onType }) {
         </div>
       </div>
       <div className="hs-head">
-        <h2>Browse by type</h2>
+        <h2>Property type</h2>
       </div>
-      <div className="hs-types" role="group" aria-label="Browse by type">
+      <div className="hs-types" role="group" aria-label="Property type">
         {HOME_TYPES.map(({ type, label, Icon }) => (
           <button type="button" key={type} onClick={() => onType(type)}>
             <i>

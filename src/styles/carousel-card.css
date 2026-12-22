@@ -1,0 +1,109 @@
+/* Home "Suggested for you": swipeable cards that run to the screen edge */
+.hc-row {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 2px 16px 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  scrollbar-width: none;
+}
+.hc-row::-webkit-scrollbar {
+  display: none;
+}
+.hc-card {
+  position: relative;
+  flex: 0 0 74%;
+  max-width: 290px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  scroll-snap-align: start;
+  box-shadow: 0 4px 14px rgba(24, 24, 27, 0.05);
+}
+.hc-card:only-child {
+  flex-basis: 100%;
+  max-width: none;
+}
+.hc-card .hc-open {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hc-open img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--canvas);
+}
+.hc-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 14px;
+}
+.hc-body > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hc-price b {
+  margin-right: 7px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.hc-price small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.hc-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.hc-place {
+  color: var(--text);
+  font-size: 13px;
+}
+.hc-place svg {
+  margin-right: 3px;
+  color: var(--brand);
+  vertical-align: -2px;
+}
+.hc-facts {
+  color: var(--text);
+  font-size: 12px;
+}
+.hc-body .hc-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.hc-card .hc-heart.heart-btn.heart-btn.heart-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 345px) {
+  .hc-card {
+    flex-basis: 86%;
+  }
+}

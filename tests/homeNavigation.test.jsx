@@ -89,7 +89,7 @@ it("adds SELL between BUY and RENT and opens the existing posting route", async 
       .map((el) => el.textContent),
   ).toEqual(["Buy", "Rent"]);
   expect(
-    screen.getByRole("group", { name: "Browse by type" }).children.length,
+    screen.getByRole("group", { name: "Property type" }).children.length,
   ).toBe(6);
   fireEvent.click(screen.getByRole("button", { name: "Post Property" }));
   expect(

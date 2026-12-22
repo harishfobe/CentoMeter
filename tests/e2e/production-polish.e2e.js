@@ -78,7 +78,7 @@ test("property saves update immediately and persist across a reload", async ({
   page,
 }) => {
   await page.goto("/#home");
-  const save = page.locator(".property-card .save-button").first();
+  const save = page.locator(".hc-card .save-button").first();
   await expect(save).toBeVisible();
   const label = await save.getAttribute("aria-label");
   await save.click();

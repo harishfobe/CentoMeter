@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useMemo } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Heart, MapPin, Sparkles } from "lucide-react";
 import { FadeSwap, TapButton, tapTransition } from "../lib/motionUi";
 import HomeAgentCard from "./HomeAgentCard";
 import "../styles/home-agents.css";
 import PropertyCard from "./PropertyCard";
+import CarouselCard from "./CarouselCard";
 import Empty from "./Empty";
 import { money } from "../PropertyModel";
 import { landPrice } from "../JourneyUX";
@@ -42,7 +43,7 @@ export default function HomeDiscovery({
             Number(p.locality === last?.locality);
           return score(b) - score(a);
         })
-        .slice(0, 3);
+        .slice(0, 6);
       const spotlight =
         items.find((p) => ["Villa", "Independent House"].includes(p.type)) ||
         items[0];
@@ -77,10 +78,6 @@ export default function HomeDiscovery({
         .slice(0, 6),
     [agents, city],
   );
-  const feedOnce = useRef(true);
-  useEffect(() => {
-    feedOnce.current = false;
-  }, []);
   const topAgents = localAgents.length > 0 && (
     <section
       className="home-top-agents agent-finder"
@@ -159,16 +156,14 @@ export default function HomeDiscovery({
     <div className="home-discovery">
       <section aria-label="Suggested properties">
         {heading("Suggested for you", `Properties in ${city}`)}
-        <div className="home-card-stack">
-          {suggested.map((p, index) => (
-            <PropertyCard
+        <div className="hc-row">
+          {suggested.map((p) => (
+            <CarouselCard
               key={p.id}
               p={p}
               saved={saved.includes(p.id)}
               onSave={onSave}
               onOpen={onOpen}
-              priceUnit={priceUnit}
-              entrance={feedOnce.current && index < 6 ? index : null}
             />
           ))}
         </div>

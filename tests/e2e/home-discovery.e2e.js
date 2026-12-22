@@ -53,7 +53,9 @@ test("approved Home sections, SELL posting and full Map tab retain search and li
     page.getByRole("button", { name: "Explore full map" }),
   ).toHaveCount(0);
   await shot(page, info, "home");
-  await page.getByRole("button", { name: "Post Property", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Post Property", exact: true })
+    .click();
   await expect(
     page
       .locator(".post-flow header")
@@ -86,7 +88,9 @@ test("approved Home sections, SELL posting and full Map tab retain search and li
   await expect(
     nav.getByRole("button", { name: "Map", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(page.locator(".mx-results .property-card").first()).toBeVisible();
+  await expect(
+    page.locator(".mx-results .property-card").first(),
+  ).toBeVisible();
   await shot(page, info, "map-list");
   await page.locator(".mx-mapbtn").click();
   await expect(page.locator(".map-explorer")).toHaveAttribute(
@@ -102,9 +106,9 @@ test("suggestions retain save persistence, original list navigation and property
   const suggestions = page.getByRole("region", {
     name: "Suggested properties",
   });
-  const card = suggestions.locator(".property-card").first();
+  const card = suggestions.locator(".hc-card").first();
   const title = (
-    await card.locator(".property-image").getAttribute("aria-label")
+    await card.locator(".hc-open").getAttribute("aria-label")
   ).replace(/^View /, "");
   await card.locator(".save-button").click();
   await expect(card.locator(".save-button")).toHaveAttribute(
@@ -123,7 +127,7 @@ test("suggestions retain save persistence, original list navigation and property
     activity.getByRole("button", { name: "Unsave " + title }),
   ).toBeVisible();
   await nav.getByRole("button", { name: "Home", exact: true }).click();
-  await card.locator(".property-copy").click();
+  await card.locator(".hc-open").click();
   await expect(page.locator(".detail-page")).toBeVisible();
   await page
     .locator(".detail-page")
