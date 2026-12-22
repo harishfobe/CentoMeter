@@ -158,7 +158,7 @@
 
 /* ---------- Body ---------- */
 .pf-card .pf-body {
-  padding: 4px 18px 0;
+  padding: 4px 16px 0;
 }
 .pf-card.pf-card .property-copy {
   display: block;
@@ -197,14 +197,14 @@
 }
 .pf-card .pf-price strong {
   color: var(--pf-ink);
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
 .pf-card .pf-price small {
   color: #6b7280;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
 }
 .pf-card .pf-chips {
@@ -231,72 +231,102 @@
 .pf-card .pf-chips svg {
   color: #4b5563;
 }
+/* Highlights stay on one line; extra items scroll sideways. */
 .pf-card .pf-ticks {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
+.pf-card .pf-ticks::-webkit-scrollbar {
+  display: none;
+}
 .pf-card .pf-ticks li {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 2px;
+  white-space: nowrap;
   color: var(--pf-text);
-  font-size: 14px;
+  font-size: 12px;
+  letter-spacing: -0.015em;
   font-weight: 500;
 }
 .pf-card .pf-ticks svg {
   color: var(--pf-green);
 }
 
-/* ---------- Footer ---------- */
-.pf-card .pf-foot {
-  margin: 16px -18px 0;
-  padding: 14px 18px 18px;
-  border-top: 1px solid var(--pf-line);
+/* ---------- Footer: who posted + WhatsApp + Contact on one row ---------- */
+.pf-card.pf-card {
+  cursor: pointer;
 }
-.pf-card .pf-meta {
+.pf-card .pf-foot {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0;
-  color: #6b7280;
-  font-size: 14px;
-  font-weight: 500;
+  gap: 7px;
+  margin: 14px -16px 0;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--pf-line);
 }
 .pf-card .pf-avatar {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: #eef0f3;
   color: var(--pf-text);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
 }
+.pf-card .pf-meta {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.pf-card .pf-meta b {
+  color: var(--pf-ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-card .pf-meta small {
+  margin-top: 2px;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .pf-card .pf-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 12px;
+  flex: none;
+  display: flex;
+  gap: 6px;
 }
 .pf-card.pf-card .pf-wa,
 .pf-card.pf-card .pf-call {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 12px;
+  gap: 4px;
+  height: 40px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   color: #fff;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -311,21 +341,11 @@
 .pf-card .pf-wa-icon {
   flex: none;
 }
-
-/* Wider screens: meta and buttons share one row, as in the design. */
 @media (min-width: 560px) {
-  .pf-card .pf-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .pf-card .pf-actions {
-    margin-top: 0;
-    grid-template-columns: auto auto;
-  }
   .pf-card.pf-card .pf-wa,
   .pf-card.pf-card .pf-call {
-    padding: 0 20px;
+    height: 46px;
+    padding: 0 18px;
+    font-size: 15px;
   }
 }

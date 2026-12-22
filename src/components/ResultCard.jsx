@@ -33,28 +33,22 @@ const SQFT_PER_CENT = 435.6;
 const trim = (n, d) => String(Number(n.toFixed(d)));
 const isLand = (p) => p.type === "Land";
 
-/** "₹50 Lakh", "₹1.09 Cr"; rent keeps the app's monthly format. */
+/** "₹50L", "₹1.09Cr"; rent keeps the app's monthly format. */
 function bigPrice(p) {
   if (p.mode === "RENT") return listingCardPrice(p);
   const v = Number(p.price);
   if (!Number.isFinite(v)) return "";
-  if (v >= 1e7) return `₹${trim(v / 1e7, 2)} Cr`;
-  return `₹${trim(v / 1e5, 1)} Lakh`;
+  if (v >= 1e7) return `₹${trim(v / 1e7, 2)}Cr`;
+  return `₹${trim(v / 1e5, 1)}L`;
 }
 
+/** Price per sq ft only (rent keeps the app's own rate line). */
 function rates(p) {
   const v = Number(p.price);
   const sqft = Number(p.area);
   if (p.mode === "RENT" || !(v > 0) || !(sqft > 0))
     return listingCardRate(p)?.text || "";
-  const perSqft = `₹${Math.round(v / sqft).toLocaleString("en-IN")} / sq ft`;
-  if (!isLand(p)) return perSqft;
-  const perCent = v / (sqft / SQFT_PER_CENT);
-  const cent =
-    perCent >= 1e5
-      ? `₹${trim(perCent / 1e5, 1)}L / cent`
-      : `₹${Math.round(perCent).toLocaleString("en-IN")} / cent`;
-  return `${cent} • ${perSqft}`;
+  return `₹${Math.round(v / sqft).toLocaleString("en-IN")} / sq ft`;
 }
 
 function kindLabel(p) {
@@ -92,7 +86,13 @@ function chips(p) {
     if (p.width && p.length)
       out.push([MoveDiagonal2, `${p.width} × ${p.length} ft`]);
     if (p.facing) out.push([Compass, p.facing]);
-    if (p.roadWidth) out.push([Route, `${p.roadWidth} road`]);
+    if (p.roadWidth) {
+      const road = String(p.roadWidth).trim();
+      out.push([
+        Route,
+        `${/^\d+(\.\d+)?$/.test(road) ? road + " ft" : road} road`,
+      ]);
+    }
     return out;
   }
   if (sqft > 0)
@@ -106,15 +106,25 @@ function chips(p) {
 }
 
 function highlights(p) {
-  const tag = String(p.tag || "").toLowerCase();
   const pool = [
+    ...(p.tag ? [p.tag] : []),
     ...(Array.isArray(p.amenities) ? p.amenities : []),
     ...(Array.isArray(p.features) ? p.features : []),
   ];
   const skip = /road access|negotiable|parking/i;
-  return [...new Set(pool)]
-    .filter((x) => !skip.test(x) && String(x).toLowerCase() !== tag)
-    .slice(0, 3);
+  return [...new Set(pool)].filter((x) => !skip.test(x)).slice(0, 3);
+}
+
+/** Short age for the footer: "Today", "3d ago", "9w ago", "4mo ago". */
+function postedShort(p) {
+  const t = Date.parse(p?.postedAt || p?.createdAt || "");
+  if (!Number.isFinite(t)) return "";
+  const days = Math.floor((Date.now() - t) / 86400000);
+  if (days < 0) return "";
+  if (days === 0) return "Today";
+  if (days < 14) return `${days}d ago`;
+  if (days < 90) return `${Math.round(days / 7)}w ago`;
+  return `${Math.round(days / 30)}mo ago`;
 }
 
 function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
@@ -126,7 +136,8 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
   ).slice(0, 8);
   const [index, setIndex] = useState(0);
   const role = posterRole(p);
-  const posted = landCardUpdated(p);
+  const posted = postedShort(p);
+  const postedFull = landCardUpdated(p) || "";
   const links = listingContactLinks(p);
   const title = headline(p);
   const share = async () => {
@@ -144,6 +155,10 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
   return (
     <motion.article
       className="property-card pf-card"
+      onClick={(e) => {
+        if (e.target.closest("button, a, input, select, label")) return;
+        onOpen(p);
+      }}
       initial={play ? { opacity: 0, y: 10 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -187,12 +202,6 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
             </button>
           ))}
         </div>
-        {p.tag && (
-          <span className="pf-badge">
-            <Check size={15} strokeWidth={3} aria-hidden="true" />
-            {p.tag}
-          </span>
-        )}
         <div className="pf-tools">
           <button
             type="button"
@@ -258,20 +267,23 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
           <ul className="pf-ticks">
             {highlights(p).map((text) => (
               <li key={text}>
-                <Check size={15} strokeWidth={2.6} aria-hidden="true" />
+                <Check size={13} strokeWidth={2.8} aria-hidden="true" />
                 {text}
               </li>
             ))}
           </ul>
         )}
         <div className="pf-foot">
+          <span className="pf-avatar" aria-hidden="true">
+            {role.charAt(0)}
+          </span>
           <p className="pf-meta">
-            <span className="pf-avatar" aria-hidden="true">
-              {role.charAt(0)}
-            </span>
-            {[posted, role === "Owner" ? "Direct Owner" : role]
-              .filter(Boolean)
-              .join(" • ")}
+            <b>{role}</b>
+            {posted && (
+              <small title={postedFull} aria-label={postedFull}>
+                {posted}
+              </small>
+            )}
           </p>
           <div className="pf-actions">
             <WhatsAppLink
@@ -281,8 +293,8 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
             >
               <svg
                 className="pf-wa-icon"
-                width="20"
-                height="20"
+                width="17"
+                height="17"
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 aria-hidden="true"
@@ -297,8 +309,8 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
                 href={links.call}
                 aria-label={"Call " + p.title}
               >
-                <Phone size={18} aria-hidden="true" />
-                Call {role}
+                <Phone size={16} aria-hidden="true" />
+                Contact
               </a>
             ) : (
               <button
@@ -307,8 +319,8 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
                 aria-label={"Call " + p.title}
                 onClick={() => notifyAgent("Contact number not provided")}
               >
-                <Phone size={18} aria-hidden="true" />
-                Call {role}
+                <Phone size={16} aria-hidden="true" />
+                Contact
               </button>
             )}
           </div>
