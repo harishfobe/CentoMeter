@@ -4530,3 +4530,14 @@ textarea {
   background: var(--paper);
   color: var(--ink);
 }
+
+/* Results count: smaller heading and subtitle */
+.results-bar.results-bar .rb-title h2 {
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.results-bar.results-bar .rb-title p {
+  margin-top: 2px;
+  font-size: 12px;
+}
