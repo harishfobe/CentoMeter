@@ -1,4 +1,3 @@
-import { preloadListingDetails } from "../../lib/listingDetailsLoader";
 import { useCardEntrance, revealGalleryImage } from "../../lib/agentMotion";
 import React, { useRef, useState, useEffect, memo } from "react";
 import { motion } from "motion/react";
@@ -124,12 +123,7 @@ function ListingCard({
           <Heart size={20} fill={saved ? "currentColor" : "none"} />
         </FadeSwap>
       </button>
-      <button
-        className="property-copy"
-        onPointerEnter={preloadListingDetails}
-        onFocus={preloadListingDetails}
-        onClick={() => onOpen(p.id)}
-      >
+      <button className="property-copy" onClick={() => onOpen(p.id)}>
         <p className="property-card-type">{typeTransactionLine(p)}</p>
         <div className="price">
           <FadeSwap swapKey={unit + "|" + priceText}>{priceText}</FadeSwap>

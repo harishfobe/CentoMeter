@@ -5,7 +5,6 @@ import Empty from "../components/Empty";
 import { mergeListings } from "../lib/agents";
 import useExpiryTick from "../lib/useExpiryTick";
 import useDebouncedValue from "../lib/useDebouncedValue";
-import ListingPresence from "../components/agent/ListingPresence";
 import ListingGrid from "../components/agent/ListingGrid";
 import { useScrollPolish, reducedMotion } from "../lib/agentMotion";
 import { getExactLocation } from "../lib/locationAccess";
@@ -50,16 +49,16 @@ export { shareAgentLink } from "../lib/agentShare";
 export default function AgentProfile({
   route,
   onNavigate,
+  onOpenListing,
   Modal,
-  Detail,
   photo,
 }) {
-  const {
-    query,
-    replace,
-    open: openListing,
-    close: closeListing,
-  } = useAgentNavigation(route);
+  const { query, replace } = useAgentNavigation(route);
+  // Agent listings open the same full property page as every other listing.
+  const openListing = (id) =>
+    onOpenListing
+      ? onOpenListing(id?.id ?? id)
+      : onNavigate("property/" + (id?.id ?? id));
   const { handle } = parseAgentRoute(route);
   const found = agents.find((agent) => agent.handle === handle);
   const a = found && photo ? { ...found, avatar: photo } : found;
@@ -402,30 +401,6 @@ export default function AgentProfile({
             <button className="primary">Save report locally</button>
           </form>
         </Modal>
-      )}
-      {Detail && (
-        <ListingPresence item={items.find((p) => p.id === query.get("l"))}>
-          {(shown, exiting) => (
-            <Detail
-              p={shown}
-              exiting={exiting}
-              agent={a}
-              Modal={Modal}
-              source={query.get("src") || "direct"}
-              onRelated={(p) =>
-                p.agentId === a.id
-                  ? openListing(p.id)
-                  : onNavigate(
-                      "agent/" +
-                        agents.find((a) => a.id === p.agentId)?.handle +
-                        "?l=" +
-                        p.id,
-                    )
-              }
-              onClose={closeListing}
-            />
-          )}
-        </ListingPresence>
       )}
     </section>
   );

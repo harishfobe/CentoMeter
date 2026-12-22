@@ -1,131 +1,23 @@
 import React, { memo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import {
-  Bath,
-  BedDouble,
-  Check,
-  Compass,
-  Heart,
-  MapPin,
-  MoveDiagonal2,
-  Phone,
-  Route,
-  Scan,
-  Share2,
-  Sofa,
-} from "lucide-react";
+import { Check, Heart, MapPin, Phone, Share2 } from "lucide-react";
 import { FadeSwap, tapTransition } from "../lib/motionUi";
-import { typeLabel } from "../PropertyTypes";
 import { publicAsset } from "../lib/publicAsset";
 import { notifyAgent } from "../lib/agentStore";
 import { listingContactLinks } from "../PropertyContact";
-import {
-  landCardUpdated,
-  listingCardPrice,
-  listingCardRate,
-  posterRole,
-} from "../listingPresentation";
+import { landCardUpdated, posterRole } from "../listingPresentation";
 import WhatsAppLink from "./WhatsAppLink";
+import {
+  bigPrice,
+  chips,
+  headline,
+  highlights,
+  kindLabel,
+  postedShort,
+  rates,
+} from "../lib/listingSummary";
 import "../styles/result-card.css";
 import "../styles/heart.css";
-
-const SQFT_PER_CENT = 435.6;
-const trim = (n, d) => String(Number(n.toFixed(d)));
-const isLand = (p) => p.type === "Land";
-
-/** "₹50L", "₹1.09Cr"; rent keeps the app's monthly format. */
-function bigPrice(p) {
-  if (p.mode === "RENT") return listingCardPrice(p);
-  const v = Number(p.price);
-  if (!Number.isFinite(v)) return "";
-  if (v >= 1e7) return `₹${trim(v / 1e7, 2)}Cr`;
-  return `₹${trim(v / 1e5, 1)}L`;
-}
-
-/** Price per sq ft only (rent keeps the app's own rate line). */
-function rates(p) {
-  const v = Number(p.price);
-  const sqft = Number(p.area);
-  if (p.mode === "RENT" || !(v > 0) || !(sqft > 0))
-    return listingCardRate(p)?.text || "";
-  return `₹${Math.round(v / sqft).toLocaleString("en-IN")} / sq ft`;
-}
-
-function kindLabel(p) {
-  if (isLand(p)) {
-    const kind = p.landType || p.subtype;
-    return kind === "Agricultural"
-      ? "Agricultural land"
-      : `${kind || "Residential"} plot`;
-  }
-  return typeLabel(p.type) || p.type;
-}
-
-function headline(p) {
-  const where = p.locality ? ` in ${p.locality}` : "";
-  if (isLand(p) && Number(p.area) > 0) {
-    const cents = trim(Number(p.area) / SQFT_PER_CENT, 2);
-    const kind = kindLabel(p)
-      .replace(/\bplot\b/, "Plot")
-      .replace(/\bland\b/, "Land");
-    return `${cents} Cents ${kind.charAt(0).toUpperCase() + kind.slice(1)}${where}`;
-  }
-  if (Number(p.beds) > 0) return `${p.beds} BHK ${kindLabel(p)}${where}`;
-  return `${kindLabel(p)}${where}`;
-}
-
-function chips(p) {
-  const out = [];
-  const sqft = Number(p.area);
-  if (isLand(p)) {
-    if (sqft > 0)
-      out.push([
-        Scan,
-        `${trim(sqft / SQFT_PER_CENT, 2)} Cents (${Math.round(sqft).toLocaleString("en-IN")} sq ft)`,
-      ]);
-    if (p.width && p.length)
-      out.push([MoveDiagonal2, `${p.width} × ${p.length} ft`]);
-    if (p.facing) out.push([Compass, p.facing]);
-    if (p.roadWidth) {
-      const road = String(p.roadWidth).trim();
-      out.push([
-        Route,
-        `${/^\d+(\.\d+)?$/.test(road) ? road + " ft" : road} road`,
-      ]);
-    }
-    return out;
-  }
-  if (sqft > 0)
-    out.push([Scan, `${Math.round(sqft).toLocaleString("en-IN")} sq ft`]);
-  if (Number(p.beds) > 0) out.push([BedDouble, `${p.beds} BHK`]);
-  if (Number(p.baths) > 0)
-    out.push([Bath, `${p.baths} ${Number(p.baths) === 1 ? "Bath" : "Baths"}`]);
-  if (p.furnishing) out.push([Sofa, p.furnishing]);
-  else if (p.facing) out.push([Compass, p.facing]);
-  return out;
-}
-
-function highlights(p) {
-  const pool = [
-    ...(p.tag ? [p.tag] : []),
-    ...(Array.isArray(p.amenities) ? p.amenities : []),
-    ...(Array.isArray(p.features) ? p.features : []),
-  ];
-  const skip = /road access|negotiable|parking/i;
-  return [...new Set(pool)].filter((x) => !skip.test(x)).slice(0, 3);
-}
-
-/** Short age for the footer: "Today", "3d ago", "9w ago", "4mo ago". */
-function postedShort(p) {
-  const t = Date.parse(p?.postedAt || p?.createdAt || "");
-  if (!Number.isFinite(t)) return "";
-  const days = Math.floor((Date.now() - t) / 86400000);
-  if (days < 0) return "";
-  if (days === 0) return "Today";
-  if (days < 14) return `${days}d ago`;
-  if (days < 90) return `${Math.round(days / 7)}w ago`;
-  return `${Math.round(days / 30)}mo ago`;
-}
 
 function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
   const enterAt = useRef(entrance);

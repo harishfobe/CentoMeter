@@ -21,16 +21,6 @@ export function useAgentNavigation(route) {
   searchRef.current = search;
   const path = route.split("?")[0];
   useEffect(() => {
-    const q = new URLSearchParams(location.hash.split("?")[1] || "");
-    if (q.has("l") && !history.state?.centometerListing) {
-      const original = location.href,
-        state = history.state;
-      q.delete("l");
-      history.replaceState(state, "", "#" + path + (q.size ? "?" + q : ""));
-      history.pushState({ ...state, centometerListing: true }, "", original);
-    }
-  }, [path]);
-  useEffect(() => {
     const sync = () => setSearch(location.hash.split("?")[1] || "");
     window.addEventListener("popstate", sync);
     window.addEventListener("hashchange", sync);

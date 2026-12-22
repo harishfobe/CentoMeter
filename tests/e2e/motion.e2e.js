@@ -33,7 +33,7 @@ test("reduced motion disables transitions and animations in the profile and shee
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
-test("dragging the handle dismisses the sheet without moving the list", async ({
+test("opening an agent listing and going back keeps the list position", async ({
   page,
 }) => {
   await page.goto("/#agent/ananya.rao?mode=BUY&available=false");
@@ -49,18 +49,14 @@ test("dragging the handle dismisses the sheet without moving the list", async ({
     .evaluate((el) => el.scrollIntoView({ block: "center" }));
   const y = await page.evaluate(() => scrollY);
   await page.locator(".property-copy").last().click();
-  const handle = page.getByRole("button", { name: "Drag to dismiss" });
-  await expect(handle).toBeVisible();
-  await page.waitForTimeout(300);
-  const b = await handle.boundingBox();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + 150, {
-    steps: 10,
-  });
-  await page.mouse.up();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(3);
+  await expect(page.locator(".detail-page")).toBeVisible();
+  await page
+    .locator(".detail-page")
+    .getByRole("button", { name: "Back", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#agent\/ananya\.rao/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y - 40);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(40);
 });
 test("price typing keeps the list stable until the 200ms debounce", async ({
   page,
@@ -91,7 +87,8 @@ test("agent listing gallery has no full-screen photo control", async ({
   await page.goto("/#agent/ananya.rao?mode=BUY&available=false");
   await page.waitForTimeout(400);
   await page.locator(".property-copy").first().click();
-  await expect(page.locator(".agent-detail")).toBeVisible();
+  await expect(page).toHaveURL(/#property\//);
+  await expect(page.locator(".detail-page")).toBeVisible();
   await expect(page.getByText("View photo full screen")).toHaveCount(0);
   await expect(
     page.getByRole("dialog", { name: "Photo viewer", exact: true }),

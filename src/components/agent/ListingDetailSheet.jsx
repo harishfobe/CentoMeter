@@ -5,7 +5,6 @@ import CopyButton from "../CopyButton";
 import { StickyContactBar } from "../../MobileUI";
 import { ExitGate } from "../../lib/motionUi";
 import useSheetDrag from "../../lib/useSheetDrag";
-import { reducedMotion, revealGalleryImage } from "../../lib/agentMotion";
 import useExpiryTick from "../../lib/useExpiryTick";
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import { useRef } from "react";
@@ -66,7 +65,7 @@ import {
 } from "../../lib/agents";
 import { shareAgentLink } from "../../lib/agentShare";
 import LoadingSkeleton from "../LoadingSkeleton";
-import PhotoSwipeDots from "../PhotoSwipeDots";
+import DetailHero, { DetailChips } from "../DetailHero";
 const ApprovedMap = lazy(() => import("./UnlockedMap"));
 export function UnlockedMap(props) {
   return (
@@ -91,9 +90,6 @@ export default function ListingDetailSheet({
   exiting = false,
 }) {
   const drag = useSheetDrag(onClose);
-  const gallery = useRef(null),
-    imageStops = useRef([]);
-  useEffect(() => () => imageStops.current.forEach((stop) => stop()), []);
   const s = useAgentStore();
   const [request, setRequest] = useState(false),
     [report, setReport] = useState(false),
@@ -102,9 +98,7 @@ export default function ListingDetailSheet({
 
   const [visitError, setVisitError] = useState("");
   const photos = Array.isArray(p.photos) ? p.photos : [];
-  const [photo, setPhoto] = useState(0);
   useEffect(() => {
-    setPhoto(0);
     setEmi(false);
   }, [p.id]);
   const canShowEmi = showsEmi(p);
@@ -200,207 +194,176 @@ export default function ListingDetailSheet({
       >
         <span />
       </button>
-      <article className="agent-detail agent-skeleton-shell">
-        <div className="agent-detail-media">
-          <div
-            className="agent-photo-strip"
-            ref={gallery}
-            tabIndex="0"
-            onScroll={(e) =>
-              setPhoto(
-                Math.round(
-                  e.currentTarget.scrollLeft / e.currentTarget.clientWidth,
-                ),
-              )
-            }
-            onKeyDown={(e) => {
-              if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-                e.preventDefault();
-                e.currentTarget.scrollBy({
-                  left:
-                    e.currentTarget.clientWidth *
-                    (e.key === "ArrowRight" ? 1 : -1),
-                  behavior: reducedMotion() ? "instant" : "smooth",
-                });
-              }
-            }}
-          >
-            {!photos.length && (
-              <div
-                className="agent-photo-placeholder"
-                role="img"
-                aria-label="No property photos"
-              >
-                No photos available
-              </div>
-            )}
-            {photos.map((url, i) => (
-              <img
-                key={url + i}
-                src={publicAsset(url)}
-                width="800"
-                height="500"
-                onLoad={(e) => {
-                  e.currentTarget.dataset.loaded = "true";
-                  imageStops.current.push(revealGalleryImage(e.currentTarget));
-                }}
-                draggable={false}
-                decoding="async"
-                alt={p.title + " photo " + (i + 1)}
-              />
-            ))}
-          </div>
-          <PhotoSwipeDots count={photos.length} index={photo} />
-        </div>
-        {p.type === "Land" ? (
-          <p className="agent-listing-eyebrow">
-            {p.mode === "RENT" ? "FOR RENT" : "FOR SALE"} · LAND
-          </p>
-        ) : homeDetail ? (
-          <p className="agent-listing-eyebrow">{houseTypeEyebrow(p)}</p>
-        ) : commercialDetail ? (
-          <p className="agent-listing-eyebrow">{commercialTypeEyebrow(p)}</p>
-        ) : pgDetail ? (
-          <p className="agent-listing-eyebrow">{pgTypeEyebrow(p)}</p>
-        ) : null}
-        <h2>
-          {money(p.price)}
-          {p.mode === "RENT"
-            ? pgDetail || homeDetail || commercialDetail
-              ? " / month"
-              : "/mo"
-            : ""}
-        </h2>
-        {p.type === "Land" && p.mode === "BUY" ? (
-          <>
-            <p>
-              {[
-                Number(p.area) > 0
-                  ? "₹" +
-                    Math.round(p.price / p.area).toLocaleString("en-IN") +
-                    " / sqft"
-                  : null,
-                p.negotiable === true ||
-                /^yes$/i.test(String(p.negotiable || "")) ||
-                [...(p.features || []), ...(p.highlights || [])].some((x) =>
-                  /negotiable/i.test(String(x)),
-                )
-                  ? "Negotiable"
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+      <article className="agent-detail agent-skeleton-shell pd2 pd2-sheet">
+        <DetailHero
+          key={p.id}
+          photos={photos.map((url) => publicAsset(url))}
+          title={p.title}
+          saved={s.saved.includes(p.id)}
+          onSave={() => toggleStore("saved", p.id)}
+          onShare={() => shareAgentLink(link, p.title)}
+          empty={
+            <div
+              className="agent-photo-placeholder"
+              role="img"
+              aria-label="No property photos"
+            >
+              No photos available
+            </div>
+          }
+        />
+        <header className="pd-head pd-head-agent">
+          {p.type === "Land" ? (
+            <p className="agent-listing-eyebrow">
+              {p.mode === "RENT" ? "FOR RENT" : "FOR SALE"} · LAND
             </p>
-            {pricePerCent(p) ? (
-              <p className="agent-land-price-equivalent">
-                Equivalent: {money(pricePerCent(p))} / Cent
-              </p>
-            ) : null}
-          </>
-        ) : homeDetail && p.mode === "RENT" ? (
-          <>
-            {houseRentMaintenanceLabel(p) ? (
-              <p className="agent-rent-home-maintenance">
-                {houseRentMaintenanceLabel(p)}
-              </p>
-            ) : null}
-            {houseRentDepositLabel(p) ? (
-              <p className="agent-rent-home-deposit">
-                {houseRentDepositLabel(p)}
-              </p>
-            ) : null}
-            <h3 className="agent-land-title">{p.title}</h3>
-            <p className="agent-land-location">
-              <MapPin size={15} aria-hidden="true" />
-              {[p.locality, p.city].filter(Boolean).join(", ")}
-            </p>
-            {housePostedLabel(p) ? (
-              <p className="muted commercial-posted">{housePostedLabel(p)}</p>
-            ) : null}
-          </>
-        ) : homeDetail && p.mode === "BUY" ? (
-          <>
-            <p>
-              {(() => {
-                const meta = houseBuyPriceMeta(p);
-                return [meta.perSqft, meta.negotiable ? "Negotiable" : null]
+          ) : homeDetail ? (
+            <p className="agent-listing-eyebrow">{houseTypeEyebrow(p)}</p>
+          ) : commercialDetail ? (
+            <p className="agent-listing-eyebrow">{commercialTypeEyebrow(p)}</p>
+          ) : pgDetail ? (
+            <p className="agent-listing-eyebrow">{pgTypeEyebrow(p)}</p>
+          ) : null}
+          <h2>
+            {money(p.price)}
+            {p.mode === "RENT"
+              ? pgDetail || homeDetail || commercialDetail
+                ? " / month"
+                : "/mo"
+              : ""}
+          </h2>
+          {p.type === "Land" && p.mode === "BUY" ? (
+            <>
+              <p>
+                {[
+                  Number(p.area) > 0
+                    ? "₹" +
+                      Math.round(p.price / p.area).toLocaleString("en-IN") +
+                      " / sqft"
+                    : null,
+                  p.negotiable === true ||
+                  /^yes$/i.test(String(p.negotiable || "")) ||
+                  [...(p.features || []), ...(p.highlights || [])].some((x) =>
+                    /negotiable/i.test(String(x)),
+                  )
+                    ? "Negotiable"
+                    : null,
+                ]
                   .filter(Boolean)
-                  .join(" · ");
-              })()}
-            </p>
-            <h3 className="agent-land-title">{p.title}</h3>
-            <p className="agent-land-location">
-              <MapPin size={15} aria-hidden="true" />
-              {[p.locality, p.city].filter(Boolean).join(", ")}
-            </p>
-          </>
-        ) : commercialDetail && p.mode === "RENT" ? (
-          <>
-            {commercialRentMaintenanceLabel(p) ? (
-              <p className="agent-rent-commercial-maintenance">
-                {commercialRentMaintenanceLabel(p)}
+                  .join(" · ")}
               </p>
-            ) : null}
-            {commercialRentDepositLabel(p) ? (
-              <p className="agent-rent-commercial-deposit">
-                {commercialRentDepositLabel(p)}
+              {pricePerCent(p) ? (
+                <p className="agent-land-price-equivalent">
+                  Equivalent: {money(pricePerCent(p))} / Cent
+                </p>
+              ) : null}
+            </>
+          ) : homeDetail && p.mode === "RENT" ? (
+            <>
+              {houseRentMaintenanceLabel(p) ? (
+                <p className="agent-rent-home-maintenance">
+                  {houseRentMaintenanceLabel(p)}
+                </p>
+              ) : null}
+              {houseRentDepositLabel(p) ? (
+                <p className="agent-rent-home-deposit">
+                  {houseRentDepositLabel(p)}
+                </p>
+              ) : null}
+              <h3 className="agent-land-title">{p.title}</h3>
+              <p className="agent-land-location">
+                <MapPin size={15} aria-hidden="true" />
+                {[p.locality, p.city].filter(Boolean).join(", ")}
               </p>
-            ) : null}
-            <h3 className="agent-land-title">{p.title}</h3>
-            <p className="agent-land-location">
-              <MapPin size={15} aria-hidden="true" />
-              {[p.locality, p.city].filter(Boolean).join(", ")}
-            </p>
-            {commercialPostedLabel(p) ? (
-              <p className="muted commercial-posted">
-                {commercialPostedLabel(p)}
+              {housePostedLabel(p) ? (
+                <p className="muted commercial-posted">{housePostedLabel(p)}</p>
+              ) : null}
+            </>
+          ) : homeDetail && p.mode === "BUY" ? (
+            <>
+              <p>
+                {(() => {
+                  const meta = houseBuyPriceMeta(p);
+                  return [meta.perSqft, meta.negotiable ? "Negotiable" : null]
+                    .filter(Boolean)
+                    .join(" · ");
+                })()}
               </p>
-            ) : null}
-          </>
-        ) : commercialDetail ? (
-          <>
+              <h3 className="agent-land-title">{p.title}</h3>
+              <p className="agent-land-location">
+                <MapPin size={15} aria-hidden="true" />
+                {[p.locality, p.city].filter(Boolean).join(", ")}
+              </p>
+            </>
+          ) : commercialDetail && p.mode === "RENT" ? (
+            <>
+              {commercialRentMaintenanceLabel(p) ? (
+                <p className="agent-rent-commercial-maintenance">
+                  {commercialRentMaintenanceLabel(p)}
+                </p>
+              ) : null}
+              {commercialRentDepositLabel(p) ? (
+                <p className="agent-rent-commercial-deposit">
+                  {commercialRentDepositLabel(p)}
+                </p>
+              ) : null}
+              <h3 className="agent-land-title">{p.title}</h3>
+              <p className="agent-land-location">
+                <MapPin size={15} aria-hidden="true" />
+                {[p.locality, p.city].filter(Boolean).join(", ")}
+              </p>
+              {commercialPostedLabel(p) ? (
+                <p className="muted commercial-posted">
+                  {commercialPostedLabel(p)}
+                </p>
+              ) : null}
+            </>
+          ) : commercialDetail ? (
+            <>
+              <p>
+                {(() => {
+                  const meta = commercialBuyPriceMeta(p);
+                  return [meta.perSqft, meta.negotiable ? "Negotiable" : null]
+                    .filter(Boolean)
+                    .join(" · ");
+                })()}
+              </p>
+              <CommercialIncomeBadge p={p} />
+              <h3 className="agent-land-title">{p.title}</h3>
+              <p className="agent-land-location">
+                <MapPin size={15} aria-hidden="true" />
+                {[p.locality, p.city].filter(Boolean).join(", ")}
+              </p>
+              {commercialPostedLabel(p) ? (
+                <p className="muted commercial-posted">
+                  {commercialPostedLabel(p)}
+                </p>
+              ) : null}
+            </>
+          ) : pgDetail ? (
+            <>
+              {pgRentMealsLine(p) ? (
+                <p className="agent-rent-pg-meals">{pgRentMealsLine(p)}</p>
+              ) : null}
+              {pgRentDepositLabel(p) ? (
+                <p className="agent-rent-pg-deposit">{pgRentDepositLabel(p)}</p>
+              ) : null}
+              <h3 className="agent-land-title">{p.title}</h3>
+              <p className="agent-land-location">
+                <MapPin size={15} aria-hidden="true" />
+                {[p.locality, p.city].filter(Boolean).join(", ")}
+              </p>
+              {pgPostedLabel(p) ? (
+                <p className="muted commercial-posted">{pgPostedLabel(p)}</p>
+              ) : null}
+            </>
+          ) : (
             <p>
-              {(() => {
-                const meta = commercialBuyPriceMeta(p);
-                return [meta.perSqft, meta.negotiable ? "Negotiable" : null]
-                  .filter(Boolean)
-                  .join(" · ");
-              })()}
+              {money(p.price / p.area)} / sq ft · {p.locality}
             </p>
-            <CommercialIncomeBadge p={p} />
-            <h3 className="agent-land-title">{p.title}</h3>
-            <p className="agent-land-location">
-              <MapPin size={15} aria-hidden="true" />
-              {[p.locality, p.city].filter(Boolean).join(", ")}
-            </p>
-            {commercialPostedLabel(p) ? (
-              <p className="muted commercial-posted">
-                {commercialPostedLabel(p)}
-              </p>
-            ) : null}
-          </>
-        ) : pgDetail ? (
-          <>
-            {pgRentMealsLine(p) ? (
-              <p className="agent-rent-pg-meals">{pgRentMealsLine(p)}</p>
-            ) : null}
-            {pgRentDepositLabel(p) ? (
-              <p className="agent-rent-pg-deposit">{pgRentDepositLabel(p)}</p>
-            ) : null}
-            <h3 className="agent-land-title">{p.title}</h3>
-            <p className="agent-land-location">
-              <MapPin size={15} aria-hidden="true" />
-              {[p.locality, p.city].filter(Boolean).join(", ")}
-            </p>
-            {pgPostedLabel(p) ? (
-              <p className="muted commercial-posted">{pgPostedLabel(p)}</p>
-            ) : null}
-          </>
-        ) : (
-          <p>
-            {money(p.price / p.area)} / sq ft · {p.locality}
-          </p>
-        )}
+          )}
+          <DetailChips p={p} />
+        </header>
         {!homeDetail &&
         !commercialDetail &&
         !pgDetail &&
@@ -729,18 +692,6 @@ export default function ListingDetailSheet({
           <div className="agent-detail-actions-secondary">
             <button className="secondary" onClick={() => setVisit(true)}>
               Site visit
-            </button>
-            <button
-              className="secondary"
-              onClick={() => toggleStore("saved", p.id)}
-            >
-              {s.saved.includes(p.id) ? "Saved" : "Save"}
-            </button>
-            <button
-              className="secondary"
-              onClick={() => shareAgentLink(link, p.title)}
-            >
-              Share
             </button>
           </div>
         </div>

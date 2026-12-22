@@ -672,10 +672,9 @@ export function Costs({ p, money, title }) {
     </div>
   );
 }
-export function Gallery({ p }) {
-  const [index, setIndex] = useState(0);
-  const strip = useRef(null);
-  const images = (
+/** The photos a listing shows, with sample fallbacks. */
+export function galleryPhotos(p) {
+  return (
     p.photos?.length
       ? p.photos
       : p.type === "Land"
@@ -686,6 +685,12 @@ export function Gallery({ p }) {
             "/apartment.jpg",
           ]
   ).map((src) => publicAsset(src));
+}
+
+export function Gallery({ p }) {
+  const [index, setIndex] = useState(0);
+  const strip = useRef(null);
+  const images = galleryPhotos(p);
   return (
     <div className="gallery-wrap">
       <div

@@ -28,14 +28,7 @@ afterEach(() => {
 function setup() {
   history.replaceState({ sentinel: 42 }, "", "/#" + route);
   window.scrollTo = vi.fn();
-  render(
-    <AgentProfile
-      route={route}
-      onNavigate={() => {}}
-      Modal={Modal}
-      Detail={ListingDetailSheet}
-    />,
-  );
+  render(<AgentProfile route={route} onNavigate={() => {}} Modal={Modal} />);
 }
 it("replaces profile filters without scrolling or dispatching hash changes", async () => {
   setup();
@@ -50,35 +43,22 @@ it("replaces profile filters without scrolling or dispatching hash changes", asy
   expect(history.state.sentinel).toBe(42);
   window.removeEventListener("hashchange", hash);
 });
-for (const method of ["X", "Escape", "Back"])
-  it(
-    "closes a listing with " +
-      method +
-      " using one history entry and preserves scroll",
-    async () => {
-      setup();
-      const before = location.hash;
-      Object.defineProperty(window, "scrollY", {
-        value: 640,
-        configurable: true,
-      });
-      fireEvent.click(screen.getByText(property.title).closest("button"));
-      await screen.findByRole("dialog", { name: property.title });
-      expect(location.hash).toContain("l=" + property.id);
-      const back = vi.spyOn(history, "back");
-      if (method === "X")
-        fireEvent.click(screen.getByLabelText("Close dialog"));
-      else if (method === "Escape")
-        fireEvent.keyDown(document, { key: "Escape" });
-      else act(() => history.back());
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-      expect(back).toHaveBeenCalledTimes(1);
-      expect(location.hash).toBe(before);
-      expect(history.state.sentinel).toBe(42);
-      expect(window.scrollY).toBe(640);
-      expect(window.scrollTo).not.toHaveBeenCalled();
-    },
+it("opens a listing on the shared property page instead of a sheet", () => {
+  history.replaceState({ sentinel: 42 }, "", "/#" + route);
+  window.scrollTo = vi.fn();
+  const opened = vi.fn();
+  render(
+    <AgentProfile
+      route={route}
+      onNavigate={() => {}}
+      onOpenListing={opened}
+      Modal={Modal}
+    />,
   );
+  fireEvent.click(screen.getByText(property.title).closest("button"));
+  expect(opened).toHaveBeenCalledWith(property.id);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
 it("submits a validated visit, delivers it to dashboard, and shows the decision in Activity", async () => {
   history.replaceState({}, "", "/#agent/" + agent.handle);
   const toast = vi.fn();

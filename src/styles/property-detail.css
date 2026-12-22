@@ -1,0 +1,736 @@
+/* Property page (buyer) and agent listing sheet: one shared look.
+   Edge-to-edge photo with round buttons, a header that matches the
+   property card, sections split by soft grey bands, clean fact rows. */
+.pd2.pd2 {
+  --pd-ink: #17130f;
+  --pd-text: #2f2a26;
+  --pd-mut: #7a726b;
+  --pd-line: #eceef2;
+  --pd-band: #f4f4f5;
+  --pd-o: #ea580c;
+  --pd-green: #16a34a;
+  color: var(--pd-ink);
+}
+.pd2.pd2 button,
+.pd2.pd2 a {
+  min-width: 0;
+}
+
+/* ---------- Page frame ---------- */
+.detail-page.pd2.pd2 {
+  padding: 0 0 120px;
+  max-width: 720px;
+  margin: 0 auto;
+  background: #fff;
+}
+.detail-page.pd2.pd2 .detail-columns {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.detail-page.pd2.pd2 .pd-main {
+  position: relative;
+  z-index: 1;
+  margin-top: -22px;
+  padding: 22px 16px 8px;
+  border-radius: 24px 24px 0 0;
+  background: #fff;
+}
+.detail-page.pd2.pd2 .contact-panel {
+  display: none;
+}
+
+/* ---------- Photo header ---------- */
+.pd2 .pd-hero {
+  position: relative;
+  aspect-ratio: 1 / 0.86;
+  max-height: 62vh;
+  width: 100%;
+  overflow: hidden;
+  background: #eef0f3;
+}
+.pd2 .pd-hero-strip {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.pd2 .pd-hero-strip::-webkit-scrollbar {
+  display: none;
+}
+.pd2 .pd-hero-strip:focus-visible {
+  outline: 3px solid var(--pd-o);
+  outline-offset: -3px;
+}
+.pd2 .pd-hero-strip img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: start;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pd2 .pd-hero .agent-photo-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  color: var(--pd-mut);
+  font-size: 14px;
+}
+.pd2 .pd-hero-bar {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.pd2 .pd-hero-tools {
+  display: flex;
+  gap: 10px;
+}
+.pd2.pd2 .pd-round {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--pd-ink);
+  box-shadow: 0 4px 14px rgba(23, 19, 15, 0.16);
+  cursor: pointer;
+}
+/* Save also carries the card heart classes; keep it in the row. */
+.pd2.pd2 .pd-hero .pd-round.pd-round {
+  position: relative !important;
+  inset: auto !important;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  transform: none;
+}
+.pd2.pd2 .pd-round:active {
+  transform: scale(0.94);
+}
+.pd2 .pd-hero-count {
+  position: absolute;
+  right: 14px;
+  bottom: 34px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(23, 19, 15, 0.62);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Header ---------- */
+.pd2 .pd-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.pd2.pd2 .pd-head .detail-eyebrow,
+.pd2.pd2 .pd-head .agent-listing-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--pd-o);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pd2.pd2 .pd-head h1,
+.pd2.pd2 .pd-head .agent-land-title {
+  margin: 0;
+  color: var(--pd-ink);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.pd2.pd2 .pd-head .location-line,
+.pd2.pd2 .pd-head .agent-land-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0 0;
+  color: var(--pd-mut);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pd2.pd2 .pd-head .agent-land-location svg {
+  color: var(--pd-mut);
+}
+
+/* Price: big amount with the rate beside it */
+.pd2.pd2 .pd-head .mobile-price-block,
+.pd2.pd2 .pd-head .mobile-property-price {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.pd2.pd2 .pd-head .mobile-price-block {
+  margin-top: 14px;
+}
+.pd2.pd2 .pd-head .mobile-property-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+.pd2.pd2 .pd-head .mobile-property-price strong,
+.pd2.pd2 .pd-head > h2 {
+  margin: 0;
+  color: var(--pd-ink);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.pd2.pd2 .pd-head .mobile-property-price span,
+.pd2.pd2 .pd-head > p:not([class]),
+.pd2.pd2 .pd-head .agent-land-price-equivalent,
+.pd2.pd2 .pd-head [class*="agent-rent-"] {
+  margin: 0;
+  color: var(--pd-mut);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.pd2.pd2 .pd-head .land-price-equivalent {
+  flex-basis: 100%;
+}
+
+/* Agent sheet header: same order as the buyer page
+   (type, title, place, price, price notes, chips, posted). */
+.pd2 .pd-head-agent {
+  position: relative;
+  z-index: 1;
+  margin-top: -22px;
+  padding: 22px 16px 4px;
+  border-radius: 24px 24px 0 0;
+  background: #fff;
+}
+.pd2 .pd-head-agent > * {
+  order: 5;
+}
+.pd2 .pd-head-agent > .agent-listing-eyebrow {
+  order: 1;
+}
+.pd2 .pd-head-agent > .agent-land-title {
+  order: 2;
+}
+.pd2 .pd-head-agent > .agent-land-location {
+  order: 3;
+}
+.pd2.pd2 .pd-head-agent > h2 {
+  order: 4;
+  margin-top: 14px;
+}
+.pd2 .pd-head-agent > .pd-chips {
+  order: 6;
+}
+.pd2 .pd-head-agent > .commercial-posted {
+  order: 7;
+}
+.pd2.pd2 .pd-head-agent > p:not([class]),
+.pd2.pd2 .pd-head-agent > [class*="agent-rent-"],
+.pd2.pd2 .pd-head-agent > .agent-land-price-equivalent {
+  margin-top: 4px;
+}
+
+/* Chips: same as the property card */
+.pd2 .pd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pd2 .pd-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #e1e4ea;
+  color: var(--pd-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pd2 .pd-chips li svg {
+  color: var(--pd-mut);
+}
+.pd2.pd2 .pd-head .commercial-posted {
+  margin: 12px 0 0;
+  color: var(--pd-mut);
+  font-size: 13px;
+}
+.pd2.pd2 .commercial-income-badge {
+  margin-top: 10px;
+}
+
+/* The stat tiles repeat the chips above */
+.pd2.pd2 .land-snapshot {
+  display: none;
+}
+
+/* Listing agent row */
+.pd2.pd2 .pd-lister {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--pd-band);
+  color: var(--pd-ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.pd2 .pd-lister-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #fff1e6;
+  color: var(--pd-o);
+  font-weight: 800;
+}
+.pd2 .pd-lister-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pd2 .pd-lister-copy b {
+  font-size: 15px;
+}
+.pd2 .pd-lister-copy small {
+  color: var(--pd-mut);
+  font-size: 12.5px;
+}
+.pd2 .pd-lister-go {
+  color: var(--pd-o);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Sections: grey band above each heading ---------- */
+.pd2.pd2 .pd-main h2,
+.pd2.pd2 .pd-main .land-summary-heading,
+.pd2.pd2 .land-highlights > h3,
+.pd2.pd2 .similar-properties > h2,
+.pd2.pd2.pd2-sheet .agent-detail-section > h3,
+.pd2.pd2.pd2-sheet .agent-detail-section > h2,
+.pd2.pd2.pd2-sheet .agent-detail-related-group > h3 {
+  margin: 26px -16px 14px;
+  padding: 22px 16px 0;
+  border-top: 8px solid var(--pd-band);
+  color: var(--pd-ink);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.pd2.pd2 .pd-main .land-summary-heading h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pd2.pd2.pd2-sheet .agent-detail-section,
+.pd2.pd2.pd2-sheet .agent-detail-related {
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Fact rows: label left, value right, hairline between */
+.pd2.pd2 .land-details-list,
+.pd2.pd2 .agent-facts,
+.pd2.pd2 .agent-trust-details,
+.pd2.pd2 .agent-rental-costs,
+.pd2.pd2 .property-facts {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.pd2.pd2 .land-details-list > div,
+.pd2.pd2 .agent-facts > div,
+.pd2.pd2 .agent-trust-details > div,
+.pd2.pd2 .agent-rental-costs > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--pd-line);
+  background: none;
+}
+.pd2.pd2 .land-details-list > div:last-child,
+.pd2.pd2 .agent-facts > div:last-child,
+.pd2.pd2 .agent-trust-details > div:last-child,
+.pd2.pd2 .agent-rental-costs > div:last-child {
+  border-bottom: 0;
+}
+.pd2.pd2 .land-details-list dt,
+.pd2.pd2 .agent-facts dt,
+.pd2.pd2 .agent-trust-details dt,
+.pd2.pd2 .agent-rental-costs dt {
+  color: var(--pd-mut);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pd2.pd2 .land-details-list dd,
+.pd2.pd2 .agent-facts dd,
+.pd2.pd2 .agent-trust-details dd,
+.pd2.pd2 .agent-rental-costs dd {
+  margin: 0;
+  color: var(--pd-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Amenities and highlights: green ticks, two columns */
+.pd2.pd2 .amenities,
+.pd2.pd2 .agent-detail-amenities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  margin: 0;
+}
+.pd2.pd2 .amenities span,
+.pd2.pd2 .agent-detail-amenities .pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--pd-text);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.pd2.pd2 .amenities span svg {
+  flex: none;
+  color: var(--pd-green);
+}
+.pd2.pd2 .agent-detail-amenities .pill::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 8px;
+  margin: -3px 1px 0;
+  border-left: 2px solid var(--pd-green);
+  border-bottom: 2px solid var(--pd-green);
+  transform: rotate(-45deg);
+}
+.pd2.pd2 .owner-listing-highlights,
+.pd2.pd2 .agent-detail-highlights {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd2.pd2 .owner-listing-highlights li,
+.pd2.pd2 .agent-detail-highlights li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--pd-text);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.pd2.pd2 .owner-listing-highlights li::before,
+.pd2.pd2 .agent-detail-highlights li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pd-o);
+}
+
+/* Description */
+.pd2.pd2 .description,
+.pd2.pd2 .agent-detail-description p {
+  margin: 0;
+  color: var(--pd-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Rounded cards for EMI, costs, location */
+/* "What you will pay" reads as a normal section */
+.pd2.pd2 .what-you-will-pay {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.pd2.pd2 .cost-breakdown {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.pd2.pd2 .location-gate {
+  margin: 0;
+  border: 1px solid var(--pd-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: none;
+}
+.pd2.pd2.pd2-sheet .location-gate {
+  margin: 26px 16px 0;
+}
+
+/* Secondary buttons: calm outline pills */
+.pd2.pd2 .detail-floor-plan,
+.pd2.pd2 .agent-detail-resource,
+.pd2.pd2 .agent-land-emi > .secondary,
+.pd2.pd2 .map-directions {
+  border: 1px solid #e1e4ea;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: none;
+  color: var(--pd-ink);
+  font-weight: 700;
+}
+
+/* Main call to action */
+.pd2.pd2 .contact-visit.detail-mobile-visit,
+.pd2.pd2 .agent-detail-actions-primary .primary {
+  width: 100%;
+  height: 52px;
+  min-height: 0;
+  margin-top: 22px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.pd2.pd2.pd2-sheet .agent-detail-actions {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 16px;
+}
+.pd2.pd2.pd2-sheet .agent-detail-actions-secondary {
+  justify-content: stretch;
+}
+.pd2.pd2.pd2-sheet .agent-detail-actions-secondary .secondary {
+  flex: 1;
+  height: 46px;
+  min-height: 0;
+  border: 1px solid #e1e4ea;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--pd-ink);
+  font-weight: 700;
+}
+
+/* Bottom contact bar: flat full-width bar instead of a floating pill */
+.pd2.pd2 .sticky-contact-bar,
+.modal-scrim .modal:has(> .pd2-sheet) > .sticky-contact-bar {
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--pd-line, #eceef2);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 -8px 24px rgba(23, 19, 15, 0.06);
+}
+.pd2.pd2 .sticky-contact-bar-inner,
+.modal-scrim
+  .modal:has(> .pd2-sheet)
+  > .sticky-contact-bar
+  .sticky-contact-bar-inner {
+  max-width: 720px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* ---------- Agent sheet frame ---------- */
+/* The sheet's own title bar floats over the photo as a round close button. */
+.modal.modal:has(> .pd2-sheet) {
+  padding: 0 !important;
+  overflow-x: hidden;
+}
+.modal-scrim .modal.modal:has(> .pd2-sheet) > .modal-heading {
+  position: absolute !important;
+  top: 12px;
+  right: 14px;
+  left: auto;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+}
+.modal:has(> .pd2-sheet) > .modal-heading h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.modal:has(> .pd2-sheet) > .modal-heading .icon-button {
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #17130f;
+  box-shadow: 0 4px 14px rgba(23, 19, 15, 0.16);
+}
+.modal.modal:has(> .pd2-sheet) > .agent-drag-handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 4;
+  width: 96px;
+  min-width: 0;
+  transform: translateX(-50%);
+}
+.modal:has(> .pd2-sheet) > .agent-drag-handle span {
+  background: rgba(255, 255, 255, 0.85);
+}
+.pd2.pd2-sheet {
+  margin: 0;
+  padding: 0 0 120px;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+.pd2.pd2-sheet > * {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+/* Close sits top right; share and save sit just left of it. */
+.pd2.pd2-sheet .pd-hero-bar {
+  justify-content: flex-end;
+  right: 66px;
+}
+.pd2.pd2-sheet .pd-hero {
+  border-radius: 0;
+}
+.pd2.pd2-sheet
+  > :not(.pd-hero):not(.pd-head):not(.agent-detail-section):not(
+    .agent-detail-related
+  ):not(.location-gate):not(.agent-detail-actions):not(.sticky-contact-bar) {
+  margin-left: 16px;
+  margin-right: 16px;
+  max-width: calc(100% - 32px);
+}
+
+/* Land highlights: green ticks like the amenities */
+.pd2.pd2 .land-highlights ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd2.pd2 .land-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pd-text);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.pd2.pd2 .land-highlights li::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 7px;
+  margin: -3px 2px 0;
+  border-left: 2px solid var(--pd-green);
+  border-bottom: 2px solid var(--pd-green);
+  transform: rotate(-45deg);
+}
+.pd2.pd2 .land-highlights li span {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pd2.pd2 .land-listing-meta,
+.pd2.pd2 .listing-trust {
+  margin-top: 18px;
+  color: var(--pd-mut);
+  font-size: 13px;
+}
+
+/* Similar properties */
+.detail-page.pd2.pd2 .similar-properties {
+  margin: 0;
+  padding: 0 16px;
+  background: #fff;
+}
+
+/* Agent sheet highlight dots: line up with the text */
+.pd2.pd2 .agent-detail-highlights li {
+  display: block;
+}
+.pd2.pd2 .agent-detail-highlights li::before {
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  margin: 0;
+}

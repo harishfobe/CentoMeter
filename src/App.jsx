@@ -2,7 +2,6 @@ import HomeDiscovery from "./components/HomeDiscovery";
 import Empty from "./components/Empty";
 import { savePostedListing } from "./lib/savePostedListing";
 import useListingStorage from "./useListingStorage";
-import { loadListingDetails } from "./lib/listingDetailsLoader";
 import PropertyCard from "./components/PropertyCard";
 import PackagePricing from "./components/PackagePricing";
 import LoginPage from "./components/LoginPage";
@@ -38,7 +37,6 @@ import {
   MapPin,
   Bell,
   ChevronDown,
-  ArrowLeft,
   ChevronRight,
   X,
   House,
@@ -47,8 +45,6 @@ import {
   Maximize2,
   LocateFixed,
   List,
-  BedDouble,
-  Bath,
   Phone,
   LogOut,
   Info,
@@ -56,7 +52,6 @@ import {
   ScrollText,
   Clock3,
   Eye,
-  Share2,
   IndianRupee,
 } from "lucide-react";
 import MapExplorer, { QuickFilterBar } from "./pages/MapExplorer";
@@ -116,12 +111,7 @@ import { Wordmark, SelectedPropertySheet, PriceCaption } from "./MinimalUI";
 import SearchDiscovery from "./SearchDiscovery";
 import { developerFor } from "./SearchSuggestions";
 import WhatYouWillPay from "./components/WhatYouWillPay";
-import {
-  typeTransactionLine,
-  configurationLabel,
-  furnishingLabel,
-  posterRole,
-} from "./listingPresentation";
+import { typeTransactionLine, posterRole } from "./listingPresentation";
 
 import { mobileQuery } from "./MapInteractions";
 import { LandSummary } from "./LandDetails";
@@ -159,8 +149,9 @@ import {
   activeFilters,
   SmartFilters,
   Costs,
-  Gallery,
+  galleryPhotos,
 } from "./Discovery";
+import DetailHero, { DetailChips } from "./components/DetailHero";
 import { activeBudget } from "./budgetFilters";
 
 // Commit focus after a deferred route has actually rendered, not on its placeholder.
@@ -199,20 +190,9 @@ const AgentDashboard = defer(
   lazy(() => import("./pages/AgentDashboard")),
   "form",
 );
-const Detail = lazy(loadListingDetails);
-function ListingDetailSheet(props) {
-  return (
-    <Suspense
-      fallback={
-        <Modal title="Property details" onClose={props.onClose} historyManaged>
-          <LoadingSkeleton kind="detail" />
-        </Modal>
-      }
-    >
-      <Detail {...props} />
-    </Suspense>
-  );
-}
+const RequestLocationSheet = lazy(
+  () => import("./components/agent/RequestLocationSheet"),
+);
 
 const initialFilters = filterDefaults;
 const readSaved = () => {
@@ -464,18 +444,14 @@ export default function App() {
   }, [locationRequests]);
   const startLocationRequest = (p) => {
     if (p.agentId) {
-      navigate(
-        "agent/" +
-          agents.find((a) => a.id === p.agentId)?.handle +
-          "?l=" +
-          p.id,
-      );
+      setAgentLocationFor(p);
       return;
     }
     setSelected(null);
     setLocationTarget(p.id);
     setModal("locationRequest");
   };
+  const [agentLocationFor, setAgentLocationFor] = useState(null);
   const returnTo = useRef({ route: "home", scroll: 0 });
   const restoreScroll = useRef(null);
   const mapViewport = useRef(null);
@@ -641,10 +617,17 @@ export default function App() {
           setModal(null);
         }),
       );
-      requestAnimationFrame(() => {
-        window.scrollTo(0, restoreScroll.current ?? 0);
-        restoreScroll.current = null;
-      });
+      // Pages that load in pieces (the agent profile) may still be short on
+      // the first frame, so keep trying briefly until the position sticks.
+      const target = restoreScroll.current ?? 0;
+      restoreScroll.current = null;
+      let tries = 0;
+      const settle = () => {
+        window.scrollTo(0, target);
+        if (Math.abs(window.scrollY - target) > 2 && ++tries < 40)
+          requestAnimationFrame(settle);
+      };
+      requestAnimationFrame(settle);
     };
     window.addEventListener("hashchange", fn);
     return () => window.removeEventListener("hashchange", fn);
@@ -1079,15 +1062,6 @@ export default function App() {
   };
   const open = useCallback(
     (p) => {
-      if (p.agentId) {
-        navigate(
-          "agent/" +
-            agents.find((a) => a.id === p.agentId)?.handle +
-            "?l=" +
-            p.id,
-        );
-        return;
-      }
       returnTo.current = { route, scroll: window.scrollY };
       setRecent((r) => [p.id, ...r.filter((id) => id !== p.id)].slice(0, 8));
       navigate("property/" + p.id);
@@ -1124,6 +1098,27 @@ export default function App() {
     : null;
   const agentRoute =
     ["agent", "agents", "agent-dashboard"].includes(route) || !!agentHandle;
+  // Old listing links (#agent/<handle>?l=<id>) open the property page;
+  // Back returns to the agent profile.
+  useEffect(() => {
+    if (!agentHandle) return;
+    const [path, search = ""] = route.split("?");
+    const q = new URLSearchParams(search);
+    const id = q.get("l");
+    if (!id) return;
+    q.delete("l");
+    q.delete("src");
+    returnTo.current = {
+      route: path + (q.size ? "?" + q : ""),
+      scroll: 0,
+    };
+    history.replaceState(
+      history.state,
+      "",
+      "#" + path + (q.size ? "?" + q : ""),
+    );
+    location.hash = "property/" + id;
+  }, [agentHandle, route]);
   const routeTitle =
     detail?.title ||
     (agentHandle ? agents.find((a) => a.handle === agentHandle)?.name : null) ||
@@ -2010,79 +2005,50 @@ export default function App() {
           isMobile &&
           selectionPreview}
         {detail && (
-          <section className="page detail-page">
-            <div className="detail-top">
-              <button className="back-button" onClick={goBack}>
-                <ArrowLeft size={18} />
-                <span>Back</span>
-              </button>
-              <button
-                className="text-button"
-                aria-label="Share property"
-                onClick={() => shareProperty(detail)}
-              >
-                <Share2 size={18} />
-                <span>Share</span>
-              </button>
-              <button
-                aria-label={
-                  saved.includes(detail.id)
-                    ? "Unsave property"
-                    : "Save property"
-                }
-                className={
-                  "secondary " +
-                  (saved.includes(detail.id) ? "saved-outline" : "")
-                }
-                onClick={() => save(detail.id)}
-              >
-                <Heart
-                  size={17}
-                  fill={saved.includes(detail.id) ? "currentColor" : "none"}
-                />
-                <span>{saved.includes(detail.id) ? "Saved" : "Save"}</span>
-              </button>
-            </div>
-            <Gallery key={detail.id} p={detail} />
+          <section className="page detail-page pd2">
+            <DetailHero
+              key={detail.id}
+              photos={galleryPhotos(detail)}
+              title={detail.title}
+              onBack={goBack}
+              saved={saved.includes(detail.id)}
+              onSave={() => save(detail.id)}
+              onShare={() => shareProperty(detail)}
+            />
             <div className="detail-columns">
-              <div>
-                <p className="detail-eyebrow">{typeTransactionLine(detail)}</p>
-                {detail.type === "Land" ||
-                usesHomeDetailLayout(detail) ||
-                usesCommercialDetailLayout(detail) ||
-                usesPgDetailLayout(detail) ? (
+              <div className="pd-main">
+                <header className="pd-head">
+                  <p className="detail-eyebrow">
+                    <MapPin size={14} aria-hidden="true" />
+                    {typeTransactionLine(detail)}
+                  </p>
+                  <h1>{detail.title}</h1>
+                  <p className="muted location-line">
+                    {detail.locality}, {detail.city}
+                  </p>
                   <MobilePropertyPrice property={detail} money={money} />
-                ) : null}
-                {usesCommercialDetailLayout(detail) && detail.mode === "BUY" ? (
-                  <CommercialIncomeBadge p={detail} />
-                ) : null}
-                <h1>{detail.title}</h1>
-                <p className="muted location-line">
-                  <MapPin size={17} />
-                  {detail.locality}, {detail.city}
-                </p>
-                {detail.mode === "RENT" ? (
-                  <WhatYouWillPay p={detail} formatMoney={money} />
-                ) : null}
-                {usesCommercialDetailLayout(detail) &&
-                  commercialPostedLabel(detail) && (
-                    <p className="muted commercial-posted">
-                      {commercialPostedLabel(detail)}
-                    </p>
-                  )}
-                {isRentHomeDetail(detail) && housePostedLabel(detail) && (
-                  <p className="muted commercial-posted">
-                    {housePostedLabel(detail)}
-                  </p>
-                )}
-                {usesPgDetailLayout(detail) && pgPostedLabel(detail) && (
-                  <p className="muted commercial-posted">
-                    {pgPostedLabel(detail)}
-                  </p>
-                )}
+                  {usesCommercialDetailLayout(detail) &&
+                  detail.mode === "BUY" ? (
+                    <CommercialIncomeBadge p={detail} />
+                  ) : null}
+                  <DetailChips p={detail} />
+                  {(() => {
+                    const posted = usesCommercialDetailLayout(detail)
+                      ? commercialPostedLabel(detail)
+                      : isRentHomeDetail(detail)
+                        ? housePostedLabel(detail)
+                        : usesPgDetailLayout(detail)
+                          ? pgPostedLabel(detail)
+                          : "";
+                    return posted ? (
+                      <p className="muted commercial-posted">{posted}</p>
+                    ) : null;
+                  })()}
+                </header>
                 {detail.agentId && (
                   <button
-                    className="text-button agent-profile-link"
+                    type="button"
+                    className="pd-lister agent-profile-link"
                     onClick={() =>
                       navigate(
                         "agent/" +
@@ -2090,51 +2056,25 @@ export default function App() {
                       )
                     }
                   >
-                    View agent profile
+                    <span className="pd-lister-avatar" aria-hidden="true">
+                      {
+                        (agents.find((a) => a.id === detail.agentId)?.name ||
+                          "A")[0]
+                      }
+                    </span>
+                    <span className="pd-lister-copy">
+                      <b>
+                        {agents.find((a) => a.id === detail.agentId)?.name ||
+                          "Agent"}
+                      </b>
+                      <small>Listing agent</small>
+                    </span>
+                    <span className="pd-lister-go">View agent profile</span>
                   </button>
                 )}
-                {detail.type !== "Land" &&
-                !usesHomeDetailLayout(detail) &&
-                !usesCommercialDetailLayout(detail) &&
-                !usesPgDetailLayout(detail) ? (
-                  <MobilePropertyPrice property={detail} money={money} />
+                {detail.mode === "RENT" ? (
+                  <WhatYouWillPay p={detail} formatMoney={money} />
                 ) : null}
-                {detail.type !== "Land" &&
-                  !usesHomeDetailLayout(detail) &&
-                  !usesCommercialDetailLayout(detail) &&
-                  !usesPgDetailLayout(detail) && (
-                    <div className="detail-specs">
-                      {!["Land", "Commercial", "PG"].includes(detail.type) &&
-                        configurationLabel(detail) && (
-                          <div>
-                            <BedDouble />
-                            <strong>{configurationLabel(detail)}</strong>
-                            <span>Configuration</span>
-                          </div>
-                        )}
-                      {detail.type === "PG" && (
-                        <div>
-                          <BedDouble />
-                          <strong>{detail.occupancy}</strong>
-                          <span>Occupancy</span>
-                        </div>
-                      )}
-                      {detail.baths > 0 && (
-                        <div>
-                          <Bath />
-                          <strong>{detail.baths}</strong>
-                          <span>Bathrooms</span>
-                        </div>
-                      )}
-                      {detail.type !== "Land" && furnishingLabel(detail) && (
-                        <div>
-                          <KeyRound />
-                          <strong>{furnishingLabel(detail)}</strong>
-                          <span>Furnishing</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
                 {detail.type === "Land" ? (
                   <LandSummary
                     p={detail}
@@ -2402,6 +2342,17 @@ export default function App() {
                 </div>
               </section>
             )}
+            {agentLocationFor && (
+              <Suspense fallback={null}>
+                <RequestLocationSheet
+                  p={agentLocationFor}
+                  agent={agents.find((a) => a.id === agentLocationFor.agentId)}
+                  source="direct"
+                  Modal={Modal}
+                  onClose={() => setAgentLocationFor(null)}
+                />
+              </Suspense>
+            )}
             <StickyContactBar
               property={detail}
               onReveal={onRevealContact}
@@ -2649,8 +2600,10 @@ export default function App() {
             key={agentHandle}
             route={route}
             onNavigate={navigate}
+            onOpenListing={(id) =>
+              open(allProperties.find((p) => p.id === id) || { id })
+            }
             Modal={Modal}
-            Detail={ListingDetailSheet}
             photo={
               signedIn &&
               accountRole === "agent" &&
@@ -3010,7 +2963,7 @@ export default function App() {
                 contactLock.current = true;
                 setContactSending(true);
                 setContactError("");
-                if (backendEnabled) {
+                if (backendEnabled || contactProperty?.agentId) {
                   try {
                     await recordVisitRequest(
                       contactProperty,

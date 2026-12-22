@@ -274,7 +274,8 @@ test("location request, approval, buyer activity and site-visit decision reach b
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/#agent/ananya.rao?l=al1");
-  await expect(page.locator(".agent-detail")).toBeVisible();
+  await expect(page).toHaveURL(/#property\/al1$/);
+  await expect(page.locator(".detail-page")).toBeVisible();
   await page
     .getByRole("button", { name: "Request location", exact: true })
     .click();
@@ -291,16 +292,18 @@ test("location request, approval, buyer activity and site-visit decision reach b
   ).toBeVisible();
   await request.getByRole("button", { name: "Done" }).click();
   await expect(request).toHaveCount(0);
-  await page.getByRole("button", { name: "Site visit", exact: true }).click();
-  const visit = page.getByRole("dialog", { name: "Request site visit" });
-  await visit.getByLabel("Name", { exact: true }).fill("Audit buyer");
-  await visit.getByLabel("Indian mobile", { exact: true }).fill("9000000000");
-  await visit.getByRole("button", { name: "Save visit request" }).click();
-  await expect(visit).toHaveCount(0);
   await page
-    .getByRole("dialog", { name: "Kovai Palm Residences", exact: true })
-    .getByRole("button", { name: "Close dialog", exact: true })
+    .getByRole("button", { name: /Book site visit/i })
+    .first()
     .click();
+  const visit = page
+    .locator("form")
+    .filter({ has: page.locator("input[name=phone]") })
+    .last();
+  await visit.locator("input[name=name]").fill("Audit buyer");
+  await visit.locator("input[name=phone]").fill("9000000000");
+  await visit.locator("button.primary").last().click();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await openAgentDashboard(page);
   await page.getByRole("button", { name: "Approve", exact: true }).click();
@@ -315,9 +318,9 @@ test("location request, approval, buyer activity and site-visit decision reach b
     page.getByRole("status").filter({ hasText: "accepted" }).first(),
   ).toBeVisible();
   await shot(page, info, "activity");
-  await page.goto("/#agent/ananya.rao?l=al1");
+  await page.goto("/#property/al1");
   await expect(
-    page.getByRole("link", { name: "Get directions", exact: true }),
+    page.getByRole("link", { name: /Get directions/ }).first(),
   ).toBeVisible();
   await shot(page, info, "unlocked-detail");
   expect(errors).toEqual([]);
