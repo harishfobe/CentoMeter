@@ -10,6 +10,7 @@ import WhatsAppIcon from "./WhatsAppIcon";
 import WhatsAppLink from "./WhatsAppLink";
 import "../styles/property-card.css";
 import "../styles/heart.css";
+import ResultCard from "./ResultCard";
 import {
   landCardFooter,
   listingCardArea,
@@ -88,7 +89,7 @@ function CardContact({ p }) {
   );
 }
 
-function PropertyCard({
+function RowCard({
   p,
   saved,
   onSave,
@@ -202,6 +203,21 @@ function PropertyCard({
         </div>
       </div>
     </motion.article>
+  );
+}
+
+/** Results page and map list use the large ResultCard; other lists use the compact row. */
+function PropertyCard(props) {
+  return props.layout === "feature" ? (
+    <ResultCard
+      p={props.p}
+      saved={props.saved}
+      onSave={props.onSave}
+      onOpen={props.onOpen}
+      entrance={props.entrance}
+    />
+  ) : (
+    <RowCard {...props} />
   );
 }
 
