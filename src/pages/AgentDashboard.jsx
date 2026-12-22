@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import AgentAvatar from "../components/agent/AgentAvatar";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -35,7 +36,6 @@ import AgentDetailsSheet from "../components/agent/AgentDetailsSheet";
 import { accessStatus } from "../lib/locationAccess";
 import { agents, listings, mergeListings, responseLabel } from "../lib/agents";
 import { money } from "../PropertyModel";
-import { publicAsset } from "../lib/publicAsset";
 
 const TABS = ["Requests", "Listings", "Link & insights"];
 const REQUEST_STATUSES = [
@@ -262,12 +262,7 @@ export default function AgentDashboard({
       </div>
 
       <header className="ad2-id">
-        <img
-          src={publicAsset(profile?.photo || a.avatar)}
-          alt=""
-          width="56"
-          height="56"
-        />
+        <AgentAvatar agent={a} src={profile?.photo || a.avatar} size={56} />
         <div>
           <div className="ad2-name">
             <h1>{a.name}</h1>

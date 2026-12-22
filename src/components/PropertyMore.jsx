@@ -11,6 +11,7 @@ import {
   rates,
 } from "../lib/listingSummary";
 import HomeAgentCard from "./HomeAgentCard";
+import AgentAvatar from "./agent/AgentAvatar";
 import "../styles/home-agents.css";
 import "../styles/heart.css";
 
@@ -30,19 +31,7 @@ export function ListedBy({ p, agent, onAgent }) {
         className="pd-lister agent-profile-link"
         onClick={() => onAgent(agent)}
       >
-        {agent.avatar ? (
-          <img
-            className="pd-lister-avatar"
-            src={publicAsset(agent.avatar)}
-            width="40"
-            height="40"
-            alt=""
-          />
-        ) : (
-          <span className="pd-lister-avatar" aria-hidden="true">
-            {agent.name?.[0] || "A"}
-          </span>
-        )}
+        <AgentAvatar agent={agent} size={40} className="pd-lister-avatar" />
         <span className="pd-lister-copy">
           <small>Listed by agent</small>
           <b>

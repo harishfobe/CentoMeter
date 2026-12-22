@@ -1,4 +1,5 @@
 import { useCardEntrance } from "../../lib/agentMotion";
+import AgentAvatar from "./AgentAvatar";
 import { BadgeCheck, ArrowRight, UserPlus, UserCheck } from "lucide-react";
 import React, { memo, useMemo, useCallback } from "react";
 import { responseLabel, activeListings } from "../../lib/agents";
@@ -24,7 +25,7 @@ function AgentCard({ agent: a, items, onNavigate }) {
     <article ref={entrance} className="agent-card av-card" data-agent-id={a.id}>
       <div className="av-top">
         <span className="av-avatar">
-          <img width="56" height="56" src={publicAsset(a.avatar)} alt="" />
+          <AgentAvatar agent={a} size={56} />
         </span>
         <div className="av-id">
           <h2>

@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo } from "react";
+import AgentAvatar from "./agent/AgentAvatar";
 import { BadgeCheck, UserCheck, UserPlus } from "lucide-react";
 import { activeListings, responseLabel } from "../lib/agents";
 import { toggleStore, useAgentSelector } from "../lib/agentStore";
-import { publicAsset } from "../lib/publicAsset";
 
 /** Compact agent card for the Home "Featured local agents" carousel. */
 export default function HomeAgentCard({ agent: a, items, onNavigate }) {
@@ -17,13 +17,7 @@ export default function HomeAgentCard({ agent: a, items, onNavigate }) {
   return (
     <article className="agent-card ha-card" data-agent-id={a.id}>
       <div className="ha-top">
-        <img
-          className="ha-avatar"
-          width="52"
-          height="52"
-          src={publicAsset(a.avatar)}
-          alt=""
-        />
+        <AgentAvatar agent={a} size={52} className="ha-avatar" />
         <button
           type="button"
           className="ha-follow"

@@ -1,4 +1,5 @@
 import WhatsAppLink from "../WhatsAppLink";
+import AgentAvatar from "./AgentAvatar";
 import React from "react";
 import {
   BadgeCheck,
@@ -15,7 +16,6 @@ import { responseLabel } from "../../lib/agents";
 import StatsRow from "./StatsRow";
 import { notifyAgent, toggleStore, useAgentStore } from "../../lib/agentStore";
 import { openExternal } from "../../lib/externalLink";
-import { publicAsset } from "../../lib/publicAsset";
 
 function ContactButton({ agent }) {
   const number = agent.phone || agent.whatsapp || "";
@@ -62,7 +62,7 @@ export default function AgentHeader({ agent: a, count, onShare }) {
       <div className="av-hero-body">
         <div className="av-hero-top">
           <span className="av-avatar lg">
-            <img src={publicAsset(a.avatar)} alt="" width="84" height="84" />
+            <AgentAvatar agent={a} size={84} />
           </span>
           <button
             type="button"

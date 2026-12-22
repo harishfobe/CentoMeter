@@ -155,6 +155,7 @@ import {
   galleryPhotos,
 } from "./Discovery";
 import DetailHero, { DetailChips } from "./components/DetailHero";
+import { saveAgentDetails } from "./lib/agentProfile";
 import { SiteVisitForm, SiteVisitSent } from "./components/SiteVisit";
 import {
   ActivityEmpty,
@@ -802,6 +803,23 @@ export default function App() {
       mapListToggle.current.style.transform = "";
   }, [mapList, route]);
   const notify = (s) => setToast(s);
+  // An agent's profile photo is also their picture on the agents pages.
+  const syncAgentPhoto = (photo) => {
+    if (accountRole !== "agent") return;
+    const mine =
+      myAgent ||
+      agents.find(
+        (a) =>
+          a.name.toLowerCase() ===
+          String(profile.name || "")
+            .trim()
+            .toLowerCase(),
+      );
+    if (!mine) return;
+    saveAgentDetails(mine, { avatar: photo }).catch((error) =>
+      notify(error?.message || "Could not update your agent picture"),
+    );
+  };
   // Share the saved shortlist as a list of links.
   const shareSaved = async () => {
     const items = allProperties.filter((p) => saved.includes(p.id));
@@ -2808,6 +2826,7 @@ export default function App() {
                       return;
                     }
                     setProfile((current) => ({ ...current, photo: "" }));
+                    syncAgentPhoto("");
                     return;
                   }
                   if (!String(file.type || "").startsWith("image/")) {
@@ -2818,6 +2837,7 @@ export default function App() {
                     const local = await readProfilePhoto(file);
                     const photo = await backend.savePhoto(local);
                     setProfile((current) => ({ ...current, photo }));
+                    syncAgentPhoto(photo);
                     notify("Profile photo updated");
                   } catch (error) {
                     notify(

@@ -902,6 +902,7 @@ export async function updateAgentProfile(id, patch) {
   if ("specialties" in patch) row.specialties = patch.specialties;
   if ("experienceYears" in patch) row.experience_years = patch.experienceYears;
   if ("bio" in patch) row.bio = patch.bio;
+  if ("avatar" in patch) row.avatar_url = patch.avatar || null;
   if ("whatsapp" in patch) row.whatsapp = patch.whatsapp || null;
   return agentFromRow(
     must(
