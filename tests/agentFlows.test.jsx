@@ -75,7 +75,7 @@ it("submits a validated visit, delivers it to dashboard, and shows the decision 
   fireEvent.change(screen.getByLabelText("Name"), {
     target: { value: "Test buyer" },
   });
-  fireEvent.change(screen.getByLabelText("Indian mobile"), {
+  fireEvent.change(screen.getByLabelText("Phone number"), {
     target: { value: "+91 90000 00000" },
   });
   fireEvent.click(screen.getByText("Save visit request"));

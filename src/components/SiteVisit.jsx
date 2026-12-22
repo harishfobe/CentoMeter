@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import PhoneInput from "./PhoneInput";
 import {
   CalendarDays,
   CheckCircle2,
@@ -174,18 +175,7 @@ export function SiteVisitForm({
           </label>
           <label>
             Phone / WhatsApp
-            <span className="sv-phone">
-              <span aria-hidden="true">+91</span>
-              <input
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                required
-                autoComplete="tel"
-                placeholder="10-digit mobile number"
-                onChange={onClearError}
-              />
-            </span>
+            <PhoneInput name="phone" required onChange={onClearError} />
           </label>
           <label>
             <span className="sv-label-text">

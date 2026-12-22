@@ -104,7 +104,7 @@ export function notifyAgent(message) {
 export function requestVisit(p, buyer, date, extra) {
   const phone = indianMobile(buyer?.phone);
   if (!buyer?.name?.trim() || !phone || !/^\d{4}-\d{2}-\d{2}$/.test(date || ""))
-    throw Error("Enter your name, a valid Indian mobile and a visit date.");
+    throw Error("Enter your name, a valid phone number and a visit date.");
   if (!p?.id) throw Error("Choose a listing before requesting a visit.");
   if (backendEnabled)
     return remote
@@ -211,7 +211,7 @@ export function requestLocation(p, buyer, source = "direct") {
   const phone = indianMobile(buyer?.phone);
   if (error) throw Error(error);
   if (!buyer?.name?.trim() || !phone || !buyer?.consent)
-    throw Error("Enter your name, a valid Indian mobile and consent.");
+    throw Error("Enter your name, a valid phone number and consent.");
   if (!p?.id) throw Error("Choose a listing before requesting its location.");
   if (backendEnabled)
     return remote

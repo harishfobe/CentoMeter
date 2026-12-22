@@ -81,7 +81,7 @@ export async function signInWithEmail(email, password) {
 
 export async function sendPhoneCode(phone, { role, name } = {}) {
   const mobile = indianMobile(phone);
-  if (!mobile) throw new Error("Enter a valid 10-digit Indian mobile number.");
+  if (!mobile) throw new Error("Enter a valid 10-digit phone number.");
   must(
     await supabase.auth.signInWithOtp({
       phone: "+91" + mobile,

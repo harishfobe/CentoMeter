@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import PhoneInput from "../PhoneInput";
 import { requestLocation, notifyAgent } from "../../lib/agentStore";
 import { responseLabel } from "../../lib/agents";
 export default function RequestLocationSheet({
@@ -70,15 +71,8 @@ export default function RequestLocationSheet({
             <input name="name" required autoComplete="name" maxLength="80" />
           </label>
           <label>
-            Indian mobile
-            <input
-              name="phone"
-              required
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="+91 mobile number"
-            />
+            Phone number
+            <PhoneInput name="phone" required />
           </label>
           <label>
             Message (optional)

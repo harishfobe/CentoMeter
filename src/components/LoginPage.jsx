@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { phoneDigits } from "./PhoneInput";
 import { Eye, EyeOff, Lock, Mail, Smartphone, User } from "lucide-react";
 import { indianMobile } from "../PropertyModel";
 import { publicAsset } from "../lib/publicAsset";
@@ -170,7 +171,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
       return;
     }
     if ((creating || phoneSignIn) && !mobile) {
-      setError("Enter a valid 10-digit Indian mobile number.");
+      setError("Enter a valid 10-digit phone number.");
       return;
     }
     if (usesPassword && password.length < 8) {
@@ -274,11 +275,11 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
       type="tel"
       autoComplete="tel"
       inputMode="tel"
-      maxLength={14}
+      maxLength={16}
       value={phone}
       icon={<Smartphone size={18} aria-hidden="true" />}
       prefix={<span className="login-prefix">+91</span>}
-      onChange={(event) => setPhone(event.target.value)}
+      onChange={(event) => setPhone(phoneDigits(event.target.value))}
     />
   );
 

@@ -1,4 +1,5 @@
 import { ArrowUpRight, Copy, FileImage, MapPin, Play } from "lucide-react";
+import PhoneInput from "../PhoneInput";
 import { backendEnabled } from "../../lib/supabase";
 import { reportListing } from "../../lib/backend";
 import CopyButton from "../CopyButton";
@@ -825,14 +826,8 @@ export default function ListingDetailSheet({
               <input name="name" required autoComplete="name" maxLength="80" />
             </label>
             <label>
-              Indian mobile
-              <input
-                name="phone"
-                required
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-              />
+              Phone number
+              <PhoneInput name="phone" required />
             </label>
             {visitError && <p role="alert">{visitError}</p>}
             <label>

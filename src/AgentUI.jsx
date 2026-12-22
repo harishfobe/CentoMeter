@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import PhoneInput from "./components/PhoneInput";
 import { LockKeyhole } from "lucide-react";
 import { indianMobile } from "./PropertyModel";
 import {
@@ -98,7 +99,7 @@ export function LocationRequestForm({ p, profile, onSubmit }) {
         if (sending) return;
         const mobile = indianMobile(phone);
         if (!name.trim() || !mobile) {
-          setError("Enter your name and a valid Indian mobile number.");
+          setError("Enter your name and a valid phone number.");
           return;
         }
         setSending(true);
@@ -119,15 +120,11 @@ export function LocationRequestForm({ p, profile, onSubmit }) {
       </label>
       <label>
         Phone
-        <input
+        <PhoneInput
           name="phone"
           required
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="+91 mobile number"
         />
       </label>
       {error && (

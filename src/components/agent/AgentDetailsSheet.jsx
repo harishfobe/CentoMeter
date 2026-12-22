@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import PhoneInput from "../PhoneInput";
 import { LocateFixed, Minus, Plus, Search, X } from "lucide-react";
 import { cities, cityNames } from "../../data/cities";
 import { agents, listings } from "../../lib/agents";
@@ -339,20 +340,14 @@ export default function AgentDetailsSheet({ agent, Modal, onClose }) {
 
         <section>
           <h3>WhatsApp number</h3>
-          <label className="adx-phone">
-            <span aria-hidden="true">+91</span>
-            <input
-              type="tel"
-              inputMode="tel"
-              aria-label="WhatsApp number"
-              placeholder="10-digit mobile number"
-              value={whatsapp}
-              onChange={(e) => {
-                setWhatsapp(e.target.value);
-                setError("");
-              }}
-            />
-          </label>
+          <PhoneInput
+            aria-label="WhatsApp number"
+            value={whatsapp}
+            onChange={(e) => {
+              setWhatsapp(e.target.value);
+              setError("");
+            }}
+          />
         </section>
 
         <div className="adx-bar">

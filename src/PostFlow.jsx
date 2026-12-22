@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, lazy, Suspense } from "react";
+import PhoneInput from "./components/PhoneInput";
 import {
   ArrowLeft,
   X,
@@ -378,7 +379,7 @@ export default function PostFlow({
         found.contactName = "Enter the contact name.";
       if (!indianMobile(data.contactPhone))
         found.contactPhone =
-          "Enter a valid 10-digit Indian mobile number starting with 6–9.";
+          "Enter a valid 10-digit phone number starting with 6–9.";
       if (data.whatsapp && !indianMobile(data.whatsapp))
         found.whatsapp =
           "Enter a valid WhatsApp mobile number or leave it blank.";
@@ -511,7 +512,18 @@ export default function PostFlow({
           {label}
           {optional && <small>Optional</small>}
         </span>
-        {suffix ? (
+        {type === "tel" ? (
+          <PhoneInput
+            id={`post-${key}`}
+            aria-label={label}
+            name={key}
+            value={data[key] ?? ""}
+            placeholder={placeholder}
+            aria-invalid={!!errors[key]}
+            aria-describedby={errors[key] ? `post-${key}-error` : undefined}
+            onChange={(e) => set(key, e.target.value)}
+          />
+        ) : suffix ? (
           <div className="area-box">
             {control}
             {suffix}
@@ -1211,7 +1223,7 @@ export default function PostFlow({
                     })}
                     {field("contactPhone", "Phone number", {
                       type: "tel",
-                      placeholder: "10-digit Indian mobile",
+                      placeholder: "10-digit mobile number",
                     })}
                     {field("whatsapp", "WhatsApp number", {
                       type: "tel",

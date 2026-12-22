@@ -284,7 +284,7 @@ test("location request, approval, buyer activity and site-visit decision reach b
     exact: true,
   });
   await request.getByLabel("Name", { exact: true }).fill("Audit buyer");
-  await request.getByLabel("Indian mobile", { exact: true }).fill("9000000000");
+  await request.getByLabel("Phone number", { exact: true }).fill("9000000000");
   await request.getByRole("checkbox").check();
   await request.getByRole("button", { name: "Send request" }).click();
   await expect(

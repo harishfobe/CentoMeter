@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { formatPhone } from "../components/PhoneInput";
 import AgentAvatar from "../components/agent/AgentAvatar";
 import {
   ArrowLeft,
@@ -458,7 +459,7 @@ export default function AgentDashboard({
                     {(buyerText(v.buyer, "name") || "B")[0]}
                   </i>
                   {buyerText(v.buyer, "name") || "Buyer"} ·{" "}
-                  {buyerText(v.buyer, "phone") || "No phone"}
+                  {formatPhone(buyerText(v.buyer, "phone")) || "No phone"}
                 </p>
                 <ul className="ad2-tags">
                   <li>
@@ -520,8 +521,10 @@ export default function AgentDashboard({
                   </i>
                   {buyerText(r.buyer, "name") || "Buyer"} ·{" "}
                   {status === "approved"
-                    ? buyerText(r.buyer, "phone") || "No phone"
-                    : "••••••" + buyerText(r.buyer, "phone").slice(-4)}
+                    ? formatPhone(buyerText(r.buyer, "phone")) || "No phone"
+                    : formatPhone(
+                        "••••••" + buyerText(r.buyer, "phone").slice(-4),
+                      )}
                 </p>
                 <ul className="ad2-tags">
                   <li>

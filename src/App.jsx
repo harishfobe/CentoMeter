@@ -156,6 +156,7 @@ import {
 } from "./Discovery";
 import DetailHero, { DetailChips } from "./components/DetailHero";
 import { saveAgentDetails } from "./lib/agentProfile";
+import PhoneInput, { formatPhone } from "./components/PhoneInput";
 import { SiteVisitForm, SiteVisitSent } from "./components/SiteVisit";
 import {
   ActivityEmpty,
@@ -2875,7 +2876,7 @@ export default function App() {
                 {profile.phone ? (
                   <p className="profile-phone">
                     <Phone size={14} aria-hidden="true" />
-                    {profile.phone}
+                    {formatPhone(profile.phone)}
                   </p>
                 ) : (
                   <button
@@ -3191,7 +3192,7 @@ export default function App() {
                 }
                 if (!indianMobile(f.get("phone"))) {
                   setContactError(
-                    "Enter a valid 10-digit Indian mobile number starting with 6–9.",
+                    "Enter a valid 10-digit phone number starting with 6–9.",
                   );
                   return;
                 }
@@ -3263,7 +3264,7 @@ export default function App() {
               };
               if (backendEnabled) {
                 if (next.phone && !indianMobile(next.phone)) {
-                  notify("Enter a valid 10-digit Indian mobile number.");
+                  notify("Enter a valid 10-digit phone number.");
                   return;
                 }
                 try {
@@ -3312,7 +3313,7 @@ export default function App() {
             </label>
             <label>
               Phone number
-              <input name="phone" type="tel" defaultValue={profile.phone} />
+              <PhoneInput name="phone" defaultValue={profile.phone} />
             </label>
             {!backendEnabled && (
               <p className="fine-print">No account is created.</p>
