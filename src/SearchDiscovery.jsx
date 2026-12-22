@@ -1164,9 +1164,7 @@ export default function SearchDiscovery({
           disabled={Boolean(f.min && f.max && Number(f.min) > Number(f.max))}
           onClick={apply}
         >
-          {results.length
-            ? `Show ${results.length} ${results.length === 1 ? "property" : "properties"}`
-            : "Show properties"}
+          Show properties
         </button>
       </footer>
     </section>
