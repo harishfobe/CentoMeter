@@ -157,6 +157,14 @@ import {
 import DetailHero, { DetailChips } from "./components/DetailHero";
 import { SiteVisitForm, SiteVisitSent } from "./components/SiteVisit";
 import {
+  ActivityEmpty,
+  CompareBar,
+  ComparePick,
+  CompareTable,
+  SavedToolbar,
+  sortSaved,
+} from "./components/ActivityExtras";
+import {
   ListedBy,
   SimilarAgents,
   SimilarProperties,
@@ -462,6 +470,9 @@ export default function App() {
   };
   const [agentLocationFor, setAgentLocationFor] = useState(null);
   const [lastVisit, setLastVisit] = useState(null);
+  const [savedSort, setSavedSort] = useState("recent");
+  const [comparing, setComparing] = useState(false);
+  const [compareIds, setCompareIds] = useState([]);
   const returnTo = useRef({ route: "home", scroll: 0 });
   const restoreScroll = useRef(null);
   const mapViewport = useRef(null);
@@ -791,6 +802,25 @@ export default function App() {
       mapListToggle.current.style.transform = "";
   }, [mapList, route]);
   const notify = (s) => setToast(s);
+  // Share the saved shortlist as a list of links.
+  const shareSaved = async () => {
+    const items = allProperties.filter((p) => saved.includes(p.id));
+    if (!items.length) return;
+    const base = location.href.split("#")[0];
+    const text = items
+      .map((p) => `${p.title} (${money(p.price)}): ${base}#property/${p.id}`)
+      .join("\n");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "My CentoMeter shortlist", text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      notify("Shortlist copied");
+    } catch (error) {
+      if (error?.name !== "AbortError") notify("Could not share the shortlist");
+    }
+  };
   const savedRef = useRef(saved);
   savedRef.current = saved;
   const save = useCallback((id) => {
@@ -2415,40 +2445,50 @@ export default function App() {
           />
         )}
         {route === "saved" && (
-          <section className="page activity-page">
+          <section className="page activity-page ac2">
+            <header className="ac-head">
+              <h1>Activity</h1>
+              <p>Everything you saved, viewed and asked about.</p>
+            </header>
             <div
-              className="activity-tabs"
+              className="activity-tabs ac-tabs"
               role="tablist"
               aria-label="Property activity"
             >
               {[
-                ["saved", "Saved properties", Heart, saved.length],
-                ["seen", "Seen properties", Eye, recent.length],
+                ["saved", "Saved", "Saved properties", Heart, saved.length],
+                ["seen", "Viewed", "Seen properties", Eye, recent.length],
                 [
                   "contacted",
+                  "Contacted",
                   "Contacted properties",
                   Phone,
                   contactedProperties.length,
                 ],
                 [
                   "locations",
+                  "Requests",
                   "Requests & visits",
                   MapPin,
                   locationRequests.length +
                     agentState.visits.filter((v) => v.viewerId === viewerId)
                       .length,
                 ],
-              ].map(([key, label, Icon, count]) => (
+              ].map(([key, short, label, Icon, count]) => (
                 <button
                   key={key}
                   id={`activity-tab-${key}`}
                   type="button"
                   role="tab"
+                  aria-label={`${label}, ${count}`}
                   aria-selected={activityTab === key}
                   aria-controls={`activity-panel-${key}`}
                   tabIndex={activityTab === key ? 0 : -1}
                   className={activityTab === key ? "active" : ""}
-                  onClick={() => setActivityTab(key)}
+                  onClick={() => {
+                    setActivityTab(key);
+                    setComparing(false);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                       e.preventDefault();
@@ -2465,11 +2505,9 @@ export default function App() {
                     }
                   }}
                 >
-                  <span className="activity-tab-icon">
-                    <Icon size={20} />
-                  </span>
-                  <span className="activity-tab-label">{label}</span>
-                  <span className="activity-tab-count">{count}</span>
+                  <Icon size={18} aria-hidden="true" />
+                  <strong>{count}</strong>
+                  <span>{short}</span>
                 </button>
               ))}
             </div>
@@ -2482,64 +2520,115 @@ export default function App() {
               {activityTab === "saved" && (
                 <>
                   <AgentSaved onNavigate={navigate} />
-                  <div
-                    className="saved-collection-pills"
-                    aria-label="Saved lists"
-                  >
-                    {[
-                      "All saved",
-                      ...new Set(Object.values(collections).filter(Boolean)),
-                    ].map((name) => (
-                      <button
-                        type="button"
-                        key={name}
-                        aria-pressed={collection === name}
-                        onClick={() => setCollection(name)}
-                      >
-                        {name}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="saved-grid">
-                    {allProperties
-                      .filter(
-                        (p) =>
-                          saved.includes(p.id) &&
-                          (collection === "All saved" ||
-                            collections[p.id] === collection),
-                      )
-                      .map((p) => (
-                        <div key={p.id}>
-                          {renderCard(p)}
-                          {notes[p.id] && (
-                            <p className="saved-note">{notes[p.id]}</p>
-                          )}
-                          <button
-                            className="text-button"
-                            onClick={() => {
-                              setCollectionTarget(p.id);
-                              setModal("collection");
-                            }}
-                          >
-                            {collections[p.id] || "Add to a list"} · Notes
-                          </button>
+                  {saved.length ? (
+                    <>
+                      {Object.values(collections).some(Boolean) && (
+                        <div
+                          className="saved-collection-pills"
+                          aria-label="Saved lists"
+                        >
+                          {[
+                            "All saved",
+                            ...new Set(
+                              Object.values(collections).filter(Boolean),
+                            ),
+                          ].map((name) => (
+                            <button
+                              type="button"
+                              key={name}
+                              aria-pressed={collection === name}
+                              onClick={() => setCollection(name)}
+                            >
+                              {name}
+                            </button>
+                          ))}
                         </div>
-                      ))}
-                  </div>
-                  {collection !== "All saved" &&
-                    !allProperties.some(
-                      (p) =>
-                        saved.includes(p.id) &&
-                        collections[p.id] === collection,
-                    ) && (
-                      <p className="muted">No saved properties in this list.</p>
-                    )}
-                  {!saved.length && (
-                    <Empty
+                      )}
+                      <SavedToolbar
+                        sort={savedSort}
+                        onSort={setSavedSort}
+                        comparing={comparing}
+                        count={saved.length}
+                        onCompare={() => {
+                          setComparing((on) => !on);
+                          setCompareIds([]);
+                        }}
+                        onShare={() => shareSaved()}
+                      />
+                      <div className="saved-grid ac-list">
+                        {sortSaved(
+                          allProperties.filter(
+                            (p) =>
+                              saved.includes(p.id) &&
+                              (collection === "All saved" ||
+                                collections[p.id] === collection),
+                          ),
+                          saved,
+                          savedSort,
+                        ).map((p) => (
+                          <div
+                            key={p.id}
+                            className={
+                              "ac-item" +
+                              (compareIds.includes(p.id) ? " is-picked" : "")
+                            }
+                          >
+                            {renderCard(p)}
+                            {notes[p.id] && (
+                              <p className="saved-note">{notes[p.id]}</p>
+                            )}
+                            <div className="ac-item-foot">
+                              <button
+                                className="text-button"
+                                onClick={() => {
+                                  setCollectionTarget(p.id);
+                                  setModal("collection");
+                                }}
+                              >
+                                {collections[p.id] || "Add to a list"} · Notes
+                              </button>
+                              {comparing && (
+                                <ComparePick
+                                  on={compareIds.includes(p.id)}
+                                  disabled={compareIds.length >= 3}
+                                  title={p.title}
+                                  onToggle={() =>
+                                    setCompareIds((ids) =>
+                                      ids.includes(p.id)
+                                        ? ids.filter((x) => x !== p.id)
+                                        : [...ids, p.id].slice(0, 3),
+                                    )
+                                  }
+                                />
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {collection !== "All saved" &&
+                        !allProperties.some(
+                          (p) =>
+                            saved.includes(p.id) &&
+                            collections[p.id] === collection,
+                        ) && (
+                          <p className="muted">
+                            No saved properties in this list.
+                          </p>
+                        )}
+                      {comparing && (
+                        <CompareBar
+                          count={compareIds.length}
+                          onOpen={() => setModal("compare")}
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <ActivityEmpty
+                      icon={Heart}
                       title="Make room for your favourites"
-                      description="Tap the heart on any property to keep it here."
-                      action="Explore properties"
-                      onAction={() => navigate("home")}
+                      text="Tap the heart on any property to keep it here, then compare and share your shortlist."
+                      onBrowse={() => navigate("results")}
+                      onMap={openMap}
                     />
                   )}
                 </>
@@ -2547,18 +2636,37 @@ export default function App() {
               {activityTab === "seen" && (
                 <>
                   {recent.length ? (
-                    <div className="saved-grid">
-                      {recent
-                        .map((id) => allProperties.find((p) => p.id === id))
-                        .filter(Boolean)
-                        .map((p) => renderCard(p))}
-                    </div>
+                    <>
+                      <div className="ac-tools">
+                        <p className="ac-tools-note">
+                          Last {recent.length} properties you opened
+                        </p>
+                        <span className="ac-tools-gap" />
+                        <button
+                          type="button"
+                          className="ac-tool"
+                          onClick={() => {
+                            setRecent([]);
+                            notify("Viewing history cleared");
+                          }}
+                        >
+                          Clear history
+                        </button>
+                      </div>
+                      <div className="saved-grid ac-list">
+                        {recent
+                          .map((id) => allProperties.find((p) => p.id === id))
+                          .filter(Boolean)
+                          .map((p) => renderCard(p))}
+                      </div>
+                    </>
                   ) : (
-                    <Empty
+                    <ActivityEmpty
+                      icon={Eye}
                       title="No recently viewed properties"
-                      description="Properties you open while exploring will appear here."
-                      action="Explore properties"
-                      onAction={() => navigate("home")}
+                      text="Properties you open while exploring will appear here."
+                      onBrowse={() => navigate("results")}
+                      onMap={openMap}
                     />
                   )}
                 </>
@@ -3214,6 +3322,19 @@ export default function App() {
           >
             Save preferences
           </button>
+        </Modal>
+      )}
+      {modal === "compare" && (
+        <Modal title="Compare properties" onClose={() => setModal(null)}>
+          <CompareTable
+            items={compareIds
+              .map((id) => allProperties.find((p) => p.id === id))
+              .filter(Boolean)}
+            onOpen={(p) => {
+              setModal(null);
+              open(p);
+            }}
+          />
         </Modal>
       )}
       {modal === "drafts" && (
