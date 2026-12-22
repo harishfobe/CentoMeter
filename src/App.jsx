@@ -109,7 +109,7 @@ import {
   propertyHotspots,
 } from "./PropertyContact";
 import PropertyTypes, { typeLabel } from "./PropertyTypes";
-import { MobilePropertyPrice, StickyContactBar } from "./MobileUI";
+import { DetailPrice, StickyContactBar } from "./MobileUI";
 import { Wordmark, SelectedPropertySheet, PriceCaption } from "./MinimalUI";
 import SearchDiscovery from "./SearchDiscovery";
 import { developerFor } from "./SearchSuggestions";
@@ -2047,14 +2047,14 @@ export default function App() {
               <div className="pd-main">
                 <header className="pd-head">
                   <p className="detail-eyebrow">
-                    <MapPin size={14} aria-hidden="true" />
                     {typeTransactionLine(detail)}
                   </p>
                   <h1>{detail.title}</h1>
                   <p className="muted location-line">
+                    <MapPin size={15} aria-hidden="true" />
                     {detail.locality}, {detail.city}
                   </p>
-                  <MobilePropertyPrice property={detail} money={money} />
+                  <DetailPrice property={detail} money={money} />
                   {usesCommercialDetailLayout(detail) &&
                   detail.mode === "BUY" ? (
                     <CommercialIncomeBadge p={detail} />

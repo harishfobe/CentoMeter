@@ -221,7 +221,8 @@ export function StickyContactBar({
 }) {
   if (!property) return null;
   const contact = resolveListingContact(property, agent);
-  const locked = onReveal && contact.whatsappNumber == null && !contact.callHref;
+  const locked =
+    onReveal && contact.whatsappNumber == null && !contact.callHref;
   const status = contactStatus(contact);
   return (
     <div
@@ -292,6 +293,41 @@ export function StickyContactBar({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Property page price panel: amount, a Negotiable pill and the rates. */
+export function DetailPrice({ property: p, money }) {
+  if (p.mode !== "BUY")
+    return (
+      <div className="pd-price pd-price-rent">
+        <MobilePropertyPrice property={p} money={money} />
+      </div>
+    );
+  const meta =
+    p.type === "Land"
+      ? landBuyPriceMeta(p)
+      : usesCommercialDetailLayout(p)
+        ? commercialBuyPriceMeta(p)
+        : houseBuyPriceMeta(p);
+  const rates = [
+    meta.perSqft ? meta.perSqft.replace(" / sqft", " / sq ft") : null,
+    meta.perCent ? `${money(meta.perCent)} / cent` : null,
+  ].filter(Boolean);
+  return (
+    <div className="pd-price">
+      <div className="pd-price-top">
+        <strong>{money(p.price)}</strong>
+        {meta.negotiable ? <span className="pd-nego">Negotiable</span> : null}
+      </div>
+      {rates.length > 0 && (
+        <p className="pd-rates">
+          {rates.map((r) => (
+            <span key={r}>{r}</span>
+          ))}
+        </p>
+      )}
     </div>
   );
 }

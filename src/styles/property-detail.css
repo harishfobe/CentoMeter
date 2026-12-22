@@ -1365,3 +1365,55 @@
 .pd2.pd2 .location-gate.lg2 .primary:disabled {
   background: #fdba74;
 }
+
+/* ---------- Title, place and price panel ---------- */
+.pd2.pd2 .pd-head .location-line svg {
+  flex: none;
+  color: var(--pd-o);
+}
+.pd2.pd2 .pd-head .pd-price {
+  align-self: stretch;
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f6f6f7;
+}
+.pd2 .pd-price-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pd2.pd2 .pd-price-top strong {
+  color: var(--pd-ink);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.pd2 .pd-nego {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fff1e6;
+  color: var(--pd-o);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.pd2.pd2 .pd-rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 8px 0 0;
+  color: var(--pd-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.pd2 .pd-rates span + span::before {
+  content: "·";
+  margin: 0 8px;
+  color: #b8b2ab;
+}
+.pd2.pd2 .pd-head .pd-price-rent .mobile-price-block {
+  margin: 0;
+}
