@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Bookmark,
   BookmarkCheck,
@@ -188,6 +189,13 @@ export function QuickFilterBar({
   inline = false,
 }) {
   const [popup, setPopup] = useState(null);
+  // On the map the chip row sits inside the top bar, which clips its sheets,
+  // so they render at the map page level instead.
+  const anchor = useRef(null);
+  const [host, setHost] = useState(null);
+  useEffect(() => {
+    if (!inline) setHost(anchor.current?.closest(".map-explorer") || null);
+  }, [inline]);
   const budget = activeBudget(filters, mode);
   const showBeds = !["Land", "Commercial", "PG"].includes(filters.type);
   const showFacing = FACING_TYPES.includes(filters.type);
@@ -393,8 +401,9 @@ export function QuickFilterBar({
   if (!inline)
     return (
       <>
+        <span ref={anchor} hidden />
         {bar}
-        {sheets}
+        {host ? createPortal(sheets, host) : sheets}
       </>
     );
   return (
