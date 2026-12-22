@@ -208,14 +208,19 @@
 }
 
 /* Price pins (orange tags) and price groups */
-.map-explorer .leaflet-container .price-marker {
+:is(.map-explorer, .home-discovery-layout .map-stage)
+  .leaflet-container
+  .price-marker {
   display: flex;
   align-items: flex-end;
   min-height: 0;
   animation: none;
 }
 /* Scoped !important: the shared pin styles elsewhere are white pills. */
-.map-explorer .leaflet-container .price-marker > span {
+:is(.map-explorer, .home-discovery-layout .map-stage)
+  .leaflet-container
+  .price-marker
+  > span {
   --pin: var(--mx-o);
   position: relative;
   left: 50%;
@@ -233,7 +238,10 @@
   transform: translateX(-50%) !important;
   transform-origin: 50% 100%;
 }
-.map-explorer .leaflet-container .price-marker > span::after {
+:is(.map-explorer, .home-discovery-layout .map-stage)
+  .leaflet-container
+  .price-marker
+  > span::after {
   content: "";
   display: block !important;
   position: absolute;
@@ -248,11 +256,17 @@
   border-bottom: 0;
   transform: none;
 }
-.map-explorer .leaflet-container .price-marker.selected > span {
+:is(.map-explorer, .home-discovery-layout .map-stage)
+  .leaflet-container
+  .price-marker.selected
+  > span {
   --pin: var(--mx-ink);
   transform: translateX(-50%) scale(1.12) !important;
 }
-.map-explorer .leaflet-container .price-marker.seen:not(.selected) > span {
+:is(.map-explorer, .home-discovery-layout .map-stage)
+  .leaflet-container
+  .price-marker.seen:not(.selected)
+  > span {
   --pin: #a2948a;
 }
 .price-cluster {
@@ -976,4 +990,10 @@
   margin: 6px -18px 0;
   padding: 2px 18px 6px;
   border-top: 1px solid var(--mx-line);
+}
+
+/* Home map preview uses the same orange pins as the map page. */
+.home-discovery-layout .map-stage {
+  --mx-o: #f26a1b;
+  --mx-ink: #17130f;
 }

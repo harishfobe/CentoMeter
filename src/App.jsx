@@ -1699,6 +1699,7 @@ export default function App() {
                   <div className="map-stage">
                     <MapView
                       clustered
+                      priceClusters
                       city={city}
                       priceUnit={priceUnit}
                       scrollPreview={view === "home"}
