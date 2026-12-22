@@ -26,8 +26,8 @@
   border-right: 1px solid var(--line);
   background: var(--canvas);
   color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 400;
   white-space: nowrap;
 }
 .phone91 .phone91-code::before {

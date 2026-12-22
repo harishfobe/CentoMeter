@@ -17,7 +17,7 @@
 .agent-feature h2,
 .agent-detail h2,
 .agent-detail h3 {
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
 .agent-feature a {
   text-decoration: none;
@@ -40,8 +40,8 @@
 }
 .agent-slim-bar button {
   border: 0 !important;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   padding: 8px 10px !important;
   background: transparent !important;
 }
@@ -81,10 +81,10 @@
   flex: 1;
 }
 .agent-feature .agent-profile-heading h1 {
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1.2;
   margin: 0 0 5px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .agent-feature .agent-profile-heading .agent-identity p {
   display: flex;
@@ -143,14 +143,14 @@
 .agent-profile-heading .agent-stats dt {
   font-size: 11px;
   color: var(--agent-muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 .agent-profile-heading .agent-stats dd {
-  font-size: 22px;
+  font-size: 18px;
   line-height: 1.2;
   margin: 0;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .agent-profile-heading details {
   margin: 5px 0;
@@ -183,7 +183,7 @@
   border-radius: 10px;
   min-height: 44px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   flex: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -199,7 +199,7 @@
   min-height: 52px;
   border-radius: 14px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .agent-profile-heading .action-row > .agent-reach.secondary {
   background: var(--paper);
@@ -213,8 +213,8 @@
   border-bottom: 1px solid var(--agent-line);
 }
 .agent-profile-tabs button {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
 }
 .agent-public .agent-filter-bar {
   display: grid;
@@ -245,7 +245,7 @@
   border-radius: 10px;
   padding: 7px 9px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .agent-public .agent-filter-bar > .chips {
   grid-column: 1/4;
@@ -277,7 +277,7 @@
 .agent-result-count {
   font-size: 12px;
   color: var(--agent-muted);
-  font-weight: 600;
+  font-weight: 400;
   margin: 14px 0 10px;
   line-height: 1.5;
 }
@@ -331,23 +331,23 @@
   display: block;
 }
 .agent-listing .property-copy .price {
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1.25;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--agent-ink);
   margin-bottom: 6px;
 }
 .agent-listing .price small {
   font-size: 11px;
   letter-spacing: 0;
-  font-weight: 500;
+  font-weight: 400;
   margin-left: 4px;
   color: var(--agent-muted);
 }
 .agent-listing .property-copy h3 {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.45;
   margin-bottom: 5px;
   color: var(--agent-ink);
@@ -398,18 +398,18 @@
   display: block;
   color: var(--brand-text);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.14em;
   margin-bottom: 10px;
 }
 .agent-finder-intro h1 {
-  font-size: 32px;
+  font-size: 24px;
   line-height: 1.12;
-  font-weight: 700;
+  font-weight: 500;
   margin-bottom: 10px;
 }
 .agent-finder-intro p {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--agent-muted);
   line-height: 1.6;
 }
@@ -433,7 +433,7 @@
   border-radius: 13px;
   padding: 12px 14px;
   background: var(--canvas);
-  font-size: 13px;
+  font-size: 12px;
   box-shadow: none;
 }
 .agent-finder > .agent-filter-bar > select {
@@ -460,7 +460,7 @@
   border: 1px solid var(--agent-line);
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   min-height: 44px;
 }
 .agent-finder > .action-row {
@@ -512,9 +512,9 @@
   flex: 1;
 }
 .agent-card-identity h2 {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.3;
-  font-weight: 700;
+  font-weight: 500;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -580,7 +580,7 @@
   border-radius: 11px;
   padding: 10px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   min-height: 44px;
 }
 .agent-card-actions .primary {
@@ -600,8 +600,8 @@
 }
 .modal-scrim[data-motion-kind="listing"] .modal-heading h2 {
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.4;
   max-width: calc(100% - 54px);
 }
@@ -633,16 +633,16 @@
   margin: 7px 0 12px;
 }
 .agent-detail > h2 {
-  font-size: 28px;
+  font-size: 22px;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: 500;
   margin: 18px 0 4px;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
 }
 .agent-detail > h3 {
-  font-size: 15px;
+  font-size: 14px;
   margin: 24px 0 10px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .agent-detail > .secondary {
   font-size: 11px;
@@ -671,9 +671,9 @@
   color: var(--agent-muted);
 }
 .agent-detail .agent-facts dd {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--agent-ink);
-  font-weight: 600;
+  font-weight: 500;
   margin-top: 5px;
 }
 .agent-detail .location-gate {
@@ -684,7 +684,7 @@
   margin: 20px 0;
 }
 .agent-detail .location-gate h3 {
-  font-size: 15px;
+  font-size: 14px;
 }
 .agent-detail .location-gate p {
   font-size: 12px;
@@ -739,8 +739,8 @@
   gap: 7px;
 }
 .agent-detail-actions-primary > .primary {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   border-color: var(--agent-accent);
 }
 @media (min-width: 900px) {
@@ -784,7 +784,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .agent-finder-intro h1 {
-    font-size: 40px;
+    font-size: 28px;
   }
   .agent-finder > .agent-filter-bar {
     grid-template-columns: minmax(260px, 1fr) 200px auto;
@@ -814,7 +814,7 @@
     margin-bottom: 12px;
   }
   .agent-feature .agent-profile-heading h1 {
-    font-size: 22px;
+    font-size: 18px;
   }
   .agent-public > .agent-demo-note {
     font-size: 11px;
@@ -832,7 +832,7 @@
     margin: 8px 0 20px;
   }
   .agent-finder-intro h1 {
-    font-size: 30px;
+    font-size: 24px;
   }
   .agent-public .agent-filter-bar > .chips {
     margin: 0;

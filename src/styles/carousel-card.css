@@ -64,9 +64,9 @@
 }
 .hc-price b {
   margin-right: 7px;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .hc-price small {
   color: var(--muted);
@@ -74,11 +74,11 @@
 }
 .hc-title {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .hc-place {
   color: var(--text);
-  font-size: 13px;
+  font-size: 12px;
 }
 .hc-place svg {
   margin-right: 3px;

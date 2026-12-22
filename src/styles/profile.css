@@ -49,8 +49,8 @@
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 500;
 }
 .pf2.pf2 .profile-photo .large-avatar img {
   width: 100%;
@@ -98,9 +98,9 @@
   margin: 0;
   overflow: hidden;
   color: var(--pf-ink);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -126,8 +126,8 @@
   border: 0;
   background: none;
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
 }
 .pf2.pf2 .pf2-edit {
   position: absolute;
@@ -140,8 +140,8 @@
   border-radius: 999px;
   background: #fff;
   color: var(--pf-ink);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
 }
 .pf2.pf2 .pf2-who {
   padding-right: 56px;
@@ -171,14 +171,14 @@
   color: var(--pf-o);
 }
 .pf2 .pf2-stats strong {
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.1;
 }
 .pf2 .pf2-stats span {
   color: var(--pf-mut);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 400;
 }
 
 /* Post free / agent dashboard cards */
@@ -219,7 +219,7 @@
   min-width: 0;
 }
 .pf2 .pf2-promo b {
-  font-size: 15px;
+  font-size: 14px;
 }
 .pf2 .pf2-promo small {
   color: var(--pf-mut);
@@ -240,7 +240,7 @@
   margin: 0 4px;
   color: var(--pf-mut);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -266,8 +266,8 @@
   border-radius: 0;
   background: none;
   color: var(--pf-ink);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   text-align: left;
 }
 .pf2.pf2 .profile-links button + button {
@@ -308,7 +308,7 @@
   border-radius: 18px;
   background: #fff;
   color: var(--danger);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
 }

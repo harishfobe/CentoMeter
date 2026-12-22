@@ -34,7 +34,7 @@
   min-width: 0;
 }
 .agent-feature h1 {
-  font-size: 28px;
+  font-size: 22px;
 }
 .agent-feature .agent-grid {
   display: grid;
@@ -66,7 +66,7 @@
 .agent-stats dd,
 .agent-facts dd {
   margin: 4px 0;
-  font-weight: 700;
+  font-weight: 500;
 }
 .agent-slim-bar {
   position: sticky;
@@ -166,7 +166,7 @@
   margin: 0 0 6px;
   color: var(--muted);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.06em;
   line-height: 1.3;
   text-transform: uppercase;
@@ -177,9 +177,9 @@
 .agent-detail .agent-land-title {
   margin: 14px 0 6px;
   color: var(--ink);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.3;
 }
 .agent-detail .agent-land-location {
@@ -188,7 +188,7 @@
   gap: 6px;
   margin: 0 0 4px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .agent-detail .agent-land-location svg {
@@ -214,15 +214,15 @@
 .agent-detail .agent-rent-home-maintenance {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.45;
 }
 .agent-detail .agent-rent-home-deposit {
   margin: 2px 0 0;
   color: var(--placeholder, var(--placeholder));
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.45;
 }
 .agent-detail .agent-rent-home-maintenance + .agent-land-title,
@@ -232,15 +232,15 @@
 .agent-detail .agent-rent-pg-meals {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.45;
 }
 .agent-detail .agent-rent-pg-deposit {
   margin: 2px 0 0;
   color: var(--placeholder, var(--placeholder));
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.45;
 }
 .agent-detail .agent-rent-pg-meals + .agent-land-title,
@@ -250,15 +250,15 @@
 .agent-detail .agent-rent-commercial-maintenance {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.45;
 }
 .agent-detail .agent-rent-commercial-deposit {
   margin: 2px 0 0;
   color: var(--placeholder, var(--placeholder));
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.45;
 }
 .agent-detail .agent-rent-commercial-maintenance + .agent-land-title,
@@ -337,7 +337,7 @@
 }
 .agent-detail-related-group h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .agent-detail-related-list {
@@ -418,7 +418,7 @@
     padding: 16px 14px 120px;
   }
   .agent-feature h1 {
-    font-size: 24px;
+    font-size: 20px;
   }
   .agent-feature .agent-profile-heading {
     gap: 12px;
@@ -555,7 +555,7 @@
 .agent-compare summary {
   min-height: 44px;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 500;
 }
 .agent-compare-scroll {
   overflow-x: auto;
@@ -574,7 +574,7 @@
 }
 .agent-compare caption {
   text-align: left;
-  font-weight: 700;
+  font-weight: 500;
   padding: 8px;
 }
 .agent-filter-sheet .modal-scrim {
@@ -591,7 +591,7 @@
 }
 .agent-filter-sheet legend {
   padding: 0 6px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .agent-feature .chip[aria-pressed="true"] {
   background: var(--ink);
@@ -677,10 +677,10 @@
   margin: 0 0 8px;
 }
 .finder-refined .agent-finder-intro h1 {
-  font-size: 24px;
+  font-size: 20px;
   line-height: 32px;
   margin: 0;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
 .finder-sticky {
   position: static;
@@ -779,7 +779,7 @@
   align-items: center;
   gap: 6px;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: 12px;
 }
 .finder-quick .chip:after {
   content: "";
@@ -824,7 +824,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 44px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
 }
 .finder-results button {
@@ -833,7 +833,7 @@
   gap: 4px;
   border: 0;
   padding: 0;
-  font-size: 13px;
+  font-size: 12px;
 }
 .finder-suggestions {
   position: absolute;
@@ -881,7 +881,7 @@
   flex-shrink: 0;
 }
 .finder-sheet .modal > header h2 {
-  font-size: 20px;
+  font-size: 18px;
 }
 .finder-sheet .modal > header button {
   min-width: 44px;
@@ -907,7 +907,7 @@
 }
 .finder-sheet header h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
 }
 .finder-sheet button {
   touch-action: manipulation;
@@ -1044,7 +1044,7 @@
   margin: 0;
 }
 .finder-sheet .modal-heading h2 {
-  font-size: 20px;
+  font-size: 18px;
 }
 .finder-sheet .modal > header {
   position: absolute;
@@ -1134,7 +1134,7 @@
   gap: 4px;
 }
 .agent-profile-explore strong {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .agent-profile-explore small {
@@ -1150,8 +1150,8 @@
   gap: 8px;
   padding: 8px 12px;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
 }
 .agent-profile-footer .fine-print {
   max-width: 420px;
@@ -1188,7 +1188,7 @@
   margin: 8px 0 0;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -1198,8 +1198,8 @@
   margin: 18px 0 24px;
 }
 .agent-detail .land-summary-heading h2 {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 500;
 }
 .agent-detail .land-snapshot {
   margin-bottom: 12px;
@@ -1215,7 +1215,7 @@
 }
 .agent-detail .land-highlights h3 {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
   margin: 0 0 10px;
 }
 .agent-detail-section {
@@ -1223,7 +1223,7 @@
 }
 .agent-detail-section h3 {
   margin: 0 0 12px;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .agent-trust-card {
@@ -1262,7 +1262,7 @@
   min-width: 0;
   gap: 8px;
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
   text-align: right;
 }
@@ -1321,13 +1321,13 @@
   border-radius: 999px;
   background: var(--canvas);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .agent-detail-description h3 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.4;
 }
 .agent-detail-description p {
@@ -1351,7 +1351,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
   text-decoration: none;
 }
 .agent-detail-resource svg {

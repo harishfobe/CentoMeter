@@ -32,7 +32,7 @@
 .ad2 .ad2-bar > p {
   flex: 1;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .ad2.ad2 .ad2-round {
   display: grid;
@@ -58,8 +58,8 @@
   border-radius: 999px;
   background: #fff;
   color: var(--ad-ink);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
@@ -90,9 +90,9 @@
   color: var(--ad-o);
 }
 .ad2.ad2 .ad2-id h1 {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .ad2 .ad2-id h1 svg {
   color: var(--ad-o);
@@ -103,7 +103,7 @@
   gap: 4px;
   margin-top: 3px;
   color: var(--ad-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 .ad2 .ad2-id-actions {
   grid-column: 1 / -1;
@@ -123,7 +123,7 @@
   border: 0;
   border-radius: 14px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .ad2.ad2 .ad2-ghost {
   background: #fff;
@@ -154,14 +154,14 @@
   color: var(--ad-mut);
 }
 .ad2 .ad2-metrics strong {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.1;
 }
 .ad2 .ad2-metrics span {
   color: var(--ad-mut);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
 }
 .ad2 .ad2-metrics > .is-hot {
   background: var(--brand-soft);
@@ -191,7 +191,7 @@
   background: none;
   color: var(--ad-mut);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 400;
   white-space: nowrap;
 }
 .ad2.ad2 .ad2-tabs button[aria-selected="true"] {
@@ -230,8 +230,8 @@
   border-radius: 999px;
   background: #fff;
   color: var(--ad-text);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .ad2 .ad2-chips b {
@@ -286,8 +286,8 @@
 }
 .ad2.ad2 .ad2-expiry select {
   width: auto;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -307,7 +307,7 @@
   gap: 6px;
   color: var(--brand-text);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -333,7 +333,7 @@
 }
 .ad2.ad2 .ad2-card h2 {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
   line-height: 1.3;
 }
 .ad2 .ad2-buyer {
@@ -342,7 +342,7 @@
   gap: 8px;
   color: var(--ad-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .ad2 .ad2-buyer i {
   display: grid;
@@ -352,9 +352,9 @@
   border-radius: 999px;
   background: var(--canvas);
   color: var(--ad-text);
-  font-size: 13px;
+  font-size: 12px;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 500;
 }
 .ad2 .ad2-tags {
   display: flex;
@@ -372,7 +372,7 @@
   border-radius: 999px;
   background: var(--canvas);
   color: var(--ad-text);
-  font-size: 13px;
+  font-size: 12px;
 }
 .ad2 .ad2-actions {
   display: grid;
@@ -384,8 +384,8 @@
   min-height: 0;
   margin: 0;
   border-radius: 13px;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 500;
 }
 .ad2 .ad2-more {
   display: flex;
@@ -396,8 +396,8 @@
   min-height: 0;
   padding: 2px 0;
   color: var(--ad-mut);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 400;
 }
 .ad2 .ad2-empty {
   display: grid;
@@ -437,11 +437,11 @@
   color: #fff;
 }
 .ad2 .ad2-add b {
-  font-size: 15px;
+  font-size: 14px;
 }
 .ad2 .ad2-add small {
   color: var(--ad-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 .ad2 .ad2-listing-top {
   display: flex;
@@ -458,14 +458,14 @@
   min-width: 0;
 }
 .ad2 .ad2-price {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .ad2 .ad2-listing-top p {
   margin-top: 2px;
   color: var(--ad-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 .ad2 .ad2-status {
   display: grid;
@@ -485,7 +485,7 @@
   background: none;
   color: var(--ad-mut);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 400;
   white-space: nowrap;
 }
 .ad2.ad2 .ad2-status button[aria-checked="true"] {
@@ -517,8 +517,8 @@
   border-radius: 12px;
   background: #fff;
   color: var(--ad-ink);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   box-shadow: inset 0 0 0 1px var(--line);
   white-space: nowrap;
 }
@@ -552,7 +552,7 @@
 .ad2 .ad2-link-top p {
   margin-top: 4px;
   color: var(--ad-mut);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .ad2 .ad2-url {
@@ -561,10 +561,10 @@
   border-radius: 12px;
   background: var(--canvas);
   color: var(--ad-text);
-  font-size: 13px;
+  font-size: 12px;
 }
 .ad2.ad2 .ad2-h {
-  font-size: 15px;
+  font-size: 14px;
 }
 .ad2 .ad2-funnel,
 .ad2 .ad2-sources {
@@ -580,12 +580,12 @@
   grid-template-columns: 76px 1fr 34px;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 12px;
 }
 .ad2 .ad2-funnel span,
 .ad2 .ad2-sources span {
   color: var(--ad-mut);
-  font-weight: 600;
+  font-weight: 400;
 }
 .ad2 .ad2-funnel i,
 .ad2 .ad2-sources i {
@@ -622,17 +622,17 @@
   background: var(--canvas);
 }
 .ad2 .ad2-kpis strong {
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 500;
 }
 .ad2 .ad2-kpis span {
   color: var(--ad-mut);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
 }
 .ad2 .ad2-quiet {
   color: var(--ad-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* Agent details summary */
@@ -658,13 +658,13 @@
   align-items: center;
   gap: 6px;
   color: var(--ad-mut);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 400;
 }
 .ad2 .ad2-details dd {
   margin: 0;
   color: var(--ad-ink);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
 }

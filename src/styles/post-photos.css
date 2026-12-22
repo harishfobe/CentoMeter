@@ -45,7 +45,7 @@
 }
 .pp-meta b {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .pp-meta small {
   font-size: 12px;
@@ -124,7 +124,7 @@
   background: var(--pp-o);
   color: #fff;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.18);
   pointer-events: none;
 }
@@ -137,7 +137,7 @@
   border-radius: 999px;
   background: rgba(24, 24, 27, 0.62);
   color: #fff;
-  font-weight: 700;
+  font-weight: 500;
   pointer-events: none;
 }
 .pp-count {
@@ -199,7 +199,7 @@
   background: var(--canvas);
   color: var(--pp-mut);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .pp-add i {
   width: 32px;
@@ -213,7 +213,7 @@
 }
 .pp-add small {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--placeholder);
 }
 .pp-full {
@@ -221,7 +221,7 @@
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--pp-soft);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--pp-mut);
 }
 
@@ -250,7 +250,7 @@
 }
 .pp-empty > p {
   margin: 4px 0 18px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--pp-mut);
 }
 .pp-empty-actions {
@@ -267,7 +267,7 @@
   justify-content: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .post-flow .post-photos .pp-primary {
   background: var(--pp-o);
@@ -291,7 +291,7 @@
   min-height: 44px;
   padding: 12px 14px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   list-style: none;
   cursor: pointer;
 }
@@ -318,7 +318,7 @@
 .pp-tips ul {
   margin: 0;
   padding: 0 14px 14px 54px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--pp-mut);
 }
 .pp-tips li {
@@ -387,7 +387,7 @@
   object-fit: cover;
 }
 .pp-shead b {
-  font-size: 15px;
+  font-size: 14px;
 }
 .pp-shead small {
   display: block;
@@ -402,7 +402,7 @@
   gap: 12px;
   padding: 0 4px;
   border-bottom: 1px solid var(--pp-soft);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   text-align: left;
 }
@@ -458,7 +458,7 @@
   padding: 6px 4px;
   color: #ffb585;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 @media (prefers-reduced-motion: reduce) {

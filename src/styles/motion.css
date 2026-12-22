@@ -391,7 +391,7 @@
   color: white;
   border: 0;
   min-width: 44px;
-  font-size: 22px;
+  font-size: 18px;
 }
 @media (min-width: 1024px) {
   .modal-scrim[data-motion-kind="listing"] > .modal {

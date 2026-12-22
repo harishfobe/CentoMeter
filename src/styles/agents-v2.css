@@ -28,16 +28,16 @@
 .av2 .av-eyebrow {
   margin: 0;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--brand-text);
 }
 .av2.av2.av2 .av-intro h1 {
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.12;
 }
 .av2 .av-sub {
@@ -107,7 +107,7 @@
   background: var(--av-o);
   color: #fff;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,7 +149,7 @@
   background: var(--av-os);
   color: var(--brand-text);
   box-shadow: inset 0 0 0 1.5px var(--av-o);
-  font-weight: 600;
+  font-weight: 500;
 }
 .av2.av2.av2 .finder-active {
   display: flex;
@@ -160,7 +160,7 @@
 }
 .av2.av2.av2 .finder-active button {
   height: 32px;
-  font-size: 13px;
+  font-size: 12px;
   background: var(--av-soft);
   box-shadow: none;
 }
@@ -173,8 +173,8 @@
   border: 0;
 }
 .av2.av2.av2 .finder-results > span {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--av-ink);
 }
 .av2.av2.av2 .finder-results > button {
@@ -187,8 +187,8 @@
   border: 0;
   background: #fff;
   box-shadow: inset 0 0 0 1px var(--av-line);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--av-ink);
 }
 .av2.av2.av2 .agent-grid {
@@ -240,8 +240,8 @@
   gap: 5px;
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-weight: 500;
+  letter-spacing: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -252,7 +252,7 @@
 }
 .av2.av2.av2 .av-id p {
   margin: 3px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--av-mut);
 }
 .av2.av2.av2 .av-follow {
@@ -266,8 +266,8 @@
   border: 0;
   background: var(--av-os);
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
 }
 .av2.av2.av2 .av-follow[aria-pressed="true"] {
   background: var(--av-soft);
@@ -278,7 +278,7 @@
   align-items: center;
   gap: 7px;
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--av-green);
   background: none;
@@ -311,9 +311,9 @@
 }
 .av2 .av-stats dd {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -353,7 +353,7 @@
   background: rgba(24, 24, 27, 0.5);
   color: #fff;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .av2 .av-foot {
   display: flex;
@@ -378,7 +378,7 @@
   background: var(--av-soft);
   color: var(--text);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .av2.av2.av2 .av-view {
   flex: none;
@@ -392,7 +392,7 @@
   background: var(--av-ink);
   color: #fff;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ---------- Agent profile ---------- */
@@ -412,8 +412,8 @@
   box-shadow: none;
 }
 .av2.av2.av2 .av-bar > span {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
 }
 .av2.av2.av2 .av-back {
   display: flex;
@@ -471,9 +471,9 @@
   align-items: center;
   gap: 6px;
   margin: 12px 0 0;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .av2.av2.av2 .av-hero h1 abbr {
   display: inline-flex;
@@ -490,7 +490,7 @@
 }
 .av2.av2.av2 .av-handle {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--av-mut);
 }
 .av2.av2.av2 .av-loc {
@@ -533,9 +533,9 @@
 }
 .av2.av2.av2 .av-hero .agent-stats dd {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .av2.av2.av2 .av-hero .agent-stats > div {
   display: flex;
@@ -555,8 +555,8 @@
   height: 48px;
   padding: 0 12px;
   border-radius: 14px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
 }
 .av2.av2.av2 .av-actions .agent-reach.secondary {
@@ -585,8 +585,8 @@
   border: 0;
   background: var(--av-soft);
   color: var(--av-ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   text-decoration: none;
 }
 .av2 .av-areas {
@@ -599,7 +599,7 @@
 .av2.av2.av2 .av-areas h2 {
   margin: 0 0 8px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--av-mut);
@@ -622,12 +622,12 @@
   align-items: baseline;
   gap: 8px;
   margin: 0 4px 12px;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .av2 .av-listings-title span {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--av-mut);
@@ -653,8 +653,8 @@
   border-radius: 11px;
   background: transparent;
   color: var(--av-mut);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   box-shadow: none;
 }
 .av2.av2.av2 .av-seg button[aria-pressed="true"] {
@@ -699,7 +699,7 @@
   background: var(--av-os);
   color: var(--brand-text);
   box-shadow: inset 0 0 0 1.5px var(--av-o);
-  font-weight: 600;
+  font-weight: 500;
 }
 .av2.av2.av2 .av-chip .agent-more-count {
   min-width: 18px;
@@ -709,7 +709,7 @@
   background: var(--av-ink);
   color: #fff;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -737,8 +737,8 @@
 }
 .av2.av2.av2 .agent-result-count {
   margin: 16px 4px 8px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--av-mut);
 }
 .av2.av2.av2 .agent-listing {
@@ -770,7 +770,7 @@
   background: var(--av-soft);
   color: var(--text);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   display: inline-flex;
   align-items: center;
 }
@@ -780,7 +780,7 @@
 }
 .av2.av2.av2 .agent-listing-chips label {
   margin-left: auto;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* Footer */
@@ -805,12 +805,12 @@
 }
 .av2.av2.av2 .agent-profile-explore strong {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
 }
 .av2.av2.av2 .agent-profile-explore small {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.7);
 }
 .av2.av2.av2 .agent-profile-explore > svg:last-child {
@@ -822,7 +822,7 @@
   gap: 6px;
   margin: 14px auto 0;
   color: var(--av-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .av2.av2.av2 .finder-quick::before,
@@ -894,7 +894,7 @@
   border: 0;
   background: transparent;
   box-shadow: none;
-  font-size: 15px;
+  font-size: 14px;
 }
 .av2.av2.av2 .finder-filter-trigger {
   width: 36px;
@@ -931,9 +931,9 @@
 .av2 .finder-sheet.av-sheet .modal > header h2,
 .av2 .finder-sheet.av-sheet .modal-heading h2 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .av2 .finder-sheet.av-sheet .modal > header button,
 .av2 .finder-sheet.av-sheet .modal-heading button {
@@ -980,14 +980,14 @@
   width: 100%;
   margin: 0 0 12px;
   padding: 0;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
   text-transform: none;
   color: var(--av-ink);
 }
 .av2 .finder-sheet.av-sheet legend small {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--av-mut);
 }
@@ -1019,7 +1019,7 @@
 .av2.av2 .finder-sheet.av-sheet .chip[aria-checked="true"] {
   background: var(--av-ink) !important;
   color: #fff;
-  font-weight: 600;
+  font-weight: 500;
 }
 .av2 .finder-sheet.av-sheet .av-area-search {
   display: flex;
@@ -1055,7 +1055,7 @@
   background: none;
   color: var(--av-ink);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1069,13 +1069,13 @@
 }
 .av2 .finder-sheet.av-sheet .av-switch b {
   display: block;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
 }
 .av2 .finder-sheet.av-sheet .av-switch small {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--av-mut);
 }
 .av2 .finder-sheet.av-sheet .av-switch input {
@@ -1129,8 +1129,8 @@
   background: #fff;
   color: var(--av-ink);
   box-shadow: inset 0 0 0 1px var(--av-line);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
 }
 .av2.av2 .finder-sheet.av-sheet footer .primary {
@@ -1140,8 +1140,8 @@
   border-radius: 14px;
   background: var(--av-o);
   color: #fff;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
 }
 .av2.av2 .finder-sheet.av-sheet footer .primary:disabled {
   background: var(--line);
@@ -1184,8 +1184,8 @@
   border-radius: 12px;
   background: var(--av-os);
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 }
 .av2.av2 .finder-sheet.av-sheet .av-locate:disabled {
@@ -1193,8 +1193,8 @@
 }
 .av2 .finder-sheet.av-sheet .av-near-note {
   margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--av-mut);
 }
 .av2 .finder-sheet.av-sheet .av-near {
@@ -1216,7 +1216,7 @@
   color: var(--av-ink);
   box-shadow: inset 0 0 0 1.5px var(--av-o);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .av2.av2 .finder-sheet.av-sheet .av-near-chip small {
   font-size: 12px;
@@ -1267,7 +1267,7 @@
   border-bottom: 0;
 }
 .av2.av2 .finder-sheet.av-sheet .av-sort-row.on {
-  font-weight: 700;
+  font-weight: 500;
 }
 .av2 .finder-sheet.av-sheet .av-sort-row svg {
   color: var(--av-o);
@@ -1281,5 +1281,5 @@
   background: transparent;
   box-shadow: none;
   color: var(--brand-text);
-  font-weight: 600;
+  font-weight: 500;
 }

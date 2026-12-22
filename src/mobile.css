@@ -12,13 +12,13 @@
     --mobile-action-reserve: calc(4rem + 32px);
     --mobile-gutter: clamp(12px, 4vw, 20px);
     --type-caption: 0.75rem;
-    --type-label: 0.8125rem;
+    --type-label: 0.75rem;
     --type-body: 0.875rem;
     --type-title: 1rem;
-    --type-section: 1.25rem;
-    --type-heading: 1.5rem;
-    --type-price: 1.5rem;
-    --type-detail-price: 1.75rem;
+    --type-section: 1.125rem;
+    --type-heading: 1.25rem;
+    --type-price: 1.25rem;
+    --type-detail-price: 1.375rem;
   }
   html {
     scroll-padding-bottom: 90px;
@@ -609,7 +609,7 @@
   .detail-page h1 {
     font-size: var(--type-heading);
     line-height: 1.35;
-    letter-spacing: -0.035em;
+    letter-spacing: 0;
     margin: 0 0 6px;
     overflow-wrap: anywhere;
   }
@@ -642,7 +642,7 @@
     font-size: var(--type-detail-price);
     line-height: 1.2;
     color: var(--navy);
-    letter-spacing: -0.04em;
+    letter-spacing: 0;
   }
   .mobile-property-price > span {
     font-size: var(--type-label);
@@ -652,7 +652,7 @@
     display: none;
   }
   .detail-page h2 {
-    font-size: 1.125rem;
+    font-size: 1rem;
     line-height: 1.4;
     margin: 22px 0 12px;
   }
@@ -725,7 +725,7 @@
     margin-top: 16px;
   }
   .land-highlights h3 {
-    font-size: var(--type-heading, 1.125rem);
+    font-size: var(--type-heading, 1rem);
     margin-bottom: 10px;
   }
   .land-highlights ul {
@@ -1386,7 +1386,7 @@
   padding: 8px 12px;
   background: var(--paper);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
   min-height: 44px;
 }
 .saved-collection-pills {
@@ -1448,7 +1448,7 @@
   border-radius: 9999px;
   background: var(--paper);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
   box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .price-marker.type-land:not(.selected) > span {
@@ -1466,7 +1466,7 @@
   background: var(--paper);
   color: var(--ink);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .detail-top {
   flex-wrap: wrap;
@@ -1602,7 +1602,7 @@
   border: 1px solid var(--ink-alt);
   border-radius: 12px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1661,7 +1661,7 @@
   background: var(--paper);
   color: var(--ink-alt);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .detail-page .property-hotspots small {
   align-self: flex-start;
@@ -1691,7 +1691,7 @@
   color: var(--ink-alt);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 9%, transparent);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
 }
 .hotspot-marker i {
@@ -1798,7 +1798,7 @@
   line-height: 34px;
   background: var(--paper);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .marker-cluster span {
   line-height: 34px;
@@ -1817,7 +1817,7 @@
   padding: 10px 12px;
   border-left: 3px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .app-shell .primary,
@@ -1959,7 +1959,7 @@ a:focus-visible {
   background: var(--paper);
   color: var(--ink);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   pointer-events: none;
 }
 .app-shell .selection-card .selection-save,
@@ -2002,9 +2002,9 @@ a:focus-visible {
   line-height: 1.2;
 }
 .app-shell .selection-card .selection-price strong {
-  font-size: 28px;
-  letter-spacing: -0.7px;
-  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0;
+  font-weight: 500;
   color: var(--ink);
 }
 .app-shell .selection-card .selection-price span,
@@ -2032,9 +2032,9 @@ a:focus-visible {
   color: var(--placeholder);
 }
 .app-shell .selection-card h2 {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.35;
-  font-weight: 700;
+  font-weight: 500;
   margin: 0;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -2067,8 +2067,8 @@ a:focus-visible {
   min-height: 44px;
   border-radius: 12px;
   padding: 8px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
 }
 .app-shell .selection-card .selection-pager {
   display: flex;
@@ -2167,8 +2167,8 @@ a:focus-visible {
 .app-shell .explore-heading .header-location select {
   min-height: 44px;
   max-width: 100%;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--ink);
   padding: 8px 4px;
 }
@@ -2188,8 +2188,8 @@ a:focus-visible {
   border: 1px solid var(--brand);
   border-radius: 12px;
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 7%, transparent);
 }
@@ -2207,7 +2207,7 @@ a:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 12px;
   margin: 0 0 20px;
 }
 .agent-city select {
@@ -2244,8 +2244,8 @@ a:focus-visible {
   cursor: pointer;
   min-height: 44px;
   padding: 12px 0;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
 }
 .agent-listings {
   display: flex;
@@ -2259,7 +2259,7 @@ a:focus-visible {
   min-height: 56px;
   padding: 12px 0;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 12px;
 }
 .agent-listings button > span {
   flex: 1;
@@ -2343,8 +2343,8 @@ a:focus-visible {
 }
 .app-shell .header-post .header-post-copy > span {
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: -0.15px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .app-shell .header-end .header-post .header-post-copy > strong {
   display: inline-block;
@@ -2425,7 +2425,7 @@ a:focus-visible {
 }
 .agent-profile-heading h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 20px;
 }
 .agent-profile-heading p,
 .agent-profile-heading a {
@@ -2449,7 +2449,7 @@ a:focus-visible {
   border-bottom: 2px solid transparent;
   background: var(--paper);
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 400;
 }
 .agent-profile-tabs [aria-selected="true"] {
   border-bottom-color: var(--brand);
@@ -2521,7 +2521,7 @@ a:focus-visible {
 }
 .request-status {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 400;
   padding: 5px 10px;
   border-radius: 999px;
   background: var(--canvas);
@@ -2620,7 +2620,7 @@ a:focus-visible {
 }
 .bottom-nav .agent-nav small {
   margin-top: -6px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .agent-reply-badge {
   position: absolute;
@@ -2672,7 +2672,7 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
   .agent-profile-heading h1 {
-    font-size: 22px;
+    font-size: 18px;
   }
   .agent-dashboard {
     padding: 14px;
@@ -2764,9 +2764,9 @@ a:focus-visible {
 .sticky-contact-initials {
   display: grid;
   place-items: center;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .sticky-contact-copy {
   display: flex;
@@ -2779,8 +2779,8 @@ a:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.25;
   color: var(--ink);
 }
@@ -2838,8 +2838,8 @@ a:focus-visible {
   border-radius: 18px;
   background: var(--brand);
   color: var(--brand-on);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;

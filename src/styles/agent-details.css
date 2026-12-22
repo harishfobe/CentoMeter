@@ -23,11 +23,11 @@
   gap: 2px;
   margin: 0;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .adx h3 small {
   color: var(--adx-mut);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -48,7 +48,7 @@
   color: var(--adx-text);
   box-shadow: inset 0 0 0 1px var(--adx-line);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .adx .adx-chips button[aria-pressed="true"] {
   background: var(--adx-ink);
@@ -75,7 +75,7 @@
   background: var(--adx-ink);
   color: #fff;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .adx .adx-picked button {
   display: grid;
@@ -133,12 +133,12 @@
   background: var(--brand-soft);
   color: var(--brand-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .adx .adx-note {
   margin: 0;
   color: var(--adx-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 .adx-suggest {
   display: flex;
@@ -158,8 +158,8 @@
   background: #fff;
   color: var(--adx-text);
   box-shadow: inset 0 0 0 1px var(--adx-line);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
 }
 .adx .adx-suggest .is-new {
   color: var(--brand-text);
@@ -198,8 +198,8 @@
 }
 .adx-years output b {
   color: var(--adx-ink);
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 500;
 }
 
 /* Bio and phone */
@@ -238,7 +238,7 @@
   border-right: 0;
   border-radius: 12px 0 0 12px;
   background: var(--canvas);
-  font-weight: 700;
+  font-weight: 500;
 }
 .adx .adx-phone input {
   width: 100%;
@@ -282,7 +282,7 @@
   margin: 0;
   border-radius: 15px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .adx .adx-search input:focus {
   outline: 0;

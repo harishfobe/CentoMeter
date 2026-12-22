@@ -134,8 +134,8 @@
   border-radius: 999px;
   background: rgba(24, 24, 27, 0.62);
   color: #fff;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -154,8 +154,8 @@
   gap: 6px;
   margin: 0 0 8px;
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -163,10 +163,10 @@
 .pd2.pd2 .pd-head .agent-land-title {
   margin: 0;
   color: var(--pd-ink);
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .pd2.pd2 .pd-head .location-line,
 .pd2.pd2 .pd-head .agent-land-location {
@@ -176,7 +176,7 @@
   margin: 5px 0 0;
   color: var(--pd-mut);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .pd2.pd2 .pd-head .agent-land-location svg {
   color: var(--pd-mut);
@@ -205,10 +205,10 @@
 .pd2.pd2 .pd-head > h2 {
   margin: 0;
   color: var(--pd-ink);
-  font-size: 28px;
-  font-weight: 800;
+  font-size: 22px;
+  font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .pd2.pd2 .pd-head .mobile-property-price span,
 .pd2.pd2 .pd-head > p:not([class]),
@@ -217,7 +217,7 @@
   margin: 0;
   color: var(--pd-mut);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .pd2.pd2 .pd-head .land-price-equivalent {
   flex-basis: 100%;
@@ -279,8 +279,8 @@
   border-radius: 9px;
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--pd-text);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 }
 .pd2 .pd-chips li svg {
@@ -289,7 +289,7 @@
 .pd2.pd2 .pd-head .commercial-posted {
   margin: 12px 0 0;
   color: var(--pd-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 .pd2.pd2 .commercial-income-badge {
   margin-top: 10px;
@@ -325,7 +325,7 @@
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-weight: 800;
+  font-weight: 500;
 }
 .pd2 .pd-lister-copy {
   display: grid;
@@ -333,16 +333,16 @@
   min-width: 0;
 }
 .pd2 .pd-lister-copy b {
-  font-size: 15px;
+  font-size: 14px;
 }
 .pd2 .pd-lister-copy small {
   color: var(--pd-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 .pd2 .pd-lister-go {
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -358,9 +358,9 @@
   padding: 22px 16px 0;
   border-top: 8px solid var(--pd-band);
   color: var(--pd-ink);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.25;
 }
 .pd2.pd2 .pd-main .land-summary-heading h2 {
@@ -418,7 +418,7 @@
 .pd2.pd2 .agent-rental-costs dt {
   color: var(--pd-mut);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .pd2.pd2 .land-details-list dd,
 .pd2.pd2 .agent-facts dd,
@@ -426,8 +426,8 @@
 .pd2.pd2 .agent-rental-costs dd {
   margin: 0;
   color: var(--pd-ink);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   text-align: right;
 }
 
@@ -452,7 +452,7 @@
   background: none;
   box-shadow: none;
   color: var(--pd-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
 }
 .pd2.pd2 .amenities span svg {
@@ -482,7 +482,7 @@
   position: relative;
   padding-left: 18px;
   color: var(--pd-text);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .pd2.pd2 .owner-listing-highlights li::before,
@@ -502,7 +502,7 @@
 .pd2.pd2 .agent-detail-description p {
   margin: 0;
   color: var(--pd-text);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -545,7 +545,7 @@
   background: #fff;
   box-shadow: none;
   color: var(--pd-ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* Main call to action */
@@ -557,7 +557,7 @@
   margin-top: 22px;
   border-radius: 16px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .pd2.pd2.pd2-sheet .agent-detail-actions {
   box-sizing: border-box;
@@ -575,7 +575,7 @@
   border-radius: 14px;
   background: #fff;
   color: var(--pd-ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* Bottom contact bar: flat full-width bar instead of a floating pill */
@@ -692,7 +692,7 @@
   border-radius: 0;
   background: none;
   color: var(--pd-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
 }
 .pd2.pd2 .land-highlights li::before {
@@ -714,7 +714,7 @@
 .pd2.pd2 .listing-trust {
   margin-top: 18px;
   color: var(--pd-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* Similar properties */
@@ -791,8 +791,8 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -821,7 +821,7 @@
 .pd2 .pd-lister-copy small:first-child {
   color: var(--pd-mut);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -836,7 +836,7 @@
   background: var(--success-soft);
   color: var(--success-text);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
 }
 /* The bottom "Listed by" line moved to the top */
@@ -873,8 +873,8 @@
   border-radius: 999px;
   background: var(--success-soft);
   color: var(--success-text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
 }
 .pd2.pd2 .land-approval-banner > p {
   margin: 0;
@@ -891,8 +891,8 @@
 }
 .pd2.pd2 .emi2-result > small {
   color: var(--pd-mut);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -900,15 +900,15 @@
   display: block;
   margin: 4px 0 14px;
   color: var(--pd-ink);
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.1;
 }
 .pd2.pd2 .emi2-result > strong span {
   color: var(--pd-mut);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .pd2 .emi2-bar {
@@ -946,8 +946,8 @@
 .pd2.pd2 .emi2-split dd {
   margin: 0;
   color: var(--pd-ink);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
 }
 .pd2.pd2 .emi2-split > div:last-child {
   margin-top: 4px;
@@ -982,7 +982,7 @@
 }
 .pd2 .emi2-slider-top b {
   color: var(--pd-ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .pd2.pd2 .emi2-slider input[type="range"] {
   width: 100%;
@@ -1084,8 +1084,8 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.95);
   color: var(--pd-ink);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
   box-shadow: 0 2px 10px rgba(24, 24, 27, 0.12);
@@ -1097,7 +1097,7 @@
   margin: 0;
   color: var(--pd-ink);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .pd2.pd2 .lg2-body > p {
   margin: 4px 0 0;
@@ -1122,7 +1122,7 @@
   background: var(--pd-band);
   color: var(--pd-mut);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.3;
 }
 .pd2 .lg2-steps b {
@@ -1153,8 +1153,8 @@
   flex: none;
   margin: 0;
   color: var(--pd-mut);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 400;
   text-transform: none;
 }
 .pd2.pd2 .lg2-row .primary {
@@ -1163,7 +1163,7 @@
   min-height: 0;
   margin: 0;
   border-radius: 14px;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 /* ---------- Directions ---------- */
@@ -1196,12 +1196,12 @@
   min-width: 0;
 }
 .pd2 .pd-directions-copy b {
-  font-size: 15px;
+  font-size: 14px;
 }
 .pd2 .pd-directions-copy small {
   overflow: hidden;
   color: var(--pd-mut);
-  font-size: 13px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1229,8 +1229,8 @@
   min-height: 0;
   padding: 6px 0;
   color: var(--pd-mut);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 400;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1245,8 +1245,8 @@
   padding: 22px 16px 0;
   border-top: 8px solid var(--pd-band);
   color: var(--pd-ink);
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 500;
 }
 .pd2 .sc-row,
 .pd2.pd2 .pd-agents .ha-row {
@@ -1309,9 +1309,9 @@
   gap: 7px;
 }
 .pd2 .sc-price b {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .pd2 .sc-price small {
   color: var(--pd-mut);
@@ -1320,14 +1320,14 @@
 .pd2 .sc-title {
   overflow: hidden;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .pd2 .sc-facts {
   overflow: hidden;
   color: var(--pd-mut);
-  font-size: 13px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1392,10 +1392,10 @@
 }
 .pd2.pd2 .pd-price-top strong {
   color: var(--pd-ink);
-  font-size: 28px;
-  font-weight: 800;
+  font-size: 22px;
+  font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 .pd2 .pd-nego {
   flex: none;
@@ -1403,8 +1403,8 @@
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
 }
 .pd2.pd2 .pd-rates {
   display: flex;
@@ -1413,7 +1413,7 @@
   margin: 8px 0 0;
   color: var(--pd-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .pd2 .pd-rates span + span::before {
   content: "·";

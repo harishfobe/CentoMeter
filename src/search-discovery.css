@@ -49,8 +49,8 @@
   margin: 0 0 16px;
   font-size: 1rem;
   line-height: 1.3;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .search-city-picker {
   position: relative;
@@ -188,8 +188,8 @@
   margin: 0 0 9px;
   font-size: 1rem;
   line-height: 1.3;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .search-chip-grid {
   display: flex;
@@ -209,8 +209,8 @@
   background: var(--paper);
   color: var(--ink);
   text-align: left;
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 .search-chip-grid > button > span:first-child {
   overflow: hidden;
@@ -262,7 +262,7 @@
 .mini-heading strong {
   font-size: 0.875rem;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -290,7 +290,7 @@
   background: transparent;
   color: var(--muted);
   text-decoration: underline;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 .project-strip {
   gap: 12px;
@@ -334,7 +334,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .project-copy small {
   overflow: hidden;
@@ -348,8 +348,8 @@
   font-style: normal;
 }
 .project-copy b {
-  font-size: 0.8125rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 .projects-section {
   margin-bottom: 26px;
@@ -372,8 +372,8 @@
   border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 .search-discovery-footer .primary {
   flex: 1;
@@ -387,7 +387,7 @@
   background: var(--brand);
   color: var(--paper);
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 500;
 }
 .search-discovery-footer .primary:active {
   background: var(--brand-hover);
@@ -427,7 +427,7 @@
 }
 .refine-search-page .refine-search-top h1 {
   margin: 0 0 8px;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
 }
 .refine-search-page .search-discovery-scroll {
   padding: 0 20px 16px;
@@ -457,8 +457,8 @@
   border-radius: 999px;
   background: var(--paper);
   color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 .refine-shortcut-row button[aria-pressed="true"] {
   border-color: var(--brand);
@@ -530,7 +530,7 @@
   color: var(--muted);
   font-size: 0.75rem;
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
 }
 .suggested-property-copy strong {
   overflow: hidden;
@@ -538,15 +538,15 @@
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: 500;
 }
 .suggested-property-copy b {
   margin-top: 2px;
   color: var(--ink);
   font-size: 0.875rem;
-  font-weight: 800;
+  font-weight: 500;
 }
 .refine-search-page .area-card {
   flex-direction: row;
@@ -574,9 +574,9 @@
   min-width: 0;
 }
 .refine-search-page .area-card-main strong {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: 500;
 }
 .refine-search-page .area-card-main small {
   color: var(--muted);
@@ -599,8 +599,8 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 .refine-search-page .refine-search-footer .primary {
   flex: 1;
@@ -720,6 +720,6 @@
     padding-right: 14px;
   }
   .search-chip-grid > button {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
   }
 }

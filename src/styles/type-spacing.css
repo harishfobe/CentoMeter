@@ -1,0 +1,102 @@
+/* Shared spacing rhythm: 24px sides on Home, 16px elsewhere, 8px between
+   cards in a row, 16px under a heading, 40px between sections. */
+:root {
+  --gutter: 16px;
+}
+@media (min-width: 390px) and (max-width: 759px) {
+  .view-home {
+    --gutter: 24px;
+  }
+}
+.app-shell.view-home .explore-heading:not(#_) {
+  padding-inline: var(--gutter);
+}
+.home-shortcuts:not(#_) {
+  padding-inline: var(--gutter);
+}
+.view-home .home-discovery-layout:not(#_) {
+  padding-inline: var(--gutter);
+}
+.home-shortcuts .hs-types:not(#_) {
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+}
+:is(.hc-row, .home-top-agents .ha-row):not(#_) {
+  gap: 8px;
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  scroll-padding: 0 var(--gutter);
+}
+.home-discovery:not(#_) {
+  gap: 40px;
+  padding-top: 32px;
+}
+.home-section-heading:not(#_) {
+  margin-bottom: 16px;
+}
+.home-section-heading:not(#_) p {
+  margin-top: 4px;
+}
+
+/* iPhones zoom the page when a field's text is under 16px. */
+@media (pointer: coarse) {
+  :is(input, textarea):not(#_):not(#_) {
+    font-size: 16px;
+  }
+}
+
+/* Fields: regular text, 14px hints */
+:is(input, textarea):not(#_):not(#_) {
+  font-weight: 400;
+}
+:is(input, textarea):not(#_):not(#_)::placeholder {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Five property types fit across, with the sixth peeking in */
+.home-shortcuts .hs-types:not(#_) {
+  gap: 4px;
+}
+.home-shortcuts .hs-types:not(#_) button {
+  width: 65px;
+}
+.home-shortcuts .hs-types:not(#_) span {
+  font-weight: 400;
+}
+
+/* Chips: 12px regular */
+:is(.mx-chip, .mx-fopt, .sp-chip, .chip, .pf-specs li, .pf-chips li):not(
+    #_
+  ):not(#_) {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Secondary lines stay regular */
+:is(
+    .home-popular-copy small,
+    .pf-card li,
+    .pd-rates span,
+    .property-card-config,
+    .property-card-availability,
+    .location-line,
+    .agent-result-count,
+    .agent-profile-page dt,
+    .sv-chosen
+  ):not(#_):not(#_) {
+  font-weight: 400;
+}
+.agent-stats dt:not(#_):not(#_) {
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.home-shortcuts .hs-types:not(#_) button span {
+  font-size: 11px;
+}
+@media (min-width: 376px) and (max-width: 410px) {
+  .ppc-house:not(#_) {
+    width: 36%;
+  }
+}

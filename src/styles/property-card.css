@@ -50,16 +50,16 @@
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2 .listing-row-price strong {
   color: var(--pc-ink);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 500;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2 .listing-row-rate {
   padding: 0;
   border: 0;
   color: var(--pc-mut);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2 .listing-row-rate::before {
   display: none;
@@ -68,15 +68,15 @@
 .property-card.listing-row.pc2.pc2.pc2.pc2 h3 {
   margin: 4px 0 0;
   color: var(--pc-text);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2 .listing-row-area,
 .property-card.listing-row.pc2.pc2.pc2.pc2 .listing-row-facts {
   margin: 6px 0 0;
   color: var(--pc-text);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* ---------- Large card (results page) ---------- */
@@ -117,10 +117,10 @@
 .property-card.listing-row.pc2.pc2.pc2.pc2.listing-feature
   .listing-row-price
   strong {
-  font-size: 22px;
+  font-size: 18px;
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2.listing-feature h3 {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.3;
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2.listing-feature .listing-row-area {
@@ -144,8 +144,8 @@
   border-radius: 999px;
   background: var(--pc-soft);
   color: var(--pc-text);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2.listing-feature .listing-card-bar {
   display: flex;
@@ -161,8 +161,8 @@
   border: 0;
   background: none;
   color: var(--pc-mut);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   text-align: left;
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2 .listing-card-actions {
@@ -209,7 +209,7 @@
 .property-card.listing-row.pc2.pc2.pc2.pc2:not(.listing-feature)
   .listing-row-price
   strong {
-  font-size: 18px;
+  font-size: 16px;
 }
 .property-card.listing-row.pc2.pc2.pc2.pc2:not(.listing-feature) h3 {
   font-size: 14px;

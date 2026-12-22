@@ -1,9 +1,25 @@
+/* Rubik (SIL Open Font License). The ₹ sign is in the latin-ext file. */
 @font-face {
-  font-family: Inter;
-  src: url("../public/fonts/InterVariable.woff2") format("woff2");
+  font-family: Rubik;
+  src: url("../public/fonts/Rubik-latin.woff2") format("woff2");
+  font-weight: 300 900;
   font-style: normal;
-  font-weight: 100 900;
   font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Rubik;
+  src: url("../public/fonts/Rubik-latin-ext.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 :root {
   /* ---- One palette for the whole app. Use these names, never raw hex. ---- */
@@ -52,7 +68,7 @@
   --space-6: 32px;
   --space-7: 48px;
   --font-body:
-    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    Rubik, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-heading: var(--font-body);
   color: var(--ink);
   background: var(--canvas);
@@ -73,8 +89,8 @@ h2,
 h3,
 .price,
 .mobile-property-price strong {
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 button {
   font-weight: 500;
@@ -148,7 +164,7 @@ textarea:focus-visible {
 .secondary {
   border-radius: 12px;
   min-height: 44px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .primary {
   background: var(--brand-action);
@@ -280,11 +296,11 @@ textarea:focus-visible {
 }
 .browse-tabs button {
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 .browse-tabs button.active {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .browse-tabs .tab-indicator {
   background: var(--brand);
@@ -295,7 +311,7 @@ textarea:focus-visible {
   background: var(--paper);
   color: var(--muted);
   border: 1px solid var(--line);
-  font-weight: 500;
+  font-weight: 400;
 }
 .property-type-options .property-type-option:hover {
   border-color: var(--placeholder);
@@ -371,7 +387,7 @@ textarea:focus-visible {
   border-radius: 9999px;
   font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   line-height: 20px;
   box-shadow: none;
   align-items: center;
@@ -445,11 +461,11 @@ textarea:focus-visible {
   box-shadow: none;
 }
 .property-copy h3 {
-  font-weight: 700;
+  font-weight: 500;
 }
 .property-copy .price {
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 500;
 }
 .property-specs,
 .card-meta,
@@ -540,11 +556,11 @@ textarea:focus-visible {
 }
 .land-snapshot dd {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .land-snapshot dt {
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 .land-approval-banner-item {
   border-color: color-mix(in srgb, var(--brand) 28%, var(--line));
@@ -560,11 +576,11 @@ textarea:focus-visible {
 }
 .land-details-list dt {
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 .land-details-list dd {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .land-facts {
   display: grid;
@@ -600,7 +616,7 @@ textarea:focus-visible {
   min-height: 44px;
   padding: 0;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .land-facts dt {
   color: var(--muted);
@@ -608,7 +624,7 @@ textarea:focus-visible {
 }
 .land-facts dd {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .land-facts dd small {
   font-weight: 400;
@@ -759,7 +775,7 @@ textarea:focus-visible {
     padding: 0 12px;
     border-radius: 9999px;
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 500;
     white-space: nowrap;
   }
   .view-home .listing-panel {
@@ -869,10 +885,10 @@ textarea:focus-visible {
   }
   .sticky-price > strong {
     color: var(--ink);
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     line-height: 1.2;
-    font-weight: 800;
-    letter-spacing: -0.04em;
+    font-weight: 500;
+    letter-spacing: 0;
     overflow-wrap: anywhere;
   }
   .sticky-price > small {
@@ -965,5 +981,5 @@ textarea:focus-visible {
 
 /* Bold inside bold stays at 700 instead of jumping to 900. */
 :where(b, strong) {
-  font-weight: 700;
+  font-weight: 500;
 }

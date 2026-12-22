@@ -43,14 +43,14 @@
 }
 .sv-property b {
   font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .sv-property span {
   overflow: hidden;
   color: var(--sv-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -59,7 +59,7 @@
   align-items: center;
   gap: 4px;
   color: var(--sv-mut);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* Steps */
@@ -73,7 +73,7 @@
   margin: 0 0 12px;
   color: var(--sv-ink);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .sv-step h3 svg {
   color: var(--sv-o);
@@ -115,13 +115,13 @@
 .sv-days small {
   color: var(--sv-mut);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 .sv-days b {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.1;
 }
 .sv-form .sv-days > button.is-weekend small:first-child {
@@ -172,7 +172,7 @@
   color: var(--sv-text);
   box-shadow: none;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
 }
 .sv-form .sv-slots button[aria-checked="true"],
@@ -194,7 +194,7 @@
   margin: 0;
   color: var(--sv-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .sv-form .sv-fields label > span.sv-label-text {
   display: inline;
@@ -238,8 +238,8 @@
   border-radius: 12px 0 0 12px;
   background: var(--canvas);
   color: var(--sv-text);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
 }
 .sv-form .sv-phone input {
   border-radius: 0 12px 12px 0;
@@ -248,7 +248,7 @@
   margin: 16px 0 8px;
   color: var(--sv-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .sv-methods {
   display: grid;
@@ -264,7 +264,7 @@
 .sv-form .sv-note {
   margin: 18px 0 0;
   color: var(--sv-mut);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -289,7 +289,7 @@
   margin: 0;
   color: var(--sv-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .sv-chosen svg {
   color: var(--sv-o);
@@ -302,7 +302,7 @@
   margin: 0;
   border-radius: 16px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 500;
 }
 .sv-form .sv-bar .form-error {
   margin: 0;
@@ -327,8 +327,8 @@
 }
 .sv-sent h3 {
   margin: 6px 0 0;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 500;
 }
 .sv-sent > p {
   margin: 0;
@@ -354,12 +354,12 @@
 .sv-ticket dt {
   color: var(--sv-mut);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 .sv-ticket dd {
   margin: 3px 0 0;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 500;
 }

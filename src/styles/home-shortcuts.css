@@ -37,8 +37,8 @@
   border-radius: 11px;
   background: transparent;
   color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
 }
 .home-shortcuts .hs-seg button.on {
   background: #fff;
@@ -54,8 +54,8 @@
 }
 .hs-head h2 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
 }
 .hs-types {
   display: flex;
@@ -95,5 +95,5 @@
 }
 .hs-types span {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }

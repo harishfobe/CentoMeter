@@ -87,8 +87,8 @@
   border-radius: 999px;
   background: var(--pf-green);
   color: #fff;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
@@ -134,8 +134,8 @@
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.1);
   color: var(--pf-text);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .pf-card .pf-dots {
@@ -171,18 +171,18 @@
   align-items: center;
   gap: 6px;
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .pf-card.pf-card h3 {
   margin: 8px 0 0;
   color: var(--pf-ink);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .pf-card .pf-price {
   display: flex;
@@ -193,15 +193,15 @@
 }
 .pf-card .pf-price strong {
   color: var(--pf-ink);
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .pf-card .pf-price small {
   color: var(--muted);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .pf-card .pf-chips {
   display: flex;
@@ -220,7 +220,7 @@
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--pf-line);
   color: var(--pf-text);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -246,7 +246,7 @@
   white-space: nowrap;
   color: var(--pf-text);
   font-size: 12px;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   font-weight: 500;
 }
 .pf-card .pf-ticks svg {
@@ -275,8 +275,8 @@
   border-radius: 50%;
   background: var(--canvas);
   color: var(--pf-text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
 }
 .pf-card .pf-meta {
   flex: 1;
@@ -289,7 +289,7 @@
 .pf-card .pf-meta b {
   color: var(--pf-ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -298,7 +298,7 @@
   margin-top: 2px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -319,8 +319,8 @@
   border: 0;
   border-radius: 12px;
   color: #fff;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -339,6 +339,6 @@
   .pf-card.pf-card .pf-call {
     height: 46px;
     padding: 0 18px;
-    font-size: 15px;
+    font-size: 14px;
   }
 }

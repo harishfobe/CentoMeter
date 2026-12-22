@@ -433,12 +433,12 @@ a[href],
   .map-sheet-row {
     justify-content: space-between;
     min-height: 44px;
-    font-weight: 700;
+    font-weight: 500;
   }
   .map-sheet-count {
     display: inline;
     margin-left: auto;
-    font-weight: 600;
+    font-weight: 400;
     font-size: var(--type-caption, 0.75rem);
     color: var(--muted);
   }

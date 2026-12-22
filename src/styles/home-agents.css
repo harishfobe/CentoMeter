@@ -56,8 +56,8 @@
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
 }
 .home-top-agents .ha-follow[aria-pressed="true"] {
   background: var(--canvas);
@@ -69,8 +69,8 @@
   gap: 4px;
   margin: 12px 0 0;
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-weight: 500;
+  letter-spacing: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -81,7 +81,7 @@
 }
 .home-top-agents .ha-areas {
   margin: 3px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 6px;
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--success-text);
 }
@@ -125,8 +125,8 @@
 }
 .home-top-agents .ha-stats dd {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .home-top-agents .ha-stats dt {
@@ -143,10 +143,10 @@
   background: var(--ink);
   color: #fff;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .home-top-agents .ha-reply em {
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--muted);
 }

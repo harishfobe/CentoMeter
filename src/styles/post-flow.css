@@ -29,14 +29,14 @@
   margin: 0;
 }
 .post-flow h1 {
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1.2;
-  letter-spacing: -0.045em;
-  font-weight: 700;
+  letter-spacing: 0;
+  font-weight: 500;
   outline: none;
 }
 .post-flow h2 {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .post-flow svg {
@@ -68,7 +68,7 @@
 .post-flow header strong {
   flex: 1 1 auto;
   font-size: 16px;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .post-flow header .concept {
   margin-left: auto;
@@ -145,7 +145,7 @@
 .post-flow .intro {
   color: var(--muted);
   margin-top: 9px;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.6;
   margin-bottom: 25px;
 }
@@ -157,7 +157,7 @@
 }
 .post-flow legend {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 10px;
   padding: 0;
 }
@@ -175,7 +175,7 @@
   justify-content: center;
   align-items: center;
   gap: 5px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .post-flow .intent svg {
   width: 26px;
@@ -221,7 +221,7 @@
   border-radius: 999px;
   padding: 10px 14px;
   min-height: 44px;
-  font-size: 13px;
+  font-size: 12px;
 }
 .post-flow .note {
   display: flex;
@@ -247,7 +247,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .post-flow .field small:not(.hint) {
   font-weight: 400;
@@ -299,12 +299,12 @@
   font-size: 11px;
   padding: 5px 10px;
   margin-top: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .post-flow .amount-help {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
   min-height: 20px;
   margin-top: -12px;
   font-variant-numeric: tabular-nums;
@@ -342,7 +342,7 @@
   gap: 9px;
   min-height: 44px;
   margin: 17px 0;
-  font-size: 13px;
+  font-size: 12px;
 }
 .post-flow .two {
   display: grid;
@@ -368,8 +368,8 @@
   cursor: pointer;
   padding: 15px 12px;
   min-height: 48px;
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: 500;
+  font-size: 12px;
   list-style: none;
 }
 .post-flow summary::-webkit-details-marker {
@@ -414,7 +414,7 @@
   gap: 7px;
   padding: 10px 16px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .post-flow .primary {
   background: var(--brand);
@@ -478,7 +478,7 @@
   border-radius: 0 8px 8px 0;
   background-color: var(--canvas);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
   cursor: pointer;
 }
@@ -494,8 +494,8 @@
   border-radius: 12px;
   background: #fff;
   color: var(--danger);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
 }
 .post-flow .discard-draft:disabled {
   opacity: 0.45;
@@ -625,7 +625,7 @@
 }
 .post-flow .radio strong {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
 }
 .post-flow .radio small {
   display: block;
@@ -652,17 +652,17 @@
   border-radius: 8px;
 }
 .post-flow .listing-card h2 {
-  font-size: 13px;
+  font-size: 12px;
 }
 .post-flow .listing-card p {
   font-size: 11px;
   line-height: 1.5;
 }
 .post-flow .listing-card .card-price {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 500;
   color: var(--ink);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   margin-top: 4px;
 }
@@ -689,7 +689,7 @@
   font-size: 11px;
 }
 .post-flow .review-section h2 {
-  font-size: 13px;
+  font-size: 12px;
 }
 .post-flow .review-icon {
   padding-top: 2px;
@@ -697,7 +697,7 @@
 .post-flow .edit {
   color: var(--brand-text);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   min-width: 44px;
   min-height: 44px;
   margin-top: -10px;
@@ -838,7 +838,7 @@
 }
 .post-flow .review-group h3 {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 4px;
   color: var(--ink);
 }
@@ -914,7 +914,7 @@
 }
 .post-flow .owner-location {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .post-flow {
