@@ -1,0 +1,314 @@
+/* Profile page: header card, stats tiles, post-free card, grouped menus. */
+.profile-page.pf2.pf2 {
+  --pf-ink: #17130f;
+  --pf-text: #2f2a26;
+  --pf-mut: #7a726b;
+  --pf-line: #eceef2;
+  --pf-o: #ea580c;
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 16px 120px;
+  background: #f4f4f5;
+  color: var(--pf-ink);
+}
+.pf2 button {
+  min-width: 0;
+  font: inherit;
+}
+
+/* Header card */
+.pf2 .pf2-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(23, 19, 15, 0.04);
+}
+.pf2.pf2 .profile-photo {
+  flex: none;
+  display: block;
+  margin: 0;
+}
+.pf2.pf2 .profile-photo-pick {
+  position: relative;
+  display: block;
+  margin: 0;
+  cursor: pointer;
+}
+.pf2.pf2 .profile-photo .large-avatar {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: 0;
+  border-radius: 999px;
+  background: #fff1e6;
+  color: var(--pf-o);
+  font-size: 22px;
+  font-weight: 800;
+}
+.pf2.pf2 .profile-photo .large-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+}
+/* "Add photo" becomes a small camera badge on the avatar */
+.pf2.pf2 .profile-photo-label {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--pf-o);
+  color: #fff;
+  font-size: 0;
+  gap: 0;
+}
+.pf2.pf2 .profile-photo-label svg {
+  width: 13px;
+  height: 13px;
+}
+.pf2.pf2 .profile-photo .text-button {
+  display: block;
+  margin: 6px auto 0;
+  padding: 0;
+  min-height: 0;
+  color: var(--pf-mut);
+  font-size: 11.5px;
+}
+.pf2 .pf2-who {
+  flex: 1;
+  min-width: 0;
+}
+.pf2.pf2 .pf2-who h1 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--pf-ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf2.pf2 .pf2-who p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0 0;
+  overflow: hidden;
+  color: var(--pf-mut);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf2.pf2 .pf2-addphone {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pf-o);
+  font-size: 13px;
+  font-weight: 700;
+}
+.pf2.pf2 .pf2-edit {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  height: 32px;
+  min-height: 0;
+  padding: 0 14px;
+  border: 1px solid #e1e4ea;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pf-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.pf2.pf2 .pf2-who {
+  padding-right: 56px;
+}
+
+/* Stats */
+.pf2 .pf2-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.pf2.pf2 .pf2-stats button {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-height: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--pf-ink);
+  text-align: left;
+  box-shadow: 0 1px 2px rgba(23, 19, 15, 0.04);
+}
+.pf2 .pf2-stats svg {
+  margin-bottom: 6px;
+  color: var(--pf-o);
+}
+.pf2 .pf2-stats strong {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pf2 .pf2-stats span {
+  color: var(--pf-mut);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Post free / agent dashboard cards */
+.pf2.pf2 .pf2-promo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #fbd9c2;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff4ec 0%, #fff 80%);
+  color: var(--pf-ink);
+  text-align: left;
+}
+.pf2.pf2 .pf2-promo.is-agent {
+  border-color: #e1e4ea;
+  background: #fff;
+}
+.pf2 .pf2-promo-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--pf-o);
+  color: #fff;
+}
+.pf2 .pf2-promo.is-agent .pf2-promo-icon {
+  background: var(--pf-ink);
+}
+.pf2 .pf2-promo > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.pf2 .pf2-promo b {
+  font-size: 15px;
+}
+.pf2 .pf2-promo small {
+  color: var(--pf-mut);
+  font-size: 12.5px;
+}
+.pf2 .pf2-promo > svg {
+  flex: none;
+  color: var(--pf-mut);
+}
+
+/* Grouped menus */
+.pf2 .pf2-group {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pf2.pf2 .pf2-group h2 {
+  margin: 0 4px;
+  color: var(--pf-mut);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pf2.pf2 .profile-links {
+  display: grid;
+  margin: 0;
+  padding: 4px 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(23, 19, 15, 0.04);
+}
+.pf2.pf2 .profile-links button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pf-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.pf2.pf2 .profile-links button + button {
+  box-shadow: inset 0 1px 0 var(--pf-line);
+}
+.pf2.pf2 .profile-links button:active {
+  background: #f7f7f8;
+}
+.pf2 .profile-links i {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #f4f4f5;
+  color: var(--pf-text);
+  font-style: normal;
+}
+.pf2 .profile-links span {
+  flex: 1;
+}
+.pf2 .profile-links button > svg {
+  flex: none;
+  color: #b8b2ab;
+}
+
+/* Sign out */
+.pf2.pf2 .pf2-signout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  min-height: 0;
+  margin: 6px 0 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #dc2626;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(23, 19, 15, 0.04);
+}

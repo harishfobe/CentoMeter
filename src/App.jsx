@@ -2685,20 +2685,8 @@ export default function App() {
           />
         )}
         {route === "profile" && signedIn && (
-          <section className="page profile-page">
-            {accountRole === "agent" && (
-              <button
-                className="secondary"
-                onClick={() => navigate("agent-dashboard")}
-              >
-                Agent dashboard
-              </button>
-            )}
-            <div className="page-intro">
-              <p className="eyebrow">YOUR SPACE ON CENTOMETER</p>
-              <h1>A home for your next move.</h1>
-            </div>
-            <div className="profile-card">
+          <section className="page profile-page pf2">
+            <div className="pf2-head">
               <ProfilePhoto
                 name={profile.name}
                 photo={profile.photo}
@@ -2731,69 +2719,151 @@ export default function App() {
                   }
                 }}
               />
-              <h2>{profile.name}</h2>
-              <p>{profile.email}</p>
-              {profile.phone ? (
-                <p className="profile-phone">
-                  <Phone size={15} />
-                  {profile.phone}
-                </p>
-              ) : (
-                <p className="profile-phone muted">No phone number yet</p>
-              )}
-              <div className="profile-stats">
-                <button onClick={() => navigate("saved")}>
-                  <strong>{saved.length}</strong>Saved places
-                </button>
-                <button onClick={() => setModal("drafts")}>
-                  <strong>{drafts.length}</strong>Listings
-                </button>
+              <div className="pf2-who">
+                <h1>{profile.name}</h1>
+                <p>{profile.email}</p>
+                {profile.phone ? (
+                  <p className="profile-phone">
+                    <Phone size={14} aria-hidden="true" />
+                    {profile.phone}
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    className="pf2-addphone"
+                    onClick={() => setModal("editProfile")}
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    Add phone number
+                  </button>
+                )}
               </div>
-              <div className="profile-links">
-                {[
-                  [UsersRound, "Agents", "agents"],
-                  [User, "Edit profile", "editProfile"],
-                  [IndianRupee, "Package and Pricing", "packages"],
-                  [KeyRound, "Change password", "changePassword"],
-                  [Bell, "Notification preferences", "preferences"],
+              <button
+                type="button"
+                className="pf2-edit"
+                onClick={() => setModal("editProfile")}
+              >
+                Edit
+              </button>
+            </div>
+
+            <div className="pf2-stats">
+              {[
+                [Heart, saved.length, "Saved", () => navigate("saved")],
+                [House, drafts.length, "Listings", () => setModal("drafts")],
+                [
+                  Search,
+                  savedSearches.length,
+                  "Searches",
+                  () => setModal("savedSearches"),
+                ],
+              ].map(([Icon, n, label, go]) => (
+                <button key={label} type="button" onClick={go}>
+                  <Icon size={18} aria-hidden="true" />
+                  <strong>{n}</strong>
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+
+            {accountRole === "agent" ? (
+              <button
+                type="button"
+                className="pf2-promo is-agent"
+                onClick={() => navigate("agent-dashboard")}
+              >
+                <span className="pf2-promo-icon" aria-hidden="true">
+                  <UsersRound size={20} />
+                </span>
+                <span>
+                  <b>Agent dashboard</b>
+                  <small>Leads, visits and location requests</small>
+                </span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="pf2-promo"
+              onClick={() => navigate("post")}
+            >
+              <span className="pf2-promo-icon" aria-hidden="true">
+                <Plus size={20} />
+              </span>
+              <span>
+                <b>Post your property free</b>
+                <small>Sell or rent directly to buyers in your city</small>
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+
+            {[
+              [
+                "Your activity",
+                [
                   [House, "My listings", "drafts"],
                   [Search, "Saved searches", "savedSearches"],
+                  [UsersRound, "Agents", "agents"],
+                ],
+              ],
+              [
+                "Account",
+                [
+                  [User, "Edit profile", "editProfile"],
+                  [KeyRound, "Change password", "changePassword"],
+                  [Bell, "Notification preferences", "preferences"],
+                  [IndianRupee, "Package and Pricing", "packages"],
+                ],
+              ],
+              [
+                "Help & legal",
+                [
                   [Info, "Help & support", "help"],
                   [Shield, "Privacy Policy", "privacy"],
                   [ScrollText, "Terms of use", "terms"],
                   [Info, "About CentoMeter", "about"],
-                ].map(([Icon, label, key]) => (
-                  <button
-                    key={key}
-                    onClick={() =>
-                      ["agents", "packages", "privacy", "terms"].includes(key)
-                        ? navigate(key)
-                        : setModal(key)
-                    }
-                  >
-                    <Icon size={20} />
-                    <span>{label}</span>
-                    <ChevronRight size={18} />
-                  </button>
-                ))}
-              </div>
-              <button
-                className="secondary profile-signout"
-                onClick={async () => {
-                  try {
-                    await backend.signOut();
-                  } catch {
-                    /* Local sign-out below still clears this device. */
-                  }
-                  setSignedIn(false);
-                  setAccountRole("user");
-                  openLogin("home");
-                }}
-              >
-                <LogOut size={18} />
-                Sign out
-              </button>
-            </div>
+                ],
+              ],
+            ].map(([title, items]) => (
+              <section key={title} className="pf2-group" aria-label={title}>
+                <h2>{title}</h2>
+                <div className="profile-links">
+                  {items.map(([Icon, label, key]) => (
+                    <button
+                      key={key}
+                      onClick={() =>
+                        ["agents", "packages", "privacy", "terms"].includes(key)
+                          ? navigate(key)
+                          : setModal(key)
+                      }
+                    >
+                      <i aria-hidden="true">
+                        <Icon size={18} />
+                      </i>
+                      <span>{label}</span>
+                      <ChevronRight size={18} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            <button
+              className="pf2-signout profile-signout"
+              onClick={async () => {
+                try {
+                  await backend.signOut();
+                } catch {
+                  /* Local sign-out below still clears this device. */
+                }
+                setSignedIn(false);
+                setAccountRole("user");
+                openLogin("home");
+              }}
+            >
+              <LogOut size={18} aria-hidden="true" />
+              Sign out
+            </button>
           </section>
         )}
       </main>

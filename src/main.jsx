@@ -8,6 +8,7 @@ import "./mobile.css";
 import "./search-discovery.css";
 import "./styles/agents.css";
 import "./styles/motion.css";
+import "./styles/profile.css";
 import "./styles/refinement.css";
 import "./styles/interactions.css";
 import "./styles/home.css";
