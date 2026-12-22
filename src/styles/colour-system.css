@@ -182,7 +182,7 @@
 
 /* Buy / Rent switches. Home: white pill. Search and map: solid orange. */
 :is(.hs-seg, .sp-seg, .mx-seg):not(#_) {
-  background: var(--switch);
+  background: var(--canvas);
 }
 .hs-seg button.on:not(#_) {
   background: var(--paper);
