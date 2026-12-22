@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Heart, MapPin, Sparkles } from "lucide-react";
 import { FadeSwap, TapButton, tapTransition } from "../lib/motionUi";
-import AgentCard from "./agent/AgentCard";
+import HomeAgentCard from "./HomeAgentCard";
+import "../styles/home-agents.css";
 import PropertyCard from "./PropertyCard";
 import Empty from "./Empty";
 import { money } from "../PropertyModel";
@@ -73,7 +74,7 @@ export default function HomeDiscovery({
             Number(b.verified) - Number(a.verified) ||
             (b.closedDeals || 0) - (a.closedDeals || 0),
         )
-        .slice(0, 3),
+        .slice(0, 6),
     [agents, city],
   );
   const feedOnce = useRef(true);
@@ -93,9 +94,9 @@ export default function HomeDiscovery({
           See all agents <ArrowRight size={14} aria-hidden="true" />
         </button>
       </div>
-      <div className="home-agents-stack">
+      <div className="ha-row">
         {localAgents.map((a) => (
-          <AgentCard
+          <HomeAgentCard
             key={a.id}
             agent={a}
             items={agentItems}

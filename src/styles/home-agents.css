@@ -1,0 +1,152 @@
+/* Home "Featured local agents": a swipeable row of compact agent cards. */
+.home-top-agents .ha-row {
+  display: flex;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 2px 16px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 16px;
+  scrollbar-width: none;
+}
+.home-top-agents .ha-row::-webkit-scrollbar {
+  display: none;
+}
+.home-top-agents .ha-card {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 236px;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: #17130f;
+  scroll-snap-align: start;
+  box-shadow:
+    0 1px 2px rgba(23, 19, 15, 0.05),
+    0 10px 26px rgba(23, 19, 15, 0.06);
+}
+.home-top-agents .ha-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.home-top-agents .ha-avatar {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f4f0ec;
+}
+.home-top-agents button {
+  min-height: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.home-top-agents .ha-follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff1e8;
+  color: #c84f0b;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.home-top-agents .ha-follow[aria-pressed="true"] {
+  background: #f4f0ec;
+  color: #17130f;
+}
+.home-top-agents .ha-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-top-agents .ha-card h3 svg {
+  flex: none;
+  color: #e8590c;
+}
+.home-top-agents .ha-areas {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #7a726b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-top-agents .ha-reply {
+  min-height: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: #15803d;
+}
+.home-top-agents .ha-reply span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+}
+.home-top-agents .ha-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 12px 0 0;
+  padding: 10px 0;
+  border-top: 1px solid #ece6df;
+  border-bottom: 1px solid #ece6df;
+  margin-bottom: 12px;
+}
+.home-top-agents .ha-stats > div {
+  display: flex;
+  flex-direction: column;
+  padding-left: 10px;
+  border-left: 1px solid #ece6df;
+}
+.home-top-agents .ha-stats > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.home-top-agents .ha-stats dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.home-top-agents .ha-stats dt {
+  margin-top: 1px;
+  font-size: 11px;
+  color: #7a726b;
+}
+.home-top-agents .ha-view {
+  width: 100%;
+  height: 40px;
+  margin-top: auto;
+  border: 0;
+  border-radius: 12px;
+  background: #17130f;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.home-top-agents .ha-reply em {
+  font-style: normal;
+  font-weight: 500;
+  color: #7a726b;
+}
