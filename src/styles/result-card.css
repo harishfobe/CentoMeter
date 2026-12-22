@@ -33,10 +33,18 @@
   aspect-ratio: 1 / 0.92;
   background: #eef0f3;
 }
-.pf-card.pf-card .pf-photo {
+/* Pinned to fill the photo area: the button also carries the old
+   "property-image" class, whose rules would otherwise reshape it. */
+.property-card.pf-card.pf-card.pf-card .pf-photo {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  margin: 0;
+  aspect-ratio: auto;
+  max-height: none;
+  overflow: hidden;
   padding: 0;
   border: 0;
   border-radius: 0;
