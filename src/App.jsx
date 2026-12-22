@@ -2712,6 +2712,7 @@ export default function App() {
           <AgentDashboard
             profile={profile}
             agent={myAgent}
+            Modal={Modal}
             onNavigate={navigate}
             onPost={(agent, listing) => {
               setPostingAgent(agent);

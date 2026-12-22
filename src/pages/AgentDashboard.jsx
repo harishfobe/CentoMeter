@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   BadgeCheck,
+  Briefcase,
   CalendarDays,
   CheckCircle2,
   Clock3,
   Eye,
   House,
   Inbox,
+  Languages,
   Link2,
   MapPin,
   Pencil,
@@ -28,7 +30,8 @@ import {
 } from "../lib/agentStore";
 import { backendEnabled } from "../lib/supabase";
 import { fetchAgentStats, updateListingFields } from "../lib/backend";
-import { upsertCatalogListing } from "../lib/catalog";
+import { upsertCatalogListing, useCatalog } from "../lib/catalog";
+import AgentDetailsSheet from "../components/agent/AgentDetailsSheet";
 import { accessStatus } from "../lib/locationAccess";
 import { agents, listings, mergeListings, responseLabel } from "../lib/agents";
 import { money } from "../PropertyModel";
@@ -78,8 +81,16 @@ function agentForProfile(profile) {
   );
 }
 
-export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
+export default function AgentDashboard({
+  onPost,
+  onNavigate,
+  profile,
+  agent,
+  Modal,
+}) {
   const s = useAgentStore();
+  useCatalog();
+  const [editDetails, setEditDetails] = useState(false);
   // With Supabase the dashboard belongs to the signed-in agent's own profile only.
   const a = backendEnabled ? agent : agentForProfile(profile);
   const id = a?.id;
@@ -280,6 +291,65 @@ export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
           </button>
         </div>
       </header>
+
+      <section className="ad2-card ad2-details" aria-label="Your agent details">
+        <div className="ad2-details-top">
+          <h2 className="ad2-h">Your agent details</h2>
+          {Modal ? (
+            <button
+              type="button"
+              className="ad2-pill"
+              onClick={() => setEditDetails(true)}
+            >
+              <Pencil size={14} aria-hidden="true" />
+              Edit details
+            </button>
+          ) : null}
+        </div>
+        <dl>
+          <div>
+            <dt>
+              <MapPin size={15} aria-hidden="true" />
+              Location
+            </dt>
+            <dd>
+              {a.city}
+              {Array.isArray(a.serviceAreas) && a.serviceAreas.length
+                ? " · " + a.serviceAreas.join(", ")
+                : " · Add service areas"}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Briefcase size={15} aria-hidden="true" />
+              Experience
+            </dt>
+            <dd>
+              {Number(a.experienceYears) > 0
+                ? `${a.experienceYears} ${Number(a.experienceYears) === 1 ? "year" : "years"}`
+                : "Not added"}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Languages size={15} aria-hidden="true" />
+              Languages
+            </dt>
+            <dd>
+              {Array.isArray(a.languages) && a.languages.length
+                ? a.languages.join(", ")
+                : "Not added"}
+            </dd>
+          </div>
+        </dl>
+      </section>
+      {editDetails && Modal ? (
+        <AgentDetailsSheet
+          agent={a}
+          Modal={Modal}
+          onClose={() => setEditDetails(false)}
+        />
+      ) : null}
 
       <div className="ad2-metrics" aria-label="Inbox summary">
         {[

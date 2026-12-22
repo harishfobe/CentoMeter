@@ -892,3 +892,26 @@ export async function fetchFollowerCount(agentId) {
 }
 
 export { listingFromRow };
+
+/** Save the signed-in agent's own descriptive profile fields. */
+export async function updateAgentProfile(id, patch) {
+  const row = {};
+  if ("city" in patch) row.city = patch.city;
+  if ("serviceAreas" in patch) row.service_areas = patch.serviceAreas;
+  if ("languages" in patch) row.languages = patch.languages;
+  if ("specialties" in patch) row.specialties = patch.specialties;
+  if ("experienceYears" in patch) row.experience_years = patch.experienceYears;
+  if ("bio" in patch) row.bio = patch.bio;
+  if ("whatsapp" in patch) row.whatsapp = patch.whatsapp || null;
+  return agentFromRow(
+    must(
+      await supabase
+        .from("agents")
+        .update(row)
+        .eq("id", id)
+        .select(agentSelect)
+        .single(),
+      "Could not save your agent profile.",
+    ),
+  );
+}

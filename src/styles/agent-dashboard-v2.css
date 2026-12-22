@@ -634,3 +634,37 @@
   color: var(--ad-mut);
   font-size: 12.5px;
 }
+
+/* Agent details summary */
+.ad2 .ad2-details-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ad2 .ad2-details dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.ad2 .ad2-details dl > div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.ad2 .ad2-details dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ad-mut);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ad2 .ad2-details dd {
+  margin: 0;
+  color: var(--ad-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}

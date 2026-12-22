@@ -36,7 +36,24 @@ if (
   ]);
   properties = p.default;
   agentListings = l.default;
-  agents = a.default;
+  agents = withLocalAgentEdits(a.default);
+}
+
+// Demo mode keeps agents' own profile edits on this device.
+export const AGENT_EDITS_KEY = "centometer-agent-edits";
+export function readLocalAgentEdits() {
+  try {
+    const edits = JSON.parse(
+      localStorage.getItem("centometer-agent-edits") || "{}",
+    );
+    return edits && typeof edits === "object" ? edits : {};
+  } catch {
+    return {};
+  }
+}
+function withLocalAgentEdits(list) {
+  const edits = readLocalAgentEdits();
+  return list.map((a) => (edits[a.id] ? { ...a, ...edits[a.id] } : a));
 }
 
 let inflight = null;
@@ -81,7 +98,10 @@ export function upsertCatalogAgent(agent) {
   publish({
     properties,
     agentListings,
-    agents: [...agents.filter((a) => a.id !== agent.id), agent],
+    // Replace in place so the agent keeps its position in lists.
+    agents: agents.some((a) => a.id === agent.id)
+      ? agents.map((a) => (a.id === agent.id ? agent : a))
+      : [...agents, agent],
   });
 }
 
