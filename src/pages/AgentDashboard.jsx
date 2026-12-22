@@ -1,5 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Link2, MapPin, Plus } from "lucide-react";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Eye,
+  House,
+  Inbox,
+  Link2,
+  MapPin,
+  Pencil,
+  Plus,
+  Search,
+  Share2,
+} from "lucide-react";
+import { galleryPhotos } from "../Discovery";
+import "../styles/agent-dashboard-v2.css";
 import CopyButton from "../components/CopyButton";
 import QRCode from "../components/agent/QRCode";
 import {
@@ -47,7 +64,9 @@ function buyerText(buyer, key) {
 }
 
 function agentForProfile(profile) {
-  const name = String(profile?.name || "").trim().toLowerCase();
+  const name = String(profile?.name || "")
+    .trim()
+    .toLowerCase();
   const local = String(profile?.email || "")
     .split("@")[0]
     .trim()
@@ -181,54 +200,103 @@ export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
       });
   };
 
+  const counts = Object.fromEntries(
+    REQUEST_STATUSES.map((status) => [
+      status,
+      visits.filter((v) => v.status === status).length +
+        requests.filter((r) => accessStatus(r) === status).length,
+    ]),
+  );
+  const listingFor = (id) => own.find((p) => p.id === id);
+  const shareLink = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: a.name + " on CentoMeter", url: link });
+        return;
+      }
+      await navigator.clipboard.writeText(link);
+      notifyAgent("Link copied");
+    } catch (error) {
+      if (error?.name !== "AbortError") notifyAgent("Could not share the link");
+    }
+  };
+  const funnel = [
+    ["Views", views],
+    ["Saves", saves],
+    ["Requests", requests.length],
+    ["Approved", approvals],
+  ];
+  const top = Math.max(1, ...funnel.map(([, n]) => n));
+
   return (
-    <section className="page agent-feature agent-desk">
-      <header className="desk-hero">
+    <section className="page agent-feature agent-desk ad2">
+      <div className="ad2-bar">
         <button
           type="button"
-          className="desk-back"
+          className="ad2-round"
+          aria-label="Back to profile"
           onClick={() => onNavigate("profile")}
         >
-          <ArrowLeft size={18} aria-hidden="true" /> Back to profile
+          <ArrowLeft size={19} aria-hidden="true" />
         </button>
-        <div className="desk-id">
-          <img
-            src={publicAsset(profile?.photo || a.avatar)}
-            alt=""
-            width="52"
-            height="52"
-          />
-          <div>
-            <p>Agent dashboard</p>
+        <p>Agent dashboard</p>
+        <button
+          type="button"
+          className="ad2-pill"
+          onClick={() => onNavigate("agent/" + a.handle)}
+        >
+          <Eye size={15} aria-hidden="true" />
+          View profile
+        </button>
+      </div>
+
+      <header className="ad2-id">
+        <img
+          src={publicAsset(profile?.photo || a.avatar)}
+          alt=""
+          width="56"
+          height="56"
+        />
+        <div>
+          <div className="ad2-name">
             <h1>{a.name}</h1>
-            <span>
-              <MapPin size={14} aria-hidden="true" /> {a.city}
-              {reply ? " · " + reply.replace("Usually replies in ", "Replies in ") : ""}
-            </span>
+            {a.verified ? <BadgeCheck size={17} aria-label="Verified" /> : null}
           </div>
+          <span>
+            <MapPin size={13} aria-hidden="true" /> {a.city}
+            {reply
+              ? " · " + reply.replace("Usually replies in ", "Replies in ")
+              : ""}
+          </span>
+        </div>
+        <div className="ad2-id-actions">
+          <button type="button" className="ad2-ghost" onClick={shareLink}>
+            <Share2 size={16} aria-hidden="true" />
+            Share link
+          </button>
+          <button type="button" className="ad2-solid" onClick={() => onPost(a)}>
+            <Plus size={16} aria-hidden="true" />
+            Add listing
+          </button>
         </div>
       </header>
 
-      <div className="desk-metrics" aria-label="Inbox summary">
-        <div>
-          <strong>{waiting}</strong>
-          <span>Waiting</span>
-        </div>
-        <div>
-          <strong>{live}</strong>
-          <span>Live</span>
-        </div>
-        <div>
-          <strong>{views}</strong>
-          <span>Views</span>
-        </div>
-        <div>
-          <strong>{approvals}</strong>
-          <span>Approved</span>
-        </div>
+      <div className="ad2-metrics" aria-label="Inbox summary">
+        {[
+          [Inbox, waiting, "Waiting", waiting > 0],
+          [House, live, "Live"],
+          [Eye, views, "Views"],
+          [CheckCircle2, approvals, "Approved"],
+        ].map(([Icon, n, label, hot]) => (
+          <div key={label} className={hot ? "is-hot" : ""}>
+            <Icon size={17} aria-hidden="true" />
+            <strong>{n}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
       </div>
 
-      <div className="desk-tabs" role="tablist" aria-label="Agent dashboard">
+      <div className="ad2-tabs" role="tablist" aria-label="Agent dashboard">
         {TABS.map((name) => (
           <button
             key={name}
@@ -243,113 +311,161 @@ export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
       </div>
 
       {tab === "Requests" && (
-        <div className="desk-panel">
-          <div className="desk-filters">
-            <input
-              aria-label="Search buyer"
-              value={query}
-              placeholder="Buyer name"
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <select
-              aria-label="Request status"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              {REQUEST_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {titleCase(status)}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Approval validity"
-              value={expiry}
-              onChange={(e) => setExpiry(Number(e.target.value))}
-            >
-              {[
-                [24, "24 hours"],
-                [168, "7 days"],
-                [720, "30 days"],
-                [0, "No expiry"],
-              ].map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+        <div className="ad2-panel">
+          <div className="ad2-chips" role="group" aria-label="Request status">
+            {REQUEST_STATUSES.map((status) => (
+              <button
+                type="button"
+                key={status}
+                aria-pressed={filter === status}
+                onClick={() => setFilter(status)}
+              >
+                {status === "requested" ? "New" : titleCase(status)}
+                <b>{counts[status]}</b>
+              </button>
+            ))}
+          </div>
+          <div className="ad2-find">
+            <label className="ad2-search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                aria-label="Search buyer"
+                value={query}
+                placeholder="Search buyer name"
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            <label className="ad2-expiry">
+              <Clock3 size={15} aria-hidden="true" />
+              <select
+                aria-label="Approval validity"
+                value={expiry}
+                onChange={(e) => setExpiry(Number(e.target.value))}
+              >
+                {[
+                  [24, "24 hours"],
+                  [168, "7 days"],
+                  [720, "30 days"],
+                  [0, "No expiry"],
+                ].map(([value, label]) => (
+                  <option key={value} value={value}>
+                    Access: {label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
           {shownVisits.length === 0 && shownRequests.length === 0 && (
-            <p className="desk-empty">
-              No {filter} visits or location requests for this search.
-            </p>
+            <div className="ad2-empty">
+              <Inbox size={24} aria-hidden="true" />
+              <p>
+                No {filter === "requested" ? "new" : filter} visits or location
+                requests{query ? " for this search" : ""}.
+              </p>
+            </div>
           )}
 
-          {shownVisits.map((v) => (
-            <article className="request-card desk-card" key={v.id}>
-              <div className="desk-card-top">
-                <h2>
-                  Site visit · {own.find((p) => p.id === v.propertyId)?.title}
-                </h2>
-                <span className={"request-status status-" + v.status}>
-                  {titleCase(v.status)}
-                </span>
-              </div>
-              <p>
-                {buyerText(v.buyer, "name") || "Buyer"} ·{" "}
-                {buyerText(v.buyer, "phone") || "No phone"}
-              </p>
-              <p className="desk-quiet">
-                {v.date} · {v.status}
-              </p>
-              <div className="action-row">
-                <button
-                  className="primary"
-                  disabled={pendingIds.has(v.id)}
-                  onClick={() =>
-                    hold(v.id, () => decideVisit(v.id, "accepted"))
-                  }
-                >
-                  Accept
-                </button>
-                <button
-                  className="secondary"
-                  disabled={pendingIds.has(v.id)}
-                  onClick={() =>
-                    hold(v.id, () => decideVisit(v.id, "declined"))
-                  }
-                >
-                  Decline
-                </button>
-              </div>
-            </article>
-          ))}
+          {shownVisits.map((v) => {
+            const p = listingFor(v.propertyId);
+            return (
+              <article className="ad2-card" key={v.id}>
+                <div className="ad2-card-type is-visit">
+                  <CalendarDays size={14} aria-hidden="true" />
+                  Site visit
+                  <span className={"request-status status-" + v.status}>
+                    {titleCase(v.status)}
+                  </span>
+                </div>
+                <div className="ad2-card-prop">
+                  {p ? (
+                    <img
+                      src={galleryPhotos(p)[0]}
+                      width="56"
+                      height="56"
+                      alt=""
+                    />
+                  ) : null}
+                  <h2>Site visit · {p?.title}</h2>
+                </div>
+                <p className="ad2-buyer">
+                  <i aria-hidden="true">
+                    {(buyerText(v.buyer, "name") || "B")[0]}
+                  </i>
+                  {buyerText(v.buyer, "name") || "Buyer"} ·{" "}
+                  {buyerText(v.buyer, "phone") || "No phone"}
+                </p>
+                <ul className="ad2-tags">
+                  <li>
+                    <CalendarDays size={13} aria-hidden="true" />
+                    {v.date}
+                  </li>
+                  {v.slot ? <li>{v.slot}</li> : null}
+                </ul>
+                <div className="ad2-actions">
+                  <button
+                    className="primary"
+                    disabled={pendingIds.has(v.id)}
+                    onClick={() =>
+                      hold(v.id, () => decideVisit(v.id, "accepted"))
+                    }
+                  >
+                    Accept
+                  </button>
+                  <button
+                    className="secondary"
+                    disabled={pendingIds.has(v.id)}
+                    onClick={() =>
+                      hold(v.id, () => decideVisit(v.id, "declined"))
+                    }
+                  >
+                    Decline
+                  </button>
+                </div>
+              </article>
+            );
+          })}
 
           {shownRequests.map((r) => {
             const status = accessStatus(r);
+            const p = listingFor(r.propertyId);
             return (
-              <article className="request-card desk-card" key={r.id}>
-                <div className="desk-card-top">
-                  <h2>
-                    {own.find((p) => p.id === r.propertyId)?.title || "Listing"}
-                  </h2>
+              <article className="ad2-card" key={r.id}>
+                <div className="ad2-card-type">
+                  <MapPin size={14} aria-hidden="true" />
+                  Location request
                   <span className={"request-status status-" + status}>
                     {titleCase(status)}
                   </span>
                 </div>
-                <p>
+                <div className="ad2-card-prop">
+                  {p ? (
+                    <img
+                      src={galleryPhotos(p)[0]}
+                      width="56"
+                      height="56"
+                      alt=""
+                    />
+                  ) : null}
+                  <h2>{p?.title || "Listing"}</h2>
+                </div>
+                <p className="ad2-buyer">
+                  <i aria-hidden="true">
+                    {(buyerText(r.buyer, "name") || "B")[0]}
+                  </i>
                   {buyerText(r.buyer, "name") || "Buyer"} ·{" "}
                   {status === "approved"
                     ? buyerText(r.buyer, "phone") || "No phone"
                     : "••••••" + buyerText(r.buyer, "phone").slice(-4)}
                 </p>
-                <p className="desk-quiet">
-                  Budget: {buyerText(r.buyer, "budget") || "Not specified"} ·{" "}
-                  {buyerText(r.buyer, "timeline") || "Not specified"}
-                </p>
-                <p className="desk-quiet">Source: {sourceLabel(r.source)}</p>
-                <div className="action-row">
+                <ul className="ad2-tags">
+                  <li>
+                    Budget: {buyerText(r.buyer, "budget") || "Not specified"}
+                  </li>
+                  <li>{buyerText(r.buyer, "timeline") || "No timeline"}</li>
+                  <li>Source: {sourceLabel(r.source)}</li>
+                </ul>
+                <div className="ad2-actions">
                   <button
                     className="primary"
                     disabled={pendingIds.has(r.id)}
@@ -368,8 +484,11 @@ export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
                   >
                     Decline
                   </button>
+                </div>
+                <div className="ad2-more">
                   <button
-                    className="secondary"
+                    type="button"
+                    className="text-button"
                     disabled={pendingIds.has(r.id)}
                     onClick={() =>
                       hold(r.id, () => decideRequest(r.id, "revoked", 0))
@@ -378,7 +497,8 @@ export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
                     Revoke
                   </button>
                   <button
-                    className="secondary"
+                    type="button"
+                    className="text-button"
                     disabled={pendingIds.has(r.id)}
                     onClick={() =>
                       requests
@@ -404,59 +524,78 @@ export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
       )}
 
       {tab === "Listings" && (
-        <div className="desk-panel">
-          <button className="primary desk-add" onClick={() => onPost(a)}>
-            <Plus size={18} aria-hidden="true" /> Add listing
+        <div className="ad2-panel">
+          <button className="ad2-add" onClick={() => onPost(a)}>
+            <span aria-hidden="true">
+              <Plus size={20} />
+            </span>
+            <b>Add a new listing</b>
+            <small>Post a property to your profile in a few steps</small>
           </button>
           {own.length === 0 && (
-            <p className="desk-empty">No listings for this agent yet.</p>
+            <div className="ad2-empty">
+              <House size={24} aria-hidden="true" />
+              <p>No listings for this agent yet.</p>
+            </div>
           )}
           {own.map((p) => {
             const raw = s.overrides[p.id]?.status || p.status;
             const status = raw === "reserved" ? "under-offer" : raw;
             return (
-              <article className="request-card desk-card" key={p.id}>
-                <div className="desk-card-top">
-                  <h2>{p.title}</h2>
-                  <span className="desk-price">{money(p.price)}</span>
+              <article className="ad2-card ad2-listing" key={p.id}>
+                <div className="ad2-listing-top">
+                  <img
+                    src={galleryPhotos(p)[0]}
+                    width="84"
+                    height="84"
+                    alt=""
+                  />
+                  <div>
+                    <b className="ad2-price">{money(p.price)}</b>
+                    <h2>{p.title}</h2>
+                    <p>
+                      {p.locality} · {p.mode === "RENT" ? "Rent" : "Sale"} ·{" "}
+                      {p.type}
+                    </p>
+                  </div>
                 </div>
-                <p className="desk-quiet">
-                  {p.locality}, {p.city} · {p.mode === "RENT" ? "Rent" : "Buy"} ·{" "}
-                  {p.type}
-                </p>
-                <label>
-                  Status
-                  <select
-                    aria-label={"Status for " + p.title}
-                    value={status}
-                    onChange={(e) => alter(p, { status: e.target.value })}
-                  >
-                    {LISTING_STATUSES.map((value) => (
-                      <option key={value} value={value}>
-                        {titleCase(value)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className="action-row desk-stack">
+                <div
+                  className="ad2-status"
+                  role="radiogroup"
+                  aria-label={"Status for " + p.title}
+                >
+                  {LISTING_STATUSES.map((value) => (
+                    <button
+                      type="button"
+                      role="radio"
+                      key={value}
+                      aria-checked={status === value}
+                      className={"is-" + value}
+                      onClick={() => alter(p, { status: value })}
+                    >
+                      {titleCase(value)}
+                    </button>
+                  ))}
+                </div>
+                <div className="ad2-listing-actions">
                   <button
-                    className="secondary"
+                    type="button"
                     onClick={() =>
                       alter(p, { confirmedAt: new Date().toISOString() })
                     }
                   >
-                    Confirm still available
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    Still available
                   </button>
                   <button
-                    className="secondary"
-                    onClick={() =>
-                      onNavigate("agent/" + a.handle + "?l=" + p.id)
-                    }
+                    type="button"
+                    onClick={() => onNavigate("property/" + p.id)}
                   >
-                    Preview listing
+                    <Eye size={16} aria-hidden="true" />
+                    Preview
                   </button>
                   <button
-                    className="secondary"
+                    type="button"
                     onClick={() =>
                       onPost(a, {
                         ...p,
@@ -466,7 +605,8 @@ export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
                       })
                     }
                   >
-                    Edit listing · place pin again
+                    <Pencil size={16} aria-hidden="true" />
+                    Edit
                   </button>
                 </div>
               </article>
@@ -476,82 +616,104 @@ export default function AgentDashboard({ onPost, onNavigate, profile, agent }) {
       )}
 
       {tab === "Link & insights" && (
-        <div className="desk-panel">
-          <article className="request-card desk-card desk-link">
-            <div className="desk-card-top">
-              <h2>
-                <Link2 size={18} aria-hidden="true" /> Your link
-              </h2>
+        <div className="ad2-panel">
+          <article className="ad2-card ad2-link">
+            <div className="ad2-link-top">
+              <div className="ad2-qr">
+                <QRCode value={link} />
+              </div>
+              <div>
+                <h2>
+                  <Link2 size={17} aria-hidden="true" /> Your profile link
+                </h2>
+                <p>
+                  Put it in your Instagram bio or WhatsApp status. Buyers who
+                  open it are tracked as Instagram leads.
+                </p>
+              </div>
             </div>
-            <CopyButton
-              className="primary"
-              value={link}
-              onResult={(ok) =>
-                setCopyStatus({
-                  value: link,
-                  text: ok
-                    ? "Link copied"
-                    : "Copy failed. Select and copy this link: " + link,
-                })
-              }
-            >
-              Copy my link
-            </CopyButton>
-            <p role="status">
+            <p className="ad2-url" role="status">
               {copyStatus?.value === link ? copyStatus.text : link}
             </p>
-            <div className="desk-qr">
-              <QRCode value={link} />
+            <div className="ad2-actions">
+              <CopyButton
+                className="primary"
+                value={link}
+                onResult={(ok) =>
+                  setCopyStatus({
+                    value: link,
+                    text: ok
+                      ? "Link copied"
+                      : "Copy failed. Select and copy this link: " + link,
+                  })
+                }
+              >
+                Copy my link
+              </CopyButton>
+              <button
+                className="secondary"
+                onClick={() => onNavigate("agent/" + a.handle)}
+              >
+                Buyer view
+              </button>
             </div>
-            <button
-              className="secondary"
-              onClick={() => onNavigate("agent/" + a.handle)}
-            >
-              Preview as a buyer
-            </button>
           </article>
 
-          <article className="request-card desk-card">
-            <h2>Local insights</h2>
-            <div className="desk-funnel" aria-label="From view to approval">
+          <article className="ad2-card">
+            <h2 className="ad2-h">From view to approval</h2>
+            <div className="ad2-funnel" aria-label="From view to approval">
+              {funnel.map(([label, n]) => (
+                <div key={label}>
+                  <span>{label}</span>
+                  <i>
+                    <b style={{ width: Math.max(4, (n / top) * 100) + "%" }} />
+                  </i>
+                  <strong>{n}</strong>
+                </div>
+              ))}
+            </div>
+            <div className="ad2-kpis">
               <div>
-                <strong>{views}</strong>
-                <span>Views</span>
+                <strong>
+                  {median == null ? "—" : Math.round(median) + " min"}
+                </strong>
+                <span>Median reply</span>
               </div>
               <div>
-                <strong>{saves}</strong>
-                <span>Saves</span>
-              </div>
-              <div>
-                <strong>{requests.length}</strong>
-                <span>Requests</span>
-              </div>
-              <div>
-                <strong>{approvals}</strong>
-                <span>Approved</span>
+                <strong>
+                  {requests.length
+                    ? Math.round((approvals / requests.length) * 100)
+                    : 0}
+                  %
+                </strong>
+                <span>Approval rate</span>
               </div>
             </div>
-            <p className="desk-quiet">
-              Median reply:{" "}
-              {median == null ? "No replies yet" : Math.round(median) + " min"}
-              {reply ? " · " + reply : ""}
-            </p>
-            <p className="desk-quiet">
-              Approval rate:{" "}
-              {requests.length
-                ? Math.round((approvals / requests.length) * 100)
-                : 0}
-              %
-            </p>
-            <ul className="desk-sources">
-              {["ig", "direct", "share"].map((source) => (
-                <li key={source}>
-                  <span>{sourceLabel(source)}</span>
-                  <strong>
-                    {requests.filter((r) => r.source === source).length}
-                  </strong>
-                </li>
-              ))}
+            {reply ? <p className="ad2-quiet">{reply}</p> : null}
+          </article>
+
+          <article className="ad2-card">
+            <h2 className="ad2-h">Where requests come from</h2>
+            <ul className="ad2-sources">
+              {["ig", "direct", "share"].map((source) => {
+                const n = requests.filter((r) => r.source === source).length;
+                return (
+                  <li key={source}>
+                    <span>{sourceLabel(source)}</span>
+                    <i>
+                      <b
+                        style={{
+                          width:
+                            (requests.length
+                              ? (n / requests.length) * 100
+                              : 0) + "%",
+                        }}
+                      />
+                    </i>
+                    <strong>{n}</strong>
+                  </li>
+                );
+              })}
             </ul>
           </article>
           <p className="fine-print">Local device counters only</p>
