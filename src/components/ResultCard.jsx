@@ -280,7 +280,7 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
           <ul className="pf-chips">
             {chips(p).map(([Icon, text]) => (
               <li key={text}>
-                <Icon size={16} aria-hidden="true" />
+                <Icon size={13} aria-hidden="true" />
                 {text}
               </li>
             ))}
