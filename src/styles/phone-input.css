@@ -1,18 +1,29 @@
-/* Phone field with a fixed +91 code in front */
+/* Phone field: one rounded box with a fixed "+91" section and a divider.
+   The wrapper draws the border; the input inside has none, so the corners,
+   border and height always match whatever form it sits in. */
 .phone91 {
   display: flex;
   align-items: stretch;
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  min-height: 48px;
+  overflow: hidden;
+  border: 1px solid #e1e4ea;
+  border-radius: 12px;
+  background: #fff;
+}
+.phone91:focus-within {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
 }
 .phone91 .phone91-code {
   display: grid;
   place-items: center;
   flex: none;
+  min-width: 52px;
   padding: 0 12px;
-  border: 1px solid #e1e4ea;
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
+  border-right: 1px solid #e1e4ea;
   background: #f6f6f7;
   color: #2f2a26;
   font-size: 15px;
@@ -22,13 +33,26 @@
 .phone91 .phone91-code::before {
   content: "+91";
 }
+/* Strip the form's own input box so only the wrapper's border shows. */
 .phone91 > input,
-label .phone91 > input,
-.field .phone91 > input {
+.phone91 > input:focus,
+.phone91 > input:hover,
+.phone91 > input[aria-invalid="true"] {
   flex: 1;
-  width: 100%;
+  width: 100% !important;
   min-width: 0;
-  margin: 0;
-  border-top-left-radius: 0 !important;
-  border-bottom-left-radius: 0 !important;
+  height: auto !important;
+  min-height: 46px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #17130f;
+  font-size: 16px;
+}
+.phone91:has(> input[aria-invalid="true"]) {
+  border-color: #dc2626;
 }
