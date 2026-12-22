@@ -1,0 +1,365 @@
+/* Book a site visit: property summary, day cards, time slots, details,
+   and a sticky bar with the chosen slot and the submit button. */
+.sv-form,
+.sv-sent {
+  --sv-ink: #17130f;
+  --sv-text: #2f2a26;
+  --sv-mut: #7a726b;
+  --sv-line: #e6e8ee;
+  --sv-o: #ea580c;
+  --sv-soft: #fff4ec;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  color: var(--sv-ink);
+}
+.sv-form button,
+.sv-sent button {
+  min-width: 0;
+  font: inherit;
+}
+
+/* Property summary */
+.sv-property {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--sv-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.sv-property img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.sv-property div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sv-property b {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.sv-property span {
+  overflow: hidden;
+  color: var(--sv-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sv-property small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sv-mut);
+  font-size: 12.5px;
+}
+
+/* Steps */
+.sv-step {
+  margin-top: 22px;
+}
+.sv-form .sv-step h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  color: var(--sv-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.sv-step h3 svg {
+  color: var(--sv-o);
+}
+
+/* Day cards: swipeable row */
+.sv-days {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.sv-days::-webkit-scrollbar {
+  display: none;
+}
+.sv-form .sv-days > button,
+.sv-days .sv-more {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  flex: 0 0 62px;
+  height: 78px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--sv-line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--sv-ink);
+  box-shadow: none;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+.sv-days small {
+  color: var(--sv-mut);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sv-days b {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.sv-form .sv-days > button.is-weekend small:first-child {
+  color: var(--sv-o);
+}
+.sv-form .sv-days > button[aria-pressed="true"],
+.sv-days .sv-more.is-on {
+  border-color: var(--sv-o);
+  background: var(--sv-o);
+  color: #fff;
+}
+.sv-form .sv-days > button[aria-pressed="true"] small,
+.sv-days .sv-more.is-on small {
+  color: rgba(255, 255, 255, 0.88);
+}
+.sv-days .sv-more {
+  border-style: dashed;
+  color: var(--sv-o);
+}
+.sv-days .sv-more input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Time slots */
+.sv-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.sv-form .sv-slots button,
+.sv-form .sv-methods button {
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--sv-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--sv-text);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sv-form .sv-slots button[aria-checked="true"],
+.sv-form .sv-methods button[aria-checked="true"] {
+  border-color: var(--sv-o);
+  background: var(--sv-soft);
+  color: var(--sv-o);
+  box-shadow: inset 0 0 0 1px var(--sv-o);
+}
+
+/* Details */
+.sv-fields {
+  display: grid;
+  gap: 12px;
+}
+.sv-form .sv-fields label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  color: var(--sv-text);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.sv-form .sv-fields label > span.sv-label-text {
+  display: inline;
+}
+.sv-fields em {
+  color: var(--sv-mut);
+  font-style: normal;
+  font-weight: 500;
+}
+.sv-form .sv-fields input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--sv-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--sv-ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.sv-form .sv-fields input:focus {
+  border-color: var(--sv-o);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+}
+.sv-phone {
+  display: flex;
+  align-items: stretch;
+}
+.sv-phone > span {
+  flex: none;
+  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--sv-line);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: #f6f6f7;
+  color: var(--sv-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.sv-form .sv-phone input {
+  border-radius: 0 12px 12px 0;
+}
+.sv-form .sv-label {
+  margin: 16px 0 8px;
+  color: var(--sv-text);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.sv-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.sv-form .sv-methods button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.sv-form .sv-note {
+  margin: 18px 0 0;
+  color: var(--sv-mut);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Sticky bottom bar */
+/* The sheet has 26px bottom padding; reach into it so nothing shows below. */
+.sv-bar {
+  position: sticky;
+  bottom: -26px;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  margin: 16px -16px -26px;
+  padding: 12px 16px calc(26px + max(12px, env(safe-area-inset-bottom)));
+  border-top: 1px solid var(--sv-line);
+  background: #fff;
+}
+.sv-form .sv-chosen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--sv-text);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.sv-chosen svg {
+  color: var(--sv-o);
+}
+.sv-form .sv-bar .primary,
+.sv-sent > .primary {
+  width: 100%;
+  height: 52px;
+  min-height: 0;
+  margin: 0;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.sv-form .sv-bar .form-error {
+  margin: 0;
+  text-align: center;
+}
+
+/* Confirmation */
+.sv-sent {
+  justify-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+  text-align: center;
+}
+.sv-sent-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: #ecfdf3;
+  color: #16a34a;
+}
+.sv-sent h3 {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.sv-sent > p {
+  margin: 0;
+  color: var(--sv-mut);
+  font-size: 14px;
+}
+.sv-ticket {
+  width: 100%;
+  margin: 10px 0 8px;
+  text-align: left;
+}
+.sv-ticket dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.sv-ticket dl > div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f6f6f7;
+}
+.sv-ticket dt {
+  color: var(--sv-mut);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sv-ticket dd {
+  margin: 3px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+}

@@ -155,6 +155,7 @@ import {
   galleryPhotos,
 } from "./Discovery";
 import DetailHero, { DetailChips } from "./components/DetailHero";
+import { SiteVisitForm, SiteVisitSent } from "./components/SiteVisit";
 import {
   ListedBy,
   SimilarAgents,
@@ -460,6 +461,7 @@ export default function App() {
     setModal("locationRequest");
   };
   const [agentLocationFor, setAgentLocationFor] = useState(null);
+  const [lastVisit, setLastVisit] = useState(null);
   const returnTo = useRef({ route: "home", scroll: 0 });
   const restoreScroll = useRef(null);
   const mapViewport = useRef(null);
@@ -2939,27 +2941,25 @@ export default function App() {
         </Modal>
       )}
       {modal === "contact" && (
-        <Modal title="Come see it for yourself" onClose={() => setModal(null)}>
+        <Modal title="Book a site visit" onClose={() => setModal(null)}>
           {contactSent ? (
-            <div className="empty">
-              <CheckCircle2 size={40} />
-              <h3>
-                {backendEnabled
-                  ? "Visit request sent"
-                  : "Visit request recorded"}
-              </h3>
-              <p>
-                {backendEnabled
-                  ? "The lister will confirm the visit with you directly."
-                  : "No appointment was booked and no message was sent."}
-              </p>
-              <button className="primary" onClick={() => setModal(null)}>
-                Done
-              </button>
-            </div>
+            <SiteVisitSent
+              p={contactProperty}
+              live={backendEnabled}
+              visit={lastVisit}
+              onDone={() => setModal(null)}
+            />
           ) : (
-            <form
-              className="form-stack"
+            <SiteVisitForm
+              p={contactProperty}
+              profile={profile}
+              live={backendEnabled}
+              firstDate={visitDates()[0].value}
+              date={visitDate}
+              onDate={setVisitDate}
+              sending={contactSending}
+              error={contactError}
+              onClearError={() => setContactError("")}
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (contactLock.current) return;
@@ -2999,6 +2999,11 @@ export default function App() {
                     return;
                   }
                 }
+                setLastVisit({
+                  date: String(f.get("date") || ""),
+                  slot: String(f.get("slot") || ""),
+                  method: String(f.get("method") || ""),
+                });
                 setContactSent(true);
                 setActivity((a) => [
                   {
@@ -3019,118 +3024,7 @@ export default function App() {
                   ...a,
                 ]);
               }}
-            >
-              <p className="muted">
-                {contactProperty?.title} · {contactProperty?.locality}
-              </p>
-              {!backendEnabled && (
-                <div className="note">
-                  <Info size={18} />
-                  <span>
-                    Use placeholder details. This form demonstrates the
-                    experience only.
-                  </span>
-                </div>
-              )}
-              <label>
-                Preferred contact
-                <select name="method" defaultValue="WhatsApp">
-                  <option>WhatsApp</option>
-                  <option>Phone</option>
-                  <option>Email</option>
-                </select>
-              </label>
-              <label>
-                Phone / WhatsApp
-                <input
-                  name="phone"
-                  type="tel"
-                  required
-                  placeholder="+91 mobile number"
-                  onChange={() => setContactError("")}
-                />
-              </label>
-              <label>
-                Name
-                <input
-                  name="name"
-                  required
-                  defaultValue={profile.name}
-                  maxLength={80}
-                />
-              </label>
-              <label>
-                Email (optional)
-                <input
-                  name="email"
-                  type="email"
-                  defaultValue={profile.email}
-                  placeholder="Email address"
-                />
-              </label>
-              {
-                <div
-                  className="quick-date-chips"
-                  role="group"
-                  aria-label="Quick visit dates"
-                >
-                  {visitDates().map(({ label, value }) => (
-                    <button
-                      type="button"
-                      key={label}
-                      aria-pressed={visitDate === value}
-                      onClick={() => setVisitDate(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              }
-              {
-                <div className="form-columns">
-                  <label>
-                    Preferred date
-                    <input
-                      name="date"
-                      aria-label="Preferred visit date"
-                      type="date"
-                      required
-                      min={visitDates()[0].value}
-                      value={visitDate}
-                      onChange={(e) => setVisitDate(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Time (IST)
-                    <select name="slot">
-                      <option>10:00 AM</option>
-                      <option>12:00 PM</option>
-                      <option>4:00 PM</option>
-                    </select>
-                  </label>
-                </div>
-              }
-              <p className="fine-print">
-                In the final app, submitting would share your entered details
-                with this listing’s contact only. This preview sends nothing.
-              </p>
-              {contactError && (
-                <p role="alert" className="form-error">
-                  {contactError}
-                </p>
-              )}
-              <button
-                className="primary"
-                type="submit"
-                disabled={contactSending}
-              >
-                {contactSending
-                  ? "Sending request…"
-                  : backendEnabled
-                    ? "Send visit request"
-                    : "Preview visit request"}
-              </button>
-            </form>
+            />
           )}
         </Modal>
       )}
