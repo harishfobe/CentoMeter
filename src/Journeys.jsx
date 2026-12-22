@@ -1,6 +1,8 @@
 import { visitDates } from "./JourneyUX";
 import { typeLabel } from "./PropertyTypes";
 import React, { useState } from "react";
+import { ArrowRight, Pencil, Search, Trash2 } from "lucide-react";
+import "./styles/sheets.css";
 
 /** Suffix-only price basis for legacy call sites (" / month"). Prefer listingPresentation.priceWithBasis. */
 export const priceBasis = (p) => {
@@ -46,67 +48,116 @@ export function nearText(text, query) {
   });
 }
 export { distanceKm } from "./PropertyModel";
-export function SearchLibrary({ entries, onChange, onOpen }) {
+function SearchCard({ entry, onRename, onRemove, onOpen }) {
+  const [editing, setEditing] = useState(false);
+  const name = entry.name || `${entry.city} · ${entry.mode}`;
+  const tags = [
+    entry.query && entry.query !== entry.city ? entry.query : entry.city,
+    entry.mode === "RENT" ? "Rent" : "Buy",
+    typeLabel(entry.filters?.type || "All"),
+    entry.bounds ? "Saved map area" : "Entire city",
+  ].filter(Boolean);
   return (
-    <div className="form-stack">
-      {entries.length ? (
-        entries.map((entry, i) => (
+    <article className="ss-card library-item">
+      <div className="ss-top">
+        <span className="ss-icon" aria-hidden="true">
+          <Search size={18} />
+        </span>
+        {editing ? (
           <form
-            className="library-item"
-            key={entry.id || i}
+            className="ss-rename"
             onSubmit={(e) => {
               e.preventDefault();
-              const name = new FormData(e.currentTarget).get("name").trim();
-              if (!name) return;
-              onChange(entries.map((x, j) => (j === i ? { ...x, name } : x)));
+              const next = String(
+                new FormData(e.currentTarget).get("name") || "",
+              ).trim();
+              if (!next) return;
+              onRename(next);
+              setEditing(false);
             }}
           >
-            <label>
+            <label className="sr-only" htmlFor={"ss-name-" + entry.id}>
               Search name
-              <input
-                name="name"
-                required
-                maxLength="70"
-                defaultValue={entry.name || `${entry.city} · ${entry.mode}`}
-                key={entry.name}
-              />
             </label>
-            <p>
-              {entry.query || entry.city} · {entry.mode} ·{" "}
-              {typeLabel(entry.filters?.type || "All")} ·{" "}
-              {entry.bounds ? "Saved map area" : "Entire city"}
-            </p>
-            <div className="action-row">
-              <button className="secondary" type="submit">
-                Rename
-              </button>
-              <button
-                className="primary"
-                type="button"
-                onClick={() => onOpen(entry)}
-              >
-                Open & edit filters
-              </button>
-              <button
-                className="text-button"
-                type="button"
-                onClick={() => onChange(entries.filter((_, j) => j !== i))}
-              >
-                Remove
-              </button>
-            </div>
+            <input
+              id={"ss-name-" + entry.id}
+              name="name"
+              required
+              maxLength="70"
+              defaultValue={name}
+              autoFocus
+            />
+            <button type="submit" className="ss-save">
+              Save
+            </button>
           </form>
+        ) : (
+          <h3>{name}</h3>
+        )}
+        {!editing && (
+          <div className="ss-tools">
+            <button
+              type="button"
+              aria-label={"Rename " + name}
+              onClick={() => setEditing(true)}
+            >
+              <Pencil size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label={"Remove " + name}
+              onClick={onRemove}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+      <ul className="ss-tags" aria-label="Search details">
+        {tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+      <button
+        className="primary ss-open"
+        type="button"
+        onClick={() => onOpen(entry)}
+      >
+        Show properties
+        <ArrowRight size={17} aria-hidden="true" />
+      </button>
+    </article>
+  );
+}
+
+export function SearchLibrary({ entries, onChange, onOpen }) {
+  return (
+    <div className="ss-list">
+      {entries.length ? (
+        entries.map((entry, i) => (
+          <SearchCard
+            key={entry.id || i}
+            entry={entry}
+            onRename={(name) =>
+              onChange(entries.map((x, j) => (j === i ? { ...x, name } : x)))
+            }
+            onRemove={() => onChange(entries.filter((_, j) => j !== i))}
+            onOpen={onOpen}
+          />
         ))
       ) : (
-        <p>
-          Use Save search on the map or results to keep your criteria and search
-          area.
-        </p>
+        <div className="ss-empty">
+          <span aria-hidden="true">
+            <Search size={24} />
+          </span>
+          <b>No saved searches yet</b>
+          <p>
+            Tap Save search on the map or results to keep your filters and area
+            here.
+          </p>
+        </div>
       )}
-      <p className="fine-print">
-        Names, filters and map boundaries are saved on this device. No alerts
-        are sent.
-      </p>
+      <p className="ss-note">Saved on this device. No alerts are sent.</p>
     </div>
   );
 }

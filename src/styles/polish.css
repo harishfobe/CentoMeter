@@ -201,9 +201,11 @@ a.motion-tap:active,
   .app-shell .agent-public .agent-filter-bar > .chips > * {
     min-height: 44px;
   }
+  /* Bottom sheets sit flush on the screen's bottom edge; the sheet itself
+     pads for the home indicator. */
   .modal-scrim {
     padding-top: max(24px, env(safe-area-inset-top));
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    padding-bottom: 0;
   }
   .modal {
     padding-bottom: calc(26px + env(safe-area-inset-bottom));

@@ -1,0 +1,345 @@
+/* Saved searches and Your listings sheets */
+.ss-list,
+.ml-list {
+  --sh-ink: #17130f;
+  --sh-text: #2f2a26;
+  --sh-mut: #7a726b;
+  --sh-line: #e6e8ee;
+  --sh-o: #ea580c;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 4px;
+  color: var(--sh-ink);
+}
+.ss-list button,
+.ml-list button {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  font: inherit;
+}
+
+/* Saved search card */
+.ss-list .ss-card {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--sh-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: none;
+}
+.ss-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ss-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #fff1e6;
+  color: var(--sh-o);
+}
+.ss-list .ss-top h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-tools {
+  display: flex;
+  gap: 4px;
+}
+.ss-list .ss-tools button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #f4f4f5;
+  color: var(--sh-text);
+}
+.ss-rename {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+.ss-list .ss-rename input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--sh-o);
+  border-radius: 10px;
+  font-size: 16px;
+}
+.ss-list .ss-save {
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sh-ink);
+  color: #fff;
+  font-weight: 700;
+}
+.ss-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ss-tags li {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: var(--sh-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ss-list .ss-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* Empty state and note (shared) */
+.ss-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  border-radius: 18px;
+  background: #f7f7f8;
+  text-align: center;
+}
+.ss-empty > span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: #fff1e6;
+  color: var(--sh-o, #ea580c);
+}
+.ss-empty b {
+  font-size: 16px;
+}
+.ss-empty p {
+  max-width: 280px;
+  margin: 0;
+  color: var(--sh-mut, #7a726b);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.ss-note {
+  margin: 2px 0 0;
+  color: var(--sh-mut, #7a726b);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Your listings */
+.ml-list .ml-add {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: center;
+  column-gap: 12px;
+  padding: 14px;
+  border: 1.5px dashed #f4b48a;
+  border-radius: 18px;
+  background: #fff8f3;
+  color: var(--sh-ink);
+  text-align: left;
+}
+.ml-add > span {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--sh-o);
+  color: #fff;
+}
+.ml-add b {
+  font-size: 15px;
+}
+.ml-add small {
+  color: var(--sh-mut);
+  font-size: 12.5px;
+}
+.ml-group {
+  display: grid;
+  gap: 10px;
+}
+.ml-list .ml-group h3 {
+  margin: 6px 2px 0;
+  color: var(--sh-mut);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ml-draft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--sh-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.ml-draft > div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.ml-draft b {
+  overflow: hidden;
+  font-size: 14.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ml-draft small {
+  color: var(--sh-mut);
+  font-size: 12.5px;
+}
+.ml-draft i {
+  display: block;
+  height: 5px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f1f1f3;
+}
+.ml-draft i span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sh-o);
+}
+.ml-list .ml-draft > button {
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sh-ink);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ml-card {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--sh-line);
+  border-radius: 18px;
+  background: #fff;
+}
+.ml-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.ml-card-top img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #eef0f3;
+}
+.ml-card.is-off .ml-card-top img {
+  opacity: 0.55;
+}
+.ml-card-top > div {
+  flex: 1;
+  min-width: 0;
+}
+.ml-price {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ml-list .ml-card-top h4 {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ml-list .ml-card-top p {
+  margin: 2px 0 0;
+  color: var(--sh-mut);
+  font-size: 12.5px;
+}
+.ml-status {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ecfdf3;
+  color: #15803d;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ml-status.is-off {
+  background: #f1f1f3;
+  color: var(--sh-mut);
+}
+.ml-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 42px;
+  gap: 6px;
+}
+.ml-list .ml-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--sh-ink);
+  box-shadow: inset 0 0 0 1px #e1e4ea;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ml-list .ml-actions .ml-delete {
+  color: #dc2626;
+}
+.ss-list .ss-rename input:focus {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+}

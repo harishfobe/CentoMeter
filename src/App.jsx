@@ -56,6 +56,9 @@ import {
   ArrowUpRight,
   Flag,
   Navigation,
+  EyeOff,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import MapExplorer, { QuickFilterBar } from "./pages/MapExplorer";
 import HomeShortcuts from "./components/HomeShortcuts";
@@ -3382,112 +3385,170 @@ export default function App() {
       )}
       {modal === "drafts" && (
         <Modal title="Your listings" onClose={() => setModal(null)}>
-          <button
-            className="secondary full"
-            onClick={() => {
-              removeLocal("centometer-draft");
-              setEditing(null);
-              navigate("post");
-            }}
-          >
-            Start another listing
-          </button>
-          {readLocal("centometer-draft-bank", [])
-            .filter(
-              (d, i, all) =>
-                all.findIndex((x) => String(x.id) === String(d.id)) === i,
-            )
-            .map((d) => (
-              <div className="draft-card" key={d.id}>
-                <div>
-                  <h3>{d.data.title}</h3>
-                  <small>Draft · step {d.step + 1} of 4</small>
-                </div>
-                <button
-                  className="secondary"
-                  onClick={() => {
-                    writeLocal("centometer-draft", d);
-                    setEditing(null);
-                    navigate("post");
-                  }}
-                >
-                  Resume
-                </button>
+          <div className="ml-list">
+            <button
+              type="button"
+              className="ml-add"
+              onClick={() => {
+                removeLocal("centometer-draft");
+                setEditing(null);
+                navigate("post");
+              }}
+            >
+              <span aria-hidden="true">
+                <Plus size={20} />
+              </span>
+              <b>Post a new listing</b>
+              <small>Free · takes a few minutes</small>
+            </button>
+
+            {(() => {
+              const bank = readLocal("centometer-draft-bank", []).filter(
+                (d, i, all) =>
+                  all.findIndex((x) => String(x.id) === String(d.id)) === i,
+              );
+              const current = readLocal("centometer-draft", null);
+              const unsaved =
+                current &&
+                !bank.some((d) => String(d.id) === String(current.id));
+              if (!bank.length && !unsaved) return null;
+              return (
+                <section className="ml-group" aria-label="Unfinished drafts">
+                  <h3>Unfinished drafts</h3>
+                  {bank.map((d) => (
+                    <article className="ml-draft" key={d.id}>
+                      <div>
+                        <b>{d.data?.title || "Untitled listing"}</b>
+                        <small>Step {d.step + 1} of 4</small>
+                        <i aria-hidden="true">
+                          <span
+                            style={{
+                              width: ((d.step + 1) / 4) * 100 + "%",
+                            }}
+                          />
+                        </i>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          writeLocal("centometer-draft", d);
+                          setEditing(null);
+                          navigate("post");
+                        }}
+                      >
+                        Resume
+                      </button>
+                    </article>
+                  ))}
+                  {unsaved && (
+                    <article className="ml-draft">
+                      <div>
+                        <b>{current.data?.title || "Unfinished draft"}</b>
+                        <small>Not finished yet</small>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(null);
+                          navigate("post");
+                        }}
+                      >
+                        Resume unfinished draft
+                      </button>
+                    </article>
+                  )}
+                </section>
+              );
+            })()}
+
+            {drafts.length ? (
+              <section className="ml-group" aria-label="Posted listings">
+                <h3>Posted</h3>
+                {drafts.map((d) => (
+                  <article
+                    className={"ml-card" + (d.unavailable ? " is-off" : "")}
+                    key={d.id}
+                  >
+                    <div className="ml-card-top">
+                      <img
+                        src={galleryPhotos(d)[0]}
+                        width="72"
+                        height="72"
+                        alt=""
+                      />
+                      <div>
+                        <b className="ml-price">{money(Number(d.price))}</b>
+                        <h4>{d.title}</h4>
+                        <p>
+                          {typeLabel(d.type)}
+                          {d.locality ? " · " + d.locality : ""}
+                        </p>
+                      </div>
+                      <span
+                        className={
+                          "ml-status" + (d.unavailable ? " is-off" : "")
+                        }
+                      >
+                        {d.unavailable ? "Unavailable" : "Available"}
+                      </span>
+                    </div>
+                    <div className="ml-actions">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(d);
+                          navigate("post");
+                        }}
+                      >
+                        <Pencil size={15} aria-hidden="true" />
+                        Edit listing
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDrafts((ds) =>
+                            ds.map((x) =>
+                              String(x.id) === String(d.id)
+                                ? { ...x, unavailable: !x.unavailable }
+                                : x,
+                            ),
+                          )
+                        }
+                      >
+                        {d.unavailable ? (
+                          <Eye size={15} aria-hidden="true" />
+                        ) : (
+                          <EyeOff size={15} aria-hidden="true" />
+                        )}
+                        {d.unavailable ? "Mark available" : "Mark unavailable"}
+                      </button>
+                      <button
+                        type="button"
+                        className="ml-delete"
+                        aria-label={"Remove " + d.title}
+                        onClick={() =>
+                          setDrafts((ds) =>
+                            ds.filter((x) => String(x.id) !== String(d.id)),
+                          )
+                        }
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+                <p className="ss-note">Listings are kept on this device.</p>
+              </section>
+            ) : (
+              <div className="ss-empty">
+                <span aria-hidden="true">
+                  <House size={24} />
+                </span>
+                <b>Your next listing starts here</b>
+                <p>Post a property in four short steps. It’s free.</p>
               </div>
-            ))}
-          {readLocal("centometer-draft", null) &&
-            !readLocal("centometer-draft-bank", []).some(
-              (d) =>
-                String(d.id) ===
-                String(readLocal("centometer-draft", null)?.id),
-            ) && (
-              <button
-                className="secondary full"
-                onClick={() => {
-                  setEditing(null);
-                  navigate("post");
-                }}
-              >
-                Resume unfinished draft
-              </button>
             )}
-          {drafts.length ? (
-            drafts.map((d) => (
-              <div className="draft-card" key={d.id}>
-                <House size={22} />
-                <div>
-                  <h3>{d.title}</h3>
-                  <p>
-                    {typeLabel(d.type)} · {money(Number(d.price))}
-                  </p>
-                  <small>
-                    {d.unavailable ? "Marked unavailable" : "Available"} ·
-                    Visible on this device
-                  </small>
-                  <button
-                    className="text-button"
-                    onClick={() =>
-                      setDrafts((ds) =>
-                        ds.map((x) =>
-                          String(x.id) === String(d.id)
-                            ? { ...x, unavailable: !x.unavailable }
-                            : x,
-                        ),
-                      )
-                    }
-                  >
-                    {d.unavailable ? "Mark available" : "Mark unavailable"}
-                  </button>
-                  <button
-                    className="text-button"
-                    onClick={() => {
-                      setEditing(d);
-                      navigate("post");
-                    }}
-                  >
-                    Edit listing
-                  </button>
-                </div>
-                <IconButton
-                  label={"Remove " + d.title}
-                  onClick={() =>
-                    setDrafts((ds) =>
-                      ds.filter((x) => String(x.id) !== String(d.id)),
-                    )
-                  }
-                >
-                  <X size={17} />
-                </IconButton>
-              </div>
-            ))
-          ) : (
-            <Empty
-              title="Your next listing starts here"
-              description="Try the four-step posting experience."
-              action="Post a property"
-              onAction={() => navigate("post")}
-            />
-          )}
+          </div>
         </Modal>
       )}
       {modal === "saveSearch" && (
