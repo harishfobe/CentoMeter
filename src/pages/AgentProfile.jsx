@@ -361,9 +361,6 @@ export default function AgentProfile({
           <Flag size={15} aria-hidden="true" />
           Report agent
         </button>
-        {!backendEnabled && (
-          <p className="fine-print">Location gating is simulated</p>
-        )}
       </footer>
       {reportAgent && (
         <Modal title="Report agent" onClose={() => setReportAgent(false)}>

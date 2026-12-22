@@ -434,7 +434,6 @@ function AgentFinder({ onNavigate, Modal }) {
           onAction={reset}
         />
       )}
-      <p className="fine-print">Location gating is simulated</p>
     </section>
   );
 }

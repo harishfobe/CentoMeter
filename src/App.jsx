@@ -820,6 +820,27 @@ export default function App() {
       notify(error?.message || "Could not update your agent picture"),
     );
   };
+  // Agents who added a profile photo before the sync existed: copy it once.
+  useEffect(() => {
+    if (accountRole !== "agent" || !profile.photo) return;
+    const mine =
+      myAgent ||
+      agents.find(
+        (a) =>
+          a.name.toLowerCase() ===
+          String(profile.name || "")
+            .trim()
+            .toLowerCase(),
+      );
+    if (mine && !mine.avatar)
+      saveAgentDetails(mine, { avatar: profile.photo }).catch(() => {});
+  }, [
+    accountRole,
+    profile.photo,
+    myAgent?.id,
+    myAgent?.avatar,
+    catalog.version,
+  ]);
   // Share the saved shortlist as a list of links.
   const shareSaved = async () => {
     const items = allProperties.filter((p) => saved.includes(p.id));
