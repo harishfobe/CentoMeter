@@ -159,6 +159,7 @@ import {
 } from "./Discovery";
 import DetailHero, { DetailChips } from "./components/DetailHero";
 import { saveAgentDetails } from "./lib/agentProfile";
+import { setContactReveal } from "./lib/contactContext";
 import PhoneInput, { formatPhone } from "./components/PhoneInput";
 import { SiteVisitForm, SiteVisitSent } from "./components/SiteVisit";
 import {
@@ -1008,6 +1009,30 @@ export default function App() {
     if (detailNeedsContact && signedIn) void revealContact(detail);
     // `detail` is read through its id so a re-render doesn't refetch.
   }, [detailId, detailNeedsContact, signedIn, revealContact]);
+  // Property cards fetch an owner's private number on tap (live site):
+  // sign in first if needed, then the same number serves Call and WhatsApp.
+  const contactRef = useRef(null);
+  contactRef.current = {
+    signedIn,
+    openLogin: () => openLogin(),
+    revealContact,
+    withContact: backend.withContact,
+  };
+  useEffect(() => {
+    if (!backendEnabled) return;
+    setContactReveal({
+      reveal: async (p) => {
+        const c = contactRef.current;
+        if (!c.signedIn) {
+          c.openLogin();
+          return null;
+        }
+        return c.revealContact(p);
+      },
+      withContact: (p) => contactRef.current.withContact(p),
+    });
+    return () => setContactReveal(null);
+  }, []);
   const onRevealContact = detailNeedsContact
     ? () => (signedIn ? revealContact(detail) : openLogin())
     : undefined;

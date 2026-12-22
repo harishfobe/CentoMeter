@@ -5,7 +5,7 @@ import { FadeSwap, tapTransition } from "../lib/motionUi";
 import { typeLabel } from "../PropertyTypes";
 import { publicAsset } from "../lib/publicAsset";
 import { notifyAgent } from "../lib/agentStore";
-import { listingContactLinks } from "../PropertyContact";
+import { useCardContact } from "../PropertyContact";
 import WhatsAppIcon from "./WhatsAppIcon";
 import WhatsAppLink from "./WhatsAppLink";
 import "../styles/property-card.css";
@@ -55,9 +55,30 @@ function PriceBlock({ price, rate }) {
 }
 
 function CardContact({ p }) {
-  const links = listingContactLinks(p);
+  const { links, needsReveal, reveal } = useCardContact(p);
   const callLabel = "Call " + p.title;
   const whatsappLabel = "WhatsApp " + p.title;
+  if (needsReveal)
+    return (
+      <div className="listing-card-actions">
+        <button
+          type="button"
+          className="listing-card-whatsapp"
+          aria-label={whatsappLabel}
+          onClick={() => reveal("whatsapp")}
+        >
+          <WhatsAppIcon size={20} />
+        </button>
+        <button
+          type="button"
+          className="listing-card-call"
+          aria-label={callLabel}
+          onClick={() => reveal("call")}
+        >
+          <Phone size={17} aria-hidden="true" />
+        </button>
+      </div>
+    );
   return (
     <div className="listing-card-actions">
       <WhatsAppLink
