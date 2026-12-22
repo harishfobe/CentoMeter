@@ -43,8 +43,6 @@ import {
   KeyRound,
   CheckCircle2,
   Maximize2,
-  LocateFixed,
-  List,
   Phone,
   LogOut,
   Info,
@@ -62,6 +60,8 @@ import {
 } from "lucide-react";
 import MapExplorer, { QuickFilterBar } from "./pages/MapExplorer";
 import HomeShortcuts from "./components/HomeShortcuts";
+import ExploreMapCard from "./components/ExploreMapCard";
+import PostPropertyCard from "./components/PostPropertyCard";
 import ProfilePhoto, {
   profileInitials,
   readProfilePhoto,
@@ -113,7 +113,7 @@ import {
 } from "./PropertyContact";
 import PropertyTypes, { typeLabel } from "./PropertyTypes";
 import { DetailPrice, StickyContactBar } from "./MobileUI";
-import { Wordmark, SelectedPropertySheet, PriceCaption } from "./MinimalUI";
+import { Wordmark, PriceCaption } from "./MinimalUI";
 import SearchDiscovery from "./SearchDiscovery";
 import { developerFor } from "./SearchSuggestions";
 import WhatYouWillPay from "./components/WhatYouWillPay";
@@ -123,7 +123,6 @@ import {
   typeTransactionLine,
 } from "./listingPresentation";
 
-import { mobileQuery } from "./MapInteractions";
 import { LandSummary } from "./LandDetails";
 import {
   HouseVillaSummary,
@@ -470,7 +469,6 @@ export default function App() {
       setAgentLocationFor(p);
       return;
     }
-    setSelected(null);
     setLocationTarget(p.id);
     setModal("locationRequest");
   };
@@ -503,8 +501,6 @@ export default function App() {
   const [editing, setEditing] = useState(null);
   const listingRef = useRef(null);
   const [mapList, setMapList] = useState(false);
-  const mapListToggle = useRef(null);
-  const wasMapList = useRef(false);
   const searchReturn = useRef("home");
   const loginReturn = useRef("home");
   const searchRef = useRef(null);
@@ -521,8 +517,6 @@ export default function App() {
   const [filters, setFilters] = useState(initialFilters);
   const [typeTabsOpen, setTypeTabsOpen] = useState(false);
   const [bounds, setBounds] = useState(null);
-  const [selected, setSelected] = useState(null);
-  const [selectionGroup, setSelectionGroup] = useState([]);
   const [saved, setSaved] = useState(readSaved);
   const [modal, setModal] = useState(null);
   const [toast, setToast] = useState("");
@@ -616,11 +610,6 @@ export default function App() {
   useEffect(() => {
     if (route !== "map") return;
     if (mapList) listingRef.current?.focus({ preventScroll: true });
-    else if (wasMapList.current)
-      mapListToggle.current
-        ?.querySelector?.("button")
-        ?.focus({ preventScroll: true });
-    wasMapList.current = mapList;
   }, [route, mapList]);
   useEffect(() => {
     if (focusSearch && route === "results") {
@@ -731,82 +720,10 @@ export default function App() {
       next === "login" || next === "profile" ? "home" : next;
     navigate("login");
   };
-  const showList = () => {
-    // Map-area filtering stays on the map page only. Home / browse list
-    // always searches the full city, even if the preview map is empty.
-    if (route === "map") {
-      setAreaOnly(true);
-      setMapList(true);
-      return;
-    }
-    setAreaOnly(false);
-    navigate("results");
-  };
   const openMap = () => {
     setMapList(false);
     navigate("map");
   };
-  // Peek-sheet drag: move the whole sheet root (handle + paper body) together.
-  const sheetDrag = useRef(null);
-  const suppressPeekClick = useRef(false);
-  const sheetHost = (el) => el?.closest?.(".map-sheet-root") || el;
-  const sheetPointerDown = (e) => {
-    if (
-      route !== "map" ||
-      (e.pointerType === "mouse" && e.button !== 0) ||
-      !window.matchMedia(
-        "(max-width: 760px), (max-width: 1024px) and (pointer: coarse)",
-      ).matches
-    )
-      return;
-    const host = sheetHost(e.currentTarget);
-    sheetDrag.current = {
-      y: e.clientY,
-      t: performance.now(),
-      dy: 0,
-      moved: 0,
-      host,
-    };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    host.classList.add("dragging");
-  };
-  const sheetPointerMove = (e) => {
-    const d = sheetDrag.current;
-    if (!d) return;
-    d.dy = Math.min(0, e.clientY - d.y);
-    d.moved = Math.max(d.moved, Math.abs(e.clientY - d.y));
-    d.host.style.transform = `translateY(${d.dy}px)`;
-  };
-  const finishSheetDrag = (e, cancelled) => {
-    const d = sheetDrag.current;
-    if (!d) return;
-    sheetDrag.current = null;
-    const host = d.host;
-    host.classList.remove("dragging");
-    const dist = -d.dy;
-    const speed = dist / Math.max(1, performance.now() - d.t);
-    const commit = !cancelled && (dist > 56 || (dist > 16 && speed > 0.5));
-    if (d.moved > 6) {
-      suppressPeekClick.current = true;
-      setTimeout(() => {
-        suppressPeekClick.current = false;
-      }, 100);
-    }
-    if (!commit) {
-      host.style.transform = "";
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      showList();
-      return;
-    }
-    host.style.transform = `translateY(${-Math.round(window.innerHeight * 0.3)}px)`;
-    setTimeout(showList, 160);
-  };
-  useEffect(() => {
-    if (!mapList && mapListToggle.current)
-      mapListToggle.current.style.transform = "";
-  }, [mapList, route]);
   const notify = (s) => setToast(s);
   // An agent's profile photo is also their picture on the agents pages.
   const syncAgentPhoto = (photo) => {
@@ -879,15 +796,6 @@ export default function App() {
       had ? "Removed from saved properties" : "Added to saved properties",
     );
   }, []);
-  const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia(mobileQuery).matches,
-  );
-  useEffect(() => {
-    const media = window.matchMedia(mobileQuery);
-    const update = () => setIsMobile(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
   const allProperties = useMemo(
     () =>
       mergeListings(
@@ -957,7 +865,6 @@ export default function App() {
     () => sortProperties(resultItems, sort, priceUnit),
     [resultItems, sort, priceUnit],
   );
-  const chosen = filtered.find((p) => p.id === selected);
   const searchKey = (entry) =>
     JSON.stringify([
       entry.city,
@@ -1086,7 +993,6 @@ export default function App() {
     allProperties.find((p) => p.id === contactTarget) || detail;
   const requestVisit = (p) => {
     setContactTarget(p.id);
-    setSelected(null);
     setContactSent(false);
     setContactSending(false);
     contactLock.current = false;
@@ -1175,14 +1081,12 @@ export default function App() {
     // RENT no longer lists Land as a top-level type (it sits under Commercial).
     if (intent === "RENT" && next.type === "Land") next.type = "All";
     setFilters(next);
-    setSelected(null);
   };
   const selectCity = (c) => {
     setNearPlace(null);
     mapViewport.current = null;
     setAreaOnly(false);
     setCity(c);
-    setSelected(null);
     setBounds(null);
     setQuery("");
   };
@@ -1198,14 +1102,6 @@ export default function App() {
     restoreScroll.current = returnTo.current.scroll;
     navigate(returnTo.current.route);
   };
-  const handleBounds = useCallback(
-    (b) => {
-      // Map-area filtering is map-page only. Skip home/results previews, and
-      // skip hidden map panes in list mode (they can emit collapsed bounds).
-      if (route === "map" && !mapList) setBounds(b);
-    },
-    [route, mapList],
-  );
   const renderCard = (p, compact = false, layout = "row", entrance = null) => (
     <PropertyCard
       key={p.id}
@@ -1313,68 +1209,13 @@ export default function App() {
   const displayedFilters = activeFilters(filters).filter(
     ([key]) => key !== "type",
   );
-  const selectMapProperty = (id) => {
-    const property = filtered.find((p) => p.id === id);
-    if (!property) return;
-    const point = exactLocation(property, locationRequests);
-    const group =
-      point && !isLocationLocked(property, locationRequests)
-        ? filtered
-            .filter(
-              (p) =>
-                p.id !== id &&
-                !isLocationLocked(p, locationRequests) &&
-                exactLocation(p, locationRequests) &&
-                distanceKm(exactLocation(p, locationRequests), point) <= 2,
-            )
-            .slice(0, 7)
-        : [];
-    setSelectionGroup([property, ...group].map((p) => p.id));
-    setSelected(id);
-  };
-  const nearbySelections = selectionGroup
-    .map((id) => filtered.find((p) => p.id === id))
-    .filter(Boolean);
-  const seeSimilar = () => {
-    setFilters({
-      ...initialFilters,
-      type: chosen.type,
-      min: Math.round(chosen.price * 0.7),
-      max: Math.round(chosen.price * 1.3),
-    });
-    setQuery("");
-    setNearPlace(null);
-    setAreaOnly(false);
-    setBounds(null);
-    setSelected(null);
-    navigate("results");
-  };
-  const selectionPreview = chosen ? (
-    <SelectedPropertySheet
-      p={chosen}
-      money={money}
-      priceUnit={priceUnit}
-      saved={saved.includes(chosen.id)}
-      onSave={save}
-      items={nearbySelections}
-      onSelect={setSelected}
-      onClose={() => setSelected(null)}
-      onOpen={() => open(chosen)}
-      onSimilar={seeSimilar}
-      onVisit={() => requestVisit(chosen)}
-      locked={isLocationLocked(chosen, locationRequests)}
-      onRequestLocation={() => startLocationRequest(chosen)}
-    />
-  ) : null;
-
   return (
     <div
       className={
         "app-shell view-" +
         view.split("/")[0] +
         (browse ? " is-browsing" : "") +
-        (detail ? " has-detail" : "") +
-        (chosen && browse && route !== "results" ? " has-map-selection" : "")
+        (detail ? " has-detail" : "")
       }
     >
       {view !== "search" &&
@@ -1478,7 +1319,6 @@ export default function App() {
               setFilters(nextFilters);
               setNearPlace(null);
               setQuery(area || "");
-              setSelected(null);
               setAreaOnly(false);
               navigate("results");
             }}
@@ -1494,7 +1334,6 @@ export default function App() {
             filters={filters}
             onFiltersChange={(next) => {
               setFilters(next);
-              setSelected(null);
             }}
             items={filtered}
             requests={locationRequests}
@@ -1547,7 +1386,6 @@ export default function App() {
                   inputRef={searchRef}
                   onSearch={() => {
                     setAreaOnly(false);
-                    setSelected(null);
                     navigate("results");
                   }}
                 />
@@ -1569,10 +1407,6 @@ export default function App() {
                   if (m !== mode) setIntent(m);
                   openSearch();
                 }}
-                onPost={() => {
-                  setPostingAgent(null);
-                  navigate("post");
-                }}
                 onType={(t) => {
                   const nextMode =
                     t === "PG" ? "RENT" : t === "Land" ? "BUY" : mode;
@@ -1581,7 +1415,6 @@ export default function App() {
                   setQuery("");
                   setNearPlace(null);
                   setAreaOnly(false);
-                  setSelected(null);
                   navigate("results");
                 }}
               />
@@ -1643,7 +1476,6 @@ export default function App() {
                 filters={filters}
                 onFiltersChange={(next) => {
                   setFilters(next);
-                  setSelected(null);
                 }}
                 sort={sort}
                 onSortChange={setSort}
@@ -1663,7 +1495,6 @@ export default function App() {
                         min: f.min,
                         max: f.max,
                       }));
-                      setSelected(null);
                     }
                   }}
                 />
@@ -1793,152 +1624,15 @@ export default function App() {
                 (view === "home" ? " home-discovery-layout" : "")
               }
             >
-              {view !== "results" && (
-                <div className="map-column" hidden={view === "map" && mapList}>
-                  <div className="map-stage">
-                    <MapView
-                      clustered
-                      priceClusters
-                      city={city}
-                      priceUnit={priceUnit}
-                      scrollPreview={view === "home"}
-                      viewport={mapViewport.current}
-                      onViewport={(v) => {
-                        if (view !== "map" || !mapList) mapViewport.current = v;
-                      }}
-                      items={filtered}
-                      requests={locationRequests}
-                      selected={selected}
-                      onSelect={selectMapProperty}
-                      onDismiss={() => setSelected(null)}
-                      onBounds={handleBounds}
-                      resetKey={resetKey}
-                    />
-                    {view === "map" && visible.length === 0 && (
-                      <button
-                        className="empty-map-reset"
-                        onClick={() => {
-                          mapViewport.current = null;
-                          setNearPlace(null);
-                          setQuery("");
-                          setFilters(initialFilters);
-                          setResetKey((x) => x + 1);
-                        }}
-                      >
-                        No properties in this view · Reset map to {city}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="agent-picks-toggle"
-                      aria-pressed={agentPicks}
-                      title="Toggle agent picks"
-                      onClick={() => setAgentPicks((v) => !v)}
-                    >
-                      <UsersRound size={17} aria-hidden="true" />
-                      <span>Agent picks</span>
-                    </button>
-                    <button
-                      className="recenter"
-                      aria-label="Reset map to city"
-                      title="Reset map to city"
-                      onClick={() => {
-                        mapViewport.current = null;
-                        setResetKey((x) => x + 1);
-                      }}
-                    >
-                      <LocateFixed size={21} />
-                    </button>
-                    <div
-                      className={
-                        "map-sheet-root" +
-                        (view === "map" ? " map-sheet-peek" : "")
-                      }
-                      ref={mapListToggle}
-                    >
-                      <button
-                        type="button"
-                        className={
-                          "map-list-toggle" +
-                          (view === "map" ? " map-sheet-peek" : "")
-                        }
-                        aria-expanded={view === "map" && mapList}
-                        aria-controls={
-                          view === "map" ? "property-results" : undefined
-                        }
-                        onClick={() => {
-                          if (suppressPeekClick.current) {
-                            suppressPeekClick.current = false;
-                            return;
-                          }
-                          showList();
-                        }}
-                        onPointerDown={sheetPointerDown}
-                        onPointerMove={sheetPointerMove}
-                        onPointerUp={(e) => finishSheetDrag(e, false)}
-                        onPointerCancel={(e) => finishSheetDrag(e, true)}
-                      >
-                        {view === "map" && (
-                          <span className="map-sheet-grab" aria-hidden="true" />
-                        )}
-                        <span className="map-sheet-row">
-                          <List size={16} aria-hidden="true" />
-                          {view === "results" ? "Show map" : "View list"}
-                          {view === "map" && (
-                            <span
-                              className="map-sheet-count"
-                              aria-hidden="true"
-                            >
-                              {visible.length}{" "}
-                              {visible.length === 1 ? "property" : "properties"}{" "}
-                              in this area
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                      {view === "map" && (
-                        <div className="map-sheet-body" aria-hidden="true" />
-                      )}
-                    </div>
-                    {chosen && !isMobile && (
-                      <div className="map-preview">{selectionPreview}</div>
-                    )}
-                    {view === "map" && !mapList && (
-                      <button
-                        className="map-save-search"
-                        aria-label="Save search"
-                        onClick={() => {
-                          setSearchName(
-                            `${city} · ${mode === "RENT" ? "Rent" : "Buy"}`,
-                          );
-                          setModal("saveSearch");
-                        }}
-                      >
-                        <Bookmark size={14} aria-hidden="true" />
-                        Save search
-                      </button>
-                    )}
-                    <div className="map-footer-note">
-                      Move the map to explore more places
-                    </div>
-                  </div>
-                  {view === "home" && (
-                    <div className="home-map-footer">
-                      <div>
-                        <strong>Explore on map</strong>
-                        <p>
-                          {filtered.length}{" "}
-                          {filtered.length === 1 ? "property" : "properties"}{" "}
-                          around {city}
-                        </p>
-                      </div>
-                      <button className="primary" onClick={openMap}>
-                        <MapIcon size={15} aria-hidden="true" /> Open map
-                      </button>
-                    </div>
-                  )}
-                </div>
+              {view === "home" && (
+                <PostPropertyCard
+                  onPost={() => {
+                    setPostingAgent(null);
+                    navigate("post");
+                  }}
+                />
               )}
+              {view === "home" && <ExploreMapCard onOpen={openMap} />}
               {view === "home" && (
                 <HomeDiscovery
                   items={filtered}
@@ -1967,7 +1661,7 @@ export default function App() {
                 >
                   <button
                     className="results-sheet-handle"
-                    onClick={showList}
+                    onClick={() => setAreaOnly(false)}
                     aria-label="View property list"
                   >
                     <span />
@@ -2131,13 +1825,6 @@ export default function App() {
             </section>
           </>
         )}
-        {browse &&
-          view !== "results" &&
-          view !== "map" &&
-          !(view === "map" && mapList) &&
-          chosen &&
-          isMobile &&
-          selectionPreview}
         {detail && (
           <section className="page detail-page pd2">
             <DetailHero
@@ -3146,7 +2833,6 @@ export default function App() {
           onClose={() => setModal(null)}
           onApply={(f) => {
             setFilters(f);
-            setSelected(null);
             setModal(null);
             setAreaOnly(false);
             if (["home", "search", "map", "results"].includes(route)) {

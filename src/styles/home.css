@@ -16,60 +16,6 @@
   border: 0;
   background: var(--canvas);
 }
-.view-home .home-discovery-layout > .map-column {
-  display: block;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
-  width: 100%;
-}
-.view-home .home-discovery-layout .map-stage {
-  height: 160px;
-  min-height: 160px;
-  max-height: 160px;
-  border-radius: 0;
-}
-.view-home
-  .home-discovery-layout
-  .map-stage
-  :is(
-    .agent-picks-toggle,
-    .recenter,
-    .map-list-toggle,
-    .map-save-search,
-    .map-footer-note,
-    .map-preview,
-    .map-layer-toggle,
-    .leaflet-control-layers
-  ) {
-  display: none;
-}
-.home-map-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
-  background: var(--paper);
-}
-.home-map-footer strong {
-  font-size: 13px;
-}
-.home-map-footer p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 11px;
-}
-.home-map-footer .primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  white-space: nowrap;
-  font-size: 12px;
-}
 .home-discovery {
   display: grid;
   gap: 28px;
@@ -292,18 +238,12 @@
 .home-discovery button {
   touch-action: manipulation;
 }
-.home-discovery :focus-visible,
-.home-map-footer :focus-visible {
+.home-discovery :focus-visible {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
 
 @media (min-width: 760px) {
-  .view-home .home-discovery-layout .map-stage {
-    height: 220px;
-    min-height: 220px;
-    max-height: 220px;
-  }
   .home-card-stack {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -91,7 +91,7 @@ it("adds SELL between BUY and RENT and opens the existing posting route", async 
   expect(
     screen.getByRole("group", { name: "Browse by type" }).children.length,
   ).toBe(6);
-  fireEvent.click(screen.getByRole("button", { name: "Post free" }));
+  fireEvent.click(screen.getByRole("button", { name: "Post Property" }));
   expect(
     await screen.findByRole("heading", { name: "Post property" }),
   ).toBeTruthy();
@@ -167,28 +167,26 @@ it("keeps the full property list off Home and ends with local agents", async () 
 it("keeps every Map result in the list when the map area changes", () => {
   history.replaceState(null, "", "#map");
   const app = render(<App />);
-  const count = app.container.querySelectorAll(".mx-results .property-card").length;
+  const count = app.container.querySelectorAll(
+    ".mx-results .property-card",
+  ).length;
   expect(count).toBeGreaterThan(0);
   act(() => mapCallbacks.bounds?.({ contains: () => false }));
-  expect(app.container.querySelectorAll(".mx-results .property-card")).toHaveLength(count);
+  expect(
+    app.container.querySelectorAll(".mx-results .property-card"),
+  ).toHaveLength(count);
 });
 
-it("keeps home discovery listings when the preview map area is empty", () => {
+it("shows the Explore on Map card under the Post Property card", async () => {
   history.replaceState(null, "", "#home");
-  const app = render(<App />);
-  const before = app.container.querySelectorAll(
-    ".home-discovery .property-card",
-  ).length;
-  expect(before).toBeGreaterThan(0);
-  act(() => mapCallbacks.bounds({ contains: () => false }));
-  expect(
-    app.container.querySelectorAll(".home-discovery .property-card"),
-  ).toHaveLength(before);
-  expect(
-    screen.queryByRole("button", {
-      name: /No properties in this view/,
-    }),
-  ).toBeNull();
+  render(<App />);
+  expect(screen.queryByTestId("map")).toBeNull();
+  const post = screen.getByRole("region", { name: "Have a Property to List?" });
+  const map = screen.getByRole("region", { name: "Explore on Map" });
+  expect(post.nextElementSibling).toBe(map);
+  expect(within(map).getByText("Find properties around")).toBeTruthy();
+  fireEvent.click(within(map).getByRole("button", { name: "Open Map" }));
+  await waitFor(() => expect(location.hash).toBe("#map"));
 });
 it("shows the homes in a saved Map search and the saved homes", async () => {
   history.replaceState(null, "", "#map");

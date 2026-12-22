@@ -1,0 +1,96 @@
+/* Home "Explore on Map" card */
+.emc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  min-height: 84px;
+  padding-right: 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.emc-art {
+  flex: none;
+  width: 74px;
+  height: 84px;
+}
+.emc-copy {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+}
+.emc h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.emc p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.emc button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--brand-text);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--brand-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.emc button:active {
+  background: var(--brand-soft);
+}
+.emc button:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+@media (max-width: 375px) {
+  .emc {
+    gap: 10px;
+    padding-right: 10px;
+  }
+  .emc-art {
+    width: 64px;
+  }
+  .emc p {
+    font-size: 11px;
+  }
+  .emc button {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 345px) {
+  .emc {
+    gap: 8px;
+    padding-right: 8px;
+  }
+  .emc-art {
+    width: 56px;
+  }
+  .emc h2 {
+    font-size: 14px;
+  }
+  .emc button {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .emc button svg {
+    display: none;
+  }
+}

@@ -53,7 +53,7 @@ test("approved Home sections, SELL posting and full Map tab retain search and li
     page.getByRole("button", { name: "Explore full map" }),
   ).toHaveCount(0);
   await shot(page, info, "home");
-  await page.getByRole("button", { name: "Post free", exact: true }).click();
+  await page.getByRole("button", { name: "Post Property", exact: true }).click();
   await expect(
     page
       .locator(".post-flow header")

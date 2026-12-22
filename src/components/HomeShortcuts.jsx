@@ -5,7 +5,6 @@ import {
   Home,
   House,
   KeyRound,
-  Plus,
   Store,
   LandPlot,
 } from "lucide-react";
@@ -21,13 +20,8 @@ export const HOME_TYPES = [
   { type: "PG", label: "PG", Icon: BedDouble },
 ];
 
-/** Home entry points: Buy/Rent toggle with Post free, then a "Browse by type" row. */
-export default function HomeShortcuts({
-  mode = "BUY",
-  onIntent,
-  onPost,
-  onType,
-}) {
+/** Home entry points: Buy/Rent toggle, then a "Browse by type" row. */
+export default function HomeShortcuts({ mode = "BUY", onIntent, onType }) {
   return (
     <section className="home-shortcuts" aria-label="Start here">
       <div className="hs-row">
@@ -47,10 +41,6 @@ export default function HomeShortcuts({
             </button>
           ))}
         </div>
-        <button type="button" className="hs-post" onClick={onPost}>
-          <Plus size={16} strokeWidth={2.6} aria-hidden="true" />
-          Post free
-        </button>
       </div>
       <div className="hs-head">
         <h2>Browse by type</h2>

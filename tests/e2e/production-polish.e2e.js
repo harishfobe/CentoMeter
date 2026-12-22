@@ -5,6 +5,9 @@ test("deferred map and posting routes load and navigation stays usable", async (
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/#home");
+  // Home shows a drawn map card; the live map loads only on the Map page.
+  await expect(page.locator(".leaflet-container")).toHaveCount(0);
+  await page.getByRole("button", { name: "Open Map", exact: true }).click();
   await expect(page.locator(".leaflet-container").first()).toBeVisible();
   await page.goto("/#post");
   await expect(

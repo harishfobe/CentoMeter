@@ -1,0 +1,118 @@
+/* Home "Have a Property to List?" card */
+.ppc {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 16px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--brand-line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdfb 0%, #fff0e6 100%);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(249, 107, 19, 0.08);
+}
+/* Two soft peach shapes behind the house */
+.ppc::before,
+.ppc::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  border-radius: 50%;
+}
+.ppc::before {
+  top: -34%;
+  right: -34%;
+  width: 72%;
+  aspect-ratio: 1;
+  background: linear-gradient(200deg, #fdd9bd, #ffe9da);
+}
+.ppc::after {
+  right: -14%;
+  bottom: -58%;
+  width: 60%;
+  aspect-ratio: 1;
+  background: #fdd8bd;
+}
+.ppc-house {
+  position: absolute;
+  z-index: -1;
+  right: 2px;
+  bottom: 12px;
+  width: 39%;
+  max-width: 230px;
+  height: auto;
+}
+.ppc h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.ppc p {
+  margin: 3px 0 0;
+  color: var(--text);
+  font-size: 14px;
+}
+.ppc ul {
+  display: flex;
+  width: max-content;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+.ppc li {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.ppc li:first-child {
+  padding-left: 0;
+}
+.ppc li + li {
+  border-left: 1px solid var(--brand-line);
+}
+.ppc li svg {
+  color: var(--brand);
+}
+.ppc button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ff7a14, #ea580c);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ppc button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (max-width: 375px) {
+  .ppc-house {
+    right: 0;
+    width: 34%;
+  }
+}
+@media (max-width: 345px) {
+  .ppc-house {
+    width: 29%;
+  }
+  .ppc h2 {
+    font-size: 18px;
+  }
+  .ppc li {
+    padding: 0 5px;
+  }
+}
