@@ -324,7 +324,7 @@ export default function MapView({
                   ? [110, -12]
                   : [65, -12],
         }),
-        title: spot.label + " · " + spot.distance + " · illustrative location",
+        title: spot.label + " · " + spot.distance + " · sample location",
         keyboard: !staticView,
         interactive: !staticView,
         zIndexOffset: 100,
@@ -348,9 +348,7 @@ export default function MapView({
   // Fit every matching home in view after the filters change.
   useEffect(() => {
     if (!fitKey || !map.current) return;
-    const points = items
-      .map((p) => mapPoint(p, requests))
-      .filter(Boolean);
+    const points = items.map((p) => mapPoint(p, requests)).filter(Boolean);
     if (points.length)
       map.current.fitBounds(L.latLngBounds(points), {
         paddingTopLeft: focusPadding?.[0] || [30, 30],
@@ -399,7 +397,7 @@ export default function MapView({
       >
         {tileError && (
           <div className="map-warning">
-            Map tiles unavailable. Check your connection; markers still work.
+            The map could not load. Check your connection.
           </div>
         )}
       </div>

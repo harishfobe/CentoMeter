@@ -71,7 +71,7 @@ export async function savePostedListing({
   if (!result.ok)
     throw new Error(
       result.error ||
-        "Device storage is full. Remove an old listing or free space and retry.",
+        "Device storage is full. Remove an old listing or free space and try again.",
     );
   if (agent)
     updateStore((s) => ({

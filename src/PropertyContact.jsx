@@ -52,7 +52,7 @@ export function resolveListingContact(p, agent = null) {
     ? "Partner"
     : listed === "Builder"
       ? "Builder"
-      : "Property Owner";
+      : "Property owner";
   const numbers = listingNumbers(p, agent);
   const callDigits = numbers.call;
   // Keep the agent's listed WhatsApp (even a masked demo one) so the
@@ -128,7 +128,7 @@ export function ContactButtons({ p, onReveal, revealHint }) {
         <div className="direct-contact-buttons">
           <button type="button" className="contact-call" onClick={onReveal}>
             <Phone size={17} />
-            Call Now
+            Call now
           </button>
           <button type="button" className="contact-whatsapp" onClick={onReveal}>
             <WhatsAppIcon size={18} />
@@ -146,12 +146,12 @@ export function ContactButtons({ p, onReveal, revealHint }) {
         {links.call ? (
           <a className="contact-call" href={links.call}>
             <Phone size={17} />
-            Call Now
+            Call now
           </a>
         ) : (
           <button className="contact-call" disabled>
             <Phone size={17} />
-            Call Now
+            Call now
           </button>
         )}
         {links.whatsapp ? (

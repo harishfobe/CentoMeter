@@ -7,20 +7,16 @@ const packages = [
     price: "₹0",
     period: "Listing",
     current: true,
-    points: [
-      "1 listing kept on this device",
-      "Shown in search and on the map",
-      "Standard photo set",
-    ],
+    points: ["1 listing", "Shown in search and on the map", "Standard photos"],
   },
   {
     name: "Featured",
     price: "₹1,499",
     period: "30 days",
     points: [
-      "Marked as featured",
-      "Room for a larger photo set",
-      "Listed with featured placement",
+      "Featured label on your listing",
+      "More photos",
+      "Shown higher in results",
     ],
   },
   {
@@ -29,15 +25,15 @@ const packages = [
     period: "30 days",
     points: [
       "Several listings under one profile",
-      "An agent profile in the finder",
-      "Visit requests saved on this device",
+      "Your profile on the Agents page",
+      "Visit requests from buyers",
     ],
   },
 ];
 
 export default function PackagePricing({ onBack }) {
   return (
-    <section className="page packages-page" aria-label="Package and pricing">
+    <section className="page packages-page" aria-label="Packages and pricing">
       <button
         type="button"
         className="packages-back"
@@ -48,11 +44,8 @@ export default function PackagePricing({ onBack }) {
       </button>
       <div className="page-intro">
         <p className="eyebrow">PROFILE</p>
-        <h1>Package and Pricing</h1>
-        <p>
-          Packages for this prototype. Nothing is billed, and choosing a
-          package does not activate a plan.
-        </p>
+        <h1>Packages and pricing</h1>
+        <p>Sample prices. Nothing is charged and no plan is activated.</p>
       </div>
       <ul className="package-list">
         {packages.map((item) => (

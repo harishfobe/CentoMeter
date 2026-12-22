@@ -1,7 +1,7 @@
 {
   "name": "CentoMeter",
   "short_name": "CentoMeter",
-  "description": "An illustrative real estate marketplace",
+  "description": "Find homes, plots and local property agents",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

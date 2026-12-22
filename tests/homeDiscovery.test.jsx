@@ -63,7 +63,7 @@ it("reuses save and open actions and reflects the saved state across sections", 
       .getByRole("button", { name: "Unsave " + home.title })
       .getAttribute("aria-pressed"),
   ).toBe("true");
-  expect(screen.getByText("Saved and viewed on this device")).toBeTruthy();
+  expect(screen.getByText("Based on what you saved and viewed")).toBeTruthy();
 });
 it("retains section links to the separate property list", () => {
   render(<HomeDiscovery {...defaults} />);
@@ -77,7 +77,7 @@ it("omits empty projects and gives empty results a recovery action", () => {
   expect(screen.queryByRole("heading", { name: "Projects" })).toBeNull();
   app.rerender(<HomeDiscovery {...defaults} items={[]} />);
   expect(
-    screen.getByRole("heading", { name: "No matching suggestions" }),
+    screen.getByRole("heading", { name: "No properties found" }),
   ).toBeTruthy();
   fireEvent.click(
     screen.getByRole("button", { name: "Browse all properties" }),
@@ -91,12 +91,12 @@ it("keeps land unit prices consistent in Spotlight and popular rows", () => {
   expect(
     within(
       screen.getByRole("region", { name: "Spotlight property" }),
-    ).getByText("₹10 L / cent"),
+    ).getByText("₹10L/cent"),
   ).toBeTruthy();
   expect(
     within(
       screen.getByRole("region", { name: "Popular properties" }),
-    ).getByText("₹10 L / cent"),
+    ).getByText("₹10L/cent"),
   ).toBeTruthy();
 });
 it("keeps the existing per-bed monthly rent label for PG listings", () => {
@@ -111,7 +111,7 @@ it("keeps the existing per-bed monthly rent label for PG listings", () => {
   expect(
     within(
       screen.getByRole("region", { name: "Spotlight property" }),
-    ).getByText("₹30,000 / bed / month"),
+    ).getByText("₹30,000/bed/month"),
   ).toBeTruthy();
 });
 

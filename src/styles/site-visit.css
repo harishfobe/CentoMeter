@@ -42,7 +42,7 @@
   min-width: 0;
 }
 .sv-property b {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -59,7 +59,7 @@
   align-items: center;
   gap: 4px;
   color: var(--sv-mut);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 /* Steps */
@@ -114,13 +114,13 @@
 }
 .sv-days small {
   color: var(--sv-mut);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 .sv-days b {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1.1;
 }
@@ -193,7 +193,7 @@
   gap: 6px;
   margin: 0;
   color: var(--sv-text);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
 }
 .sv-form .sv-fields label > span.sv-label-text {
@@ -247,7 +247,7 @@
 .sv-form .sv-label {
   margin: 16px 0 8px;
   color: var(--sv-text);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
 }
 .sv-methods {
@@ -264,7 +264,7 @@
 .sv-form .sv-note {
   margin: 18px 0 0;
   color: var(--sv-mut);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -288,7 +288,7 @@
   gap: 6px;
   margin: 0;
   color: var(--sv-text);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
 }
 .sv-chosen svg {
@@ -353,7 +353,7 @@
 }
 .sv-ticket dt {
   color: var(--sv-mut);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;

@@ -26,7 +26,7 @@ afterEach(() => {
 it("provides buy and rent budget ranges with readable applied labels", () => {
   const change = vi.fn();
   const view = render(<BudgetChips f={defaults} onChange={change} />);
-  fireEvent.click(screen.getByText("50 L to 1 Cr"));
+  fireEvent.click(screen.getByText("₹50L–1Cr"));
   expect(change).toHaveBeenCalledWith({
     ...defaults,
     min: 5000000,
@@ -36,8 +36,8 @@ it("provides buy and rent budget ranges with readable applied labels", () => {
   view.rerender(
     <BudgetChips f={{ ...defaults, mode: "RENT" }} onChange={change} />,
   );
-  expect(screen.getByText("₹15k to ₹30k / month")).toBeTruthy();
-  expect(filterLabel("max", 10000000)).toBe("Under 1 Cr");
+  expect(screen.getByText("₹15k–30k/month")).toBeTruthy();
+  expect(filterLabel("max", 10000000)).toBe("Under ₹1Cr");
   expect(filterLabel("beds", "3")).toBe("3 BHK");
 });
 it("renders price, area, price per sq ft, possession and status side by side", () => {
@@ -60,7 +60,7 @@ it("handles zero photos without a counter and presents labelled detail facts", (
         type: "PG",
         mode: "RENT",
         photos: [],
-        title: "Twin-sharing PG Room",
+        title: "Twin-sharing PG room",
         occupancy: "Twin sharing",
         bathroom: "Attached",
         ac: "Yes",
@@ -85,10 +85,10 @@ it("handles zero photos without a counter and presents labelled detail facts", (
   expect(screen.queryByText("1/0")).toBeNull();
   expect(screen.getByRole("img", { name: "No property photos" })).toBeTruthy();
   expect(screen.getByText("FOR RENT · PG")).toBeTruthy();
-  expect(screen.getByText(/\/ month/)).toBeTruthy();
+  expect(screen.getByText(/\/month/)).toBeTruthy();
   expect(screen.getAllByText("Meals included").length).toBeGreaterThan(0);
   expect(screen.getByText("₹10,000 deposit")).toBeTruthy();
-  expect(screen.getByText("Twin-sharing PG Room")).toBeTruthy();
+  expect(screen.getByText("Twin-sharing PG room")).toBeTruthy();
   expect(screen.getByText("Hope College, Coimbatore")).toBeTruthy();
   expect(screen.getByText("Posted 6 Nov 2026")).toBeTruthy();
   expect(screen.getByText("Rental details")).toBeTruthy();
@@ -105,7 +105,7 @@ it("buy commercial detail uses the income-building layout", () => {
         type: "Commercial",
         mode: "BUY",
         photos: [],
-        title: "Income-generating Commercial Building",
+        title: "Income-generating commercial building",
         subtype: "Building",
         price: 28000000,
         area: 4000,
@@ -131,12 +131,16 @@ it("buy commercial detail uses the income-building layout", () => {
     />,
   );
   expect(screen.getByText("FOR SALE · COMMERCIAL · BUILDING")).toBeTruthy();
-  expect(screen.getByText("₹2.8 Cr")).toBeTruthy();
+  expect(screen.getByText("₹2.8Cr")).toBeTruthy();
   expect(
     document.querySelector(".commercial-income-badge")?.textContent,
   ).toMatch(/Monthly rental income/);
-  expect(screen.getByRole("heading", { name: "Property details" })).toBeTruthy();
-  expect(screen.getAllByText("Commercial Building").length).toBeGreaterThan(0);
+  expect(
+    screen.getByRole("heading", { name: "Property details" }),
+  ).toBeTruthy();
+  expect(
+    screen.getAllByText("Income-generating commercial building").length,
+  ).toBeGreaterThan(0);
   expect(screen.getAllByText("G+2").length).toBeGreaterThan(0);
   expect(screen.getByRole("heading", { name: "Highlights" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Facilities" })).toBeTruthy();
@@ -174,10 +178,12 @@ it("buy apartment detail uses the gated-villa home layout", () => {
     />,
   );
   expect(screen.getByText("FOR SALE · APARTMENT")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Property details" })).toBeTruthy();
+  expect(
+    screen.getByRole("heading", { name: "Property details" }),
+  ).toBeTruthy();
   expect(screen.getAllByText("Configuration").length).toBeGreaterThan(0);
   expect(screen.getAllByText("5 of 12").length).toBeGreaterThan(0);
-  expect(screen.getByText("₹2,500 / month")).toBeTruthy();
+  expect(screen.getByText("₹2,500/month")).toBeTruthy();
   expect(screen.getByText("2 years")).toBeTruthy();
   expect(screen.getByText(/20% down payment/)).toBeTruthy();
 });
@@ -205,9 +211,9 @@ it("rent independent house header omits maintenance and keeps deposit", () => {
     />,
   );
   expect(screen.getByText("FOR RENT · INDEPENDENT HOUSE")).toBeTruthy();
-  expect(screen.getByText(/\/ month/)).toBeTruthy();
+  expect(screen.getByText(/\/month/)).toBeTruthy();
   expect(screen.queryByText(/maintenance/i)).toBeNull();
-  expect(screen.getByText("₹1.2 L deposit")).toBeTruthy();
+  expect(screen.getByText("₹1.2L deposit")).toBeTruthy();
   expect(screen.getByText("3 BHK Independent House")).toBeTruthy();
   expect(screen.getByText("Saravanampatti, Coimbatore")).toBeTruthy();
   expect(screen.getByText("Posted 6 Nov 2026")).toBeTruthy();
@@ -279,7 +285,7 @@ it("finder resets defaults, hides empty suggestions, and labels segments with un
   );
   expect(screen.queryByRole("listbox")).toBeNull();
   fireEvent.click(screen.getAllByText("Clear all")[0]);
-  expect(screen.getByText("Sort: Best")).toBeTruthy();
+  expect(screen.getByText("Sort: Recommended")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("Filters, 0 active"));
   for (const text of ["1 hour", "4 hours", "1 day", "3+ yrs"])
     expect(screen.getByText(text)).toBeTruthy();

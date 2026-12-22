@@ -35,7 +35,7 @@ export function landPrice(p, unit) {
     amount:
       Number(p.price) /
       (unit === "cent" ? Number(p.area) / SQFT_PER_CENT : Number(p.area)),
-    suffix: unit === "cent" ? " / cent" : " / sq ft",
+    suffix: unit === "cent" ? "/cent" : "/sq ft",
   };
 }
 export const MAX_PHOTO_BYTES = 400 * 1024;
@@ -76,7 +76,7 @@ export async function compressPhotos(files) {
         else if (canvas.width > 1 || canvas.height > 1) ratio *= 0.8;
         else
           throw new Error(
-            "This photo could not be optimized. Try another image.",
+            "This photo could not be processed. Try another image.",
           );
       }
       results.push(encoded);

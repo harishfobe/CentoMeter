@@ -635,7 +635,7 @@ export function Costs({ p, money, title }) {
                 : money(p.brokerage)
               : "Not provided",
           ],
-          ...(moveIn != null ? [["Known move-in amount", money(moveIn)]] : []),
+          ...(moveIn != null ? [["Move-in cost", money(moveIn)]] : []),
         ]
       : [
           ["Asking price", money(p.price)],
@@ -665,9 +665,9 @@ export function Costs({ p, money, title }) {
         {p.mode === "BUY"
           ? "Taxes and registration costs excluded."
           : excluded.length
-            ? `Known move-in amount excludes ${excluded.join(", ")} because ${excluded.length === 1 ? "it was" : "they were"} not provided.`
-            : "Known move-in amount includes first month, deposit and brokerage."}{" "}
-        Provided by the seller; not independently verified by CentoMeter.
+            ? `Move-in cost excludes ${excluded.join(", ")} because ${excluded.length === 1 ? "it was" : "they were"} not provided.`
+            : "Includes the first month’s rent, deposit and brokerage."}{" "}
+        Provided by the seller. Not verified by CentoMeter.
       </small>
     </div>
   );

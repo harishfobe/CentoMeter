@@ -37,6 +37,7 @@ import AgentDetailsSheet from "../components/agent/AgentDetailsSheet";
 import { accessStatus } from "../lib/locationAccess";
 import { agents, listings, mergeListings, responseLabel } from "../lib/agents";
 import { money } from "../PropertyModel";
+import { typeLabel } from "../PropertyTypes";
 
 const TABS = ["Requests", "Listings", "Link & insights"];
 const REQUEST_STATUSES = [
@@ -49,10 +50,10 @@ const REQUEST_STATUSES = [
 ];
 const LISTING_STATUSES = ["available", "under-offer", "sold", "rented"];
 
-function titleCase(value) {
+function sentenceCase(value) {
   return String(value || "")
     .replace(/-/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    .replace(/^\w/, (letter) => letter.toUpperCase());
 }
 
 function sourceLabel(source) {
@@ -386,7 +387,7 @@ export default function AgentDashboard({
                 aria-pressed={filter === status}
                 onClick={() => setFilter(status)}
               >
-                {status === "requested" ? "New" : titleCase(status)}
+                {status === "requested" ? "New" : sentenceCase(status)}
                 <b>{counts[status]}</b>
               </button>
             ))}
@@ -440,7 +441,7 @@ export default function AgentDashboard({
                   <CalendarDays size={14} aria-hidden="true" />
                   Site visit
                   <span className={"request-status status-" + v.status}>
-                    {titleCase(v.status)}
+                    {sentenceCase(v.status)}
                   </span>
                 </div>
                 <div className="ad2-card-prop">
@@ -501,7 +502,7 @@ export default function AgentDashboard({
                   <MapPin size={14} aria-hidden="true" />
                   Location request
                   <span className={"request-status status-" + status}>
-                    {titleCase(status)}
+                    {sentenceCase(status)}
                   </span>
                 </div>
                 <div className="ad2-card-prop">
@@ -623,7 +624,7 @@ export default function AgentDashboard({
                     <h2>{p.title}</h2>
                     <p>
                       {p.locality} · {p.mode === "RENT" ? "Rent" : "Sale"} ·{" "}
-                      {p.type}
+                      {typeLabel(p.type) || p.type}
                     </p>
                   </div>
                 </div>
@@ -641,7 +642,7 @@ export default function AgentDashboard({
                       className={"is-" + value}
                       onClick={() => alter(p, { status: value })}
                     >
-                      {titleCase(value)}
+                      {sentenceCase(value)}
                     </button>
                   ))}
                 </div>
@@ -757,7 +758,6 @@ export default function AgentDashboard({
                 <span>Approval rate</span>
               </div>
             </div>
-            {reply ? <p className="ad2-quiet">{reply}</p> : null}
           </article>
 
           <article className="ad2-card">
@@ -784,7 +784,7 @@ export default function AgentDashboard({
               })}
             </ul>
           </article>
-          <p className="fine-print">Local device counters only</p>
+          <p className="fine-print">Counted on this device only</p>
         </div>
       )}
     </section>

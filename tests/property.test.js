@@ -20,9 +20,9 @@ const draft = {
 };
 describe("money", () => {
   it("formats crore and lakh without trailing zeroes", () => {
-    expect(money(10000000)).toBe("₹1 Cr");
-    expect(money("100000")).toBe("₹1 L");
-    expect(money(12800000)).toBe("₹1.28 Cr");
+    expect(money(10000000)).toBe("₹1Cr");
+    expect(money("100000")).toBe("₹1L");
+    expect(money(12800000)).toBe("₹1.28Cr");
     expect(money(42000)).toBe("₹42,000");
   });
   it("handles invalid values", () => {
@@ -109,10 +109,8 @@ describe("posted listings", () => {
 });
 describe("listing fit filters", () => {
   it("matches possession Ready now to Ready to move listings", async () => {
-    const {
-      matchesPossessionFilter,
-      matchesFloorFilter,
-    } = await import("../src/listingFit.js");
+    const { matchesPossessionFilter, matchesFloorFilter } =
+      await import("../src/listingFit.js");
     expect(
       matchesPossessionFilter(
         { possessionStatus: "Ready to move", available: "Ready now" },
@@ -209,9 +207,7 @@ describe("listing fit filters", () => {
     };
     expect(furnishingOptionsFor("Commercial")).toContain("Bare shell");
     expect(commercialFacilitiesFor("RENT")).toContain("Common parking");
-    expect(
-      matchesCommercialFacility(shop.facilities, "Parking"),
-    ).toBe(true);
+    expect(matchesCommercialFacility(shop.facilities, "Parking")).toBe(true);
     expect(
       matches(shop, {
         ...filterDefaults,
@@ -232,12 +228,10 @@ describe("listing fit filters", () => {
     ).toBe(false);
   });
   it("exposes RENT types without top-level Land and rent commercial subtypes", async () => {
-    const { commercialSubtypesFor, normalizeCommercialSubtype } = await import(
-      "../src/listingFit.js"
-    );
-    const { cardTypeLabel, propertyTypesFor } = await import(
-      "../src/PropertyTypes.jsx"
-    );
+    const { commercialSubtypesFor, normalizeCommercialSubtype } =
+      await import("../src/listingFit.js");
+    const { cardTypeLabel, propertyTypesFor } =
+      await import("../src/PropertyTypes.jsx");
     expect(propertyTypesFor("RENT")).toEqual([
       "Independent House",
       "Villa",
@@ -257,10 +251,10 @@ describe("listing fit filters", () => {
         mode: "RENT",
         subtype: "Office Space",
       }),
-    ).toBe("Office Space");
-    expect(
-      cardTypeLabel("Commercial", { mode: "RENT", subtype: "Land" }),
-    ).toBe("Commercial Land");
+    ).toBe("Office space");
+    expect(cardTypeLabel("Commercial", { mode: "RENT", subtype: "Land" })).toBe(
+      "Commercial land",
+    );
     expect(cardTypeLabel("Apartment")).toBe("Apartment / Flat");
   });
 });
@@ -393,9 +387,8 @@ describe("EMI estimate", () => {
     expect(emiPayment(1000, 31, 20)).toBe(null);
   });
   it("is buy-only for every property type", async () => {
-    const { showsEmi, EmiCalculator } = await import(
-      "../src/PropertyExtras.jsx"
-    );
+    const { showsEmi, EmiCalculator } =
+      await import("../src/PropertyExtras.jsx");
     for (const type of [
       "Independent House",
       "Villa",
@@ -474,7 +467,7 @@ describe("commercial property details", () => {
       "FOR SALE · COMMERCIAL · BUILDING",
     );
     expect(commercialBuyPriceMeta(listing)).toEqual({
-      perSqft: "₹7,000 / sqft",
+      perSqft: "₹7,000/sq ft",
       negotiable: true,
     });
     const rows = buildCommercialDetailRows(listing).filter(
@@ -495,9 +488,9 @@ describe("commercial property details", () => {
       "Ownership",
       "Price negotiable",
     ]);
-    expect(rows.find((row) => row.label === "Monthly rental income").value).toBe(
-      "₹1.65 L / month",
-    );
+    expect(
+      rows.find((row) => row.label === "Monthly rental income").value,
+    ).toBe("₹1.65L/month");
     expect(commercialHighlightPills(listing)).toEqual([
       "6 shops",
       "Rental income",
@@ -553,8 +546,8 @@ describe("commercial property details", () => {
     expect(commercialRentMaintenanceLabel(listing)).toBe(
       "+ ₹2,000 maintenance",
     );
-    expect(commercialRentDepositLabel(listing)).toBe("₹2 L deposit");
-    expect(commercialCarpetLabel(listing)).toBe("650 sqft");
+    expect(commercialRentDepositLabel(listing)).toBe("₹2L deposit");
+    expect(commercialCarpetLabel(listing)).toBe("650 sq ft");
     expect(commercialFrontageLabel(listing)).toBe("18 ft");
     expect(commercialWashroomsLabel(listing)).toBe("1");
     const rows = buildRentCommercialDetailRows(listing).filter(
@@ -587,7 +580,7 @@ describe("commercial property details", () => {
   it("normalizes posted RENT commercial fields into detail/filter values", () => {
     const posted = normalizePostedListing({
       id: "rent-shop-1",
-      title: "Ground-floor Commercial Shop",
+      title: "Ground-floor commercial shop",
       type: "Commercial",
       intent: "RENT",
       subtype: "Shop",
@@ -701,9 +694,8 @@ describe("pg listing details", () => {
 
 describe("apartment property details", () => {
   it("builds the reference apartment detail rows in order", async () => {
-    const { buildApartmentDetailRows } = await import(
-      "../src/HouseVillaDetails.jsx"
-    );
+    const { buildApartmentDetailRows } =
+      await import("../src/HouseVillaDetails.jsx");
     const rows = buildApartmentDetailRows({
       type: "Apartment",
       mode: "BUY",
@@ -747,15 +739,13 @@ describe("apartment property details", () => {
       "2 BHK",
     );
     expect(rows.find((row) => row.label === "Maintenance").value).toBe(
-      "₹2,500 / month",
+      "₹2,500/month",
     );
   });
 
   it("builds the reference rent Apartment detail rows in order", async () => {
-    const {
-      buildRentApartmentDetailRows,
-      usesHomeDetailLayout,
-    } = await import("../src/HouseVillaDetails.jsx");
+    const { buildRentApartmentDetailRows, usesHomeDetailLayout } =
+      await import("../src/HouseVillaDetails.jsx");
     const listing = {
       type: "Apartment",
       mode: "RENT",
@@ -792,15 +782,13 @@ describe("apartment property details", () => {
     ]);
     expect(rows.find((row) => row.label === "Pets allowed")).toBeUndefined();
     expect(rows.find((row) => row.label === "Built-up area").value).toBe(
-      "1,150 sqft",
+      "1,150 sq ft",
     );
     expect(rows.find((row) => row.label === "Carpet area").value).toBe(
-      "920 sqft",
+      "920 sq ft",
     );
     expect(rows.find((row) => row.label === "Floor").value).toBe("5 of 12");
-    expect(rows.find((row) => row.label === "Car parking").value).toBe(
-      "1 car",
-    );
+    expect(rows.find((row) => row.label === "Car parking").value).toBe("1 car");
     expect(rows.find((row) => row.label === "Available from").value).toBe(
       "Immediately",
     );
@@ -812,9 +800,8 @@ describe("apartment property details", () => {
 
 describe("rent villa property details", () => {
   it("builds the reference rent Villa detail rows in order", async () => {
-    const { buildRentVillaDetailRows } = await import(
-      "../src/HouseVillaDetails.jsx"
-    );
+    const { buildRentVillaDetailRows } =
+      await import("../src/HouseVillaDetails.jsx");
     const rows = buildRentVillaDetailRows({
       type: "Villa",
       mode: "RENT",
@@ -843,11 +830,9 @@ describe("rent villa property details", () => {
       "Preferred tenant",
       "Pets allowed",
     ]);
-    expect(rows.find((row) => row.label === "Pets allowed").value).toBe(
-      "Yes",
-    );
+    expect(rows.find((row) => row.label === "Pets allowed").value).toBe("Yes");
     expect(rows.find((row) => row.label === "Built-up area").value).toBe(
-      "2,100 sqft",
+      "2,100 sq ft",
     );
     expect(rows.find((row) => row.label === "Configuration").value).toBe(
       "3 BHK",
@@ -885,20 +870,17 @@ describe("rent home header below photo", () => {
     expect(houseTypeEyebrow(house)).toBe("FOR RENT · INDEPENDENT HOUSE");
     expect(houseRentMaintenanceLabel(house)).toBeNull();
     expect(houseRentMaintenanceLabel(villa)).toBe("+ ₹1,500 maintenance");
-    expect(houseRentDepositLabel(house)).toBe("₹1.2 L deposit");
+    expect(houseRentDepositLabel(house)).toBe("₹1.2L deposit");
     expect(housePostedLabel(house)).toBe("Posted 6 Nov 2026");
-    expect(
-      houseRentMaintenanceLabel({ ...villa, maintenance: 0 }),
-    ).toBeNull();
+    expect(houseRentMaintenanceLabel({ ...villa, maintenance: 0 })).toBeNull();
     expect(houseRentDepositLabel({ ...house, deposit: null })).toBeNull();
   });
 });
 
 describe("rent independent house property details", () => {
   it("builds the reference rent Independent House detail rows in order", async () => {
-    const { buildRentIndependentHouseDetailRows } = await import(
-      "../src/HouseVillaDetails.jsx"
-    );
+    const { buildRentIndependentHouseDetailRows } =
+      await import("../src/HouseVillaDetails.jsx");
     const rows = buildRentIndependentHouseDetailRows({
       type: "Independent House",
       mode: "RENT",
@@ -929,14 +911,12 @@ describe("rent independent house property details", () => {
       "Preferred tenant",
       "Pets allowed",
     ]);
-    expect(rows.find((row) => row.label === "Pets allowed").value).toBe(
-      "Yes",
-    );
+    expect(rows.find((row) => row.label === "Pets allowed").value).toBe("Yes");
     expect(rows.find((row) => row.label === "Plot area").value).toBe(
-      "2,400 sqft",
+      "2,400 sq ft",
     );
     expect(rows.find((row) => row.label === "Built-up area").value).toBe(
-      "1,850 sqft",
+      "1,850 sq ft",
     );
     expect(rows.find((row) => row.label === "Configuration").value).toBe(
       "3 BHK",
@@ -956,20 +936,16 @@ describe("rent independent house property details", () => {
 
 describe("house vs villa differentiation", () => {
   it("canonicalizes independent_house and villa ids", async () => {
-    const { canonicalizePropertyType, PROPERTY_TYPE } = await import(
-      "../src/propertyTypeIds.js"
-    );
+    const { canonicalizePropertyType, PROPERTY_TYPE } =
+      await import("../src/propertyTypeIds.js");
     expect(canonicalizePropertyType("independent_house")).toBe(
       PROPERTY_TYPE.independent_house,
     );
     expect(canonicalizePropertyType("villa")).toBe(PROPERTY_TYPE.villa);
   });
   it("builds distinct card specs and chips", async () => {
-    const {
-      houseCardTypeTag,
-      houseCardSpecLine,
-      houseCardChips,
-    } = await import("../src/HouseVillaDetails.jsx");
+    const { houseCardTypeTag, houseCardSpecLine, houseCardChips } =
+      await import("../src/HouseVillaDetails.jsx");
     const house = {
       type: "Independent House",
       plotArea: 1995,
@@ -978,15 +954,12 @@ describe("house vs villa differentiation", () => {
       beds: 3,
     };
     const villa = { type: "Villa", builtUpArea: 3300, beds: 4 };
-    expect(houseCardTypeTag(house.type)).toBe("Independent House");
-    expect(houseCardSpecLine(house)).toMatch(/Cents Land/);
-    expect(houseCardSpecLine(house)).toMatch(/Built-up/);
+    expect(houseCardTypeTag(house.type)).toBe("Independent house");
+    expect(houseCardSpecLine(house)).toMatch(/cents land/);
+    expect(houseCardSpecLine(house)).toMatch(/built-up/);
     expect(houseCardChips(house)).toEqual(["Private Land", "Borewell"]);
-    expect(houseCardTypeTag(villa.type)).toBe("Gated Villa");
-    expect(houseCardSpecLine(villa)).toBe("3,300 sq.ft • 4 BHK");
-    expect(houseCardChips(villa)).toEqual([
-      "Gated Community",
-      "24/7 Security",
-    ]);
+    expect(houseCardTypeTag(villa.type)).toBe("Gated villa");
+    expect(houseCardSpecLine(villa)).toBe("3,300 sq ft • 4 BHK");
+    expect(houseCardChips(villa)).toEqual(["Gated Community", "24/7 Security"]);
   });
 });

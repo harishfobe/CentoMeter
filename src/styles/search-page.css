@@ -276,7 +276,7 @@
 .search-page .sp-chip.small {
   height: 36px;
   padding: 0 13px;
-  font-size: 13.5px;
+  font-size: 14px;
   background: #fff;
 }
 /* Selected chips are black, like the filter page (property type stays orange). */
@@ -294,7 +294,7 @@
   flex: 1 1 0;
   min-width: max-content;
   padding: 0 8px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .sp-wrap {
   display: flex;
@@ -321,7 +321,7 @@
   padding: 0 12px 0 10px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px var(--sp-line);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
 }
 .sp-add svg {

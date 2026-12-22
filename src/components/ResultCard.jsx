@@ -29,7 +29,8 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
   const [index, setIndex] = useState(0);
   const swipe = useRef(null);
   const role = posterRole(p);
-  const posted = postedShort(p);
+  // The footer is narrow, so months are shortened here.
+  const posted = postedShort(p).replace(/ months?/, " mo");
   const postedFull = landCardUpdated(p) || "";
   const { links, needsReveal, reveal } = useCardContact(p);
   const title = headline(p);

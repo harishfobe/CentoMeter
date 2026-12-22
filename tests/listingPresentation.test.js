@@ -139,7 +139,7 @@ describe("listing presentation accuracy", () => {
         mode: "RENT",
         price: 35000,
       }),
-    ).toBe("₹35,000 / month");
+    ).toBe("₹35,000/month");
   });
 
   it("preserves owner/agent/builder poster role", () => {
@@ -329,7 +329,7 @@ describe("land listing card", () => {
     expect(landCardRate({})).toBeNull();
     expect(landCardApproval({ features: [] })).toEqual({
       claimed: false,
-      label: "Approval evidence pending",
+      label: "Approval not confirmed",
     });
     expect(landCardFooter({ seller: "Agent" }, Date.parse("2026-11-18"))).toBe(
       "Agent",
@@ -349,7 +349,7 @@ describe("listing row for every property type", () => {
       builtUpArea: 1680,
       area: 1680,
     };
-    expect(listingCardTitle(home)).toBe("RS Puram • 3 BHK Apartment");
+    expect(listingCardTitle(home)).toBe("RS Puram • 3 BHK apartment");
     expect(listingCardPrice(home)).toBe("₹1.09Cr");
     expect(listingCardRate(home)).toEqual({
       text: "₹6,476/sq ft",

@@ -4,15 +4,13 @@ import React, { useState } from "react";
 import { ArrowRight, Pencil, Search, Trash2 } from "lucide-react";
 import "./styles/sheets.css";
 
-/** Suffix-only price basis for legacy call sites (" / month"). Prefer listingPresentation.priceWithBasis. */
+/** Suffix-only price basis for legacy call sites ("/month"). Prefer listingPresentation.priceWithBasis. */
 export const priceBasis = (p) => {
   if (p?.mode !== "RENT") return "";
   if (p.type === "PG") {
-    return p.occupancy === "Private room"
-      ? " / room / month"
-      : " / bed / month";
+    return p.occupancy === "Private room" ? "/room/month" : "/bed/month";
   }
-  return " / month";
+  return "/month";
 };
 
 /** Area basis noun only. Prefer listingPresentation.areaWithBasis for labelled amounts. */
@@ -151,15 +149,24 @@ export function SearchLibrary({ entries, onChange, onOpen }) {
             <Search size={24} />
           </span>
           <b>No saved searches yet</b>
-          <p>
-            Tap Save search on the map or results to keep your filters and area
-            here.
-          </p>
+          <p>Tap the bookmark on the map or results to save a search.</p>
         </div>
       )}
-      <p className="ss-note">Saved on this device. No alerts are sent.</p>
+      <p className="ss-note">Saved on this device.</p>
     </div>
   );
+}
+/** "2026-12-23" → "Wed, 23 Dec 2026"; anything else is shown as stored. */
+function visitDay(value) {
+  const day = new Date(value + "T00:00:00");
+  return Number.isNaN(day.getTime())
+    ? value
+    : day.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
 }
 export function Visits({ items, onChange, onOpen }) {
   const [editing, setEditing] = useState(null);
@@ -179,7 +186,7 @@ export function Visits({ items, onChange, onOpen }) {
             </p>
             {a.date && (
               <p>
-                {a.date} · {a.slot} IST
+                {visitDay(a.date)} · {a.slot} IST
               </p>
             )}
             <small>
@@ -214,7 +221,7 @@ export function Visits({ items, onChange, onOpen }) {
                       )
                     }
                   >
-                    Simulate confirmation
+                    Mark as confirmed
                   </button>
                 )}
               </div>
@@ -262,15 +269,12 @@ export function Visits({ items, onChange, onOpen }) {
               </form>
             )}
             <p className="fine-print">
-              Simulation only. No appointment booked or message sent.
+              Saved on this device only. The lister is not notified.
             </p>
           </article>
         ))
       ) : (
-        <p>
-          Your visit requests and enquiries will appear here. Try one from a
-          property’s details.
-        </p>
+        <p>No visit requests yet. Book a visit from any property page.</p>
       )}
     </div>
   );

@@ -215,7 +215,7 @@ export function SiteVisitForm({
       <p className="sv-note">
         {live
           ? "Your details are shared with this listing’s contact only."
-          : "Preview only: use placeholder details. Nothing is sent."}
+          : "Saved on this device only. The lister is not notified."}
       </p>
 
       <div className="sv-bar">
@@ -233,7 +233,7 @@ export function SiteVisitForm({
             ? "Sending request…"
             : live
               ? "Send visit request"
-              : "Preview visit request"}
+              : "Save visit request"}
         </button>
       </div>
     </form>
@@ -246,11 +246,11 @@ export function SiteVisitSent({ p, live, visit, onDone }) {
       <span className="sv-sent-icon">
         <CheckCircle2 size={34} aria-hidden="true" />
       </span>
-      <h3>{live ? "Visit request sent" : "Visit request recorded"}</h3>
+      <h3>{live ? "Visit request sent" : "Visit request saved"}</h3>
       <p>
         {live
           ? "The lister will confirm the visit with you directly."
-          : "No appointment was booked and no message was sent."}
+          : "Saved on this device. The lister has not been notified."}
       </p>
       <div className="sv-ticket">
         <PropertySummary p={p} />

@@ -47,6 +47,7 @@ import {
   usesPgDetailLayout,
 } from "../../PgDetails";
 import { approvalLabels, pricePerCent } from "../../PlotUI";
+import { typeLabel } from "../../PropertyTypes";
 import { EmiCalculator, showsEmi } from "../../PropertyExtras";
 import { visitDates } from "../../JourneyUX";
 import { getExactLocation, accessStatus } from "../../lib/locationAccess";
@@ -134,7 +135,7 @@ export default function ListingDetailSheet({
   const facts = homeDetail
     ? buildHouseVillaFacts(p)
     : [
-        ["Type", p.type],
+        ["Type", typeLabel(p.type) || p.type],
         ["Beds", p.beds],
         ["Baths", p.baths],
         [
@@ -229,7 +230,7 @@ export default function ListingDetailSheet({
             {money(p.price)}
             {p.mode === "RENT"
               ? pgDetail || homeDetail || commercialDetail
-                ? " / month"
+                ? "/month"
                 : "/mo"
               : ""}
           </h2>
@@ -240,7 +241,7 @@ export default function ListingDetailSheet({
                   Number(p.area) > 0
                     ? "₹" +
                       Math.round(p.price / p.area).toLocaleString("en-IN") +
-                      " / sqft"
+                      "/sq ft"
                     : null,
                   p.negotiable === true ||
                   /^yes$/i.test(String(p.negotiable || "")) ||
@@ -255,7 +256,7 @@ export default function ListingDetailSheet({
               </p>
               {pricePerCent(p) ? (
                 <p className="agent-land-price-equivalent">
-                  Equivalent: {money(pricePerCent(p))} / Cent
+                  Equivalent: {money(pricePerCent(p))}/cent
                 </p>
               ) : null}
             </>
@@ -360,7 +361,7 @@ export default function ListingDetailSheet({
             </>
           ) : (
             <p>
-              {money(p.price / p.area)} / sq ft · {p.locality}
+              {money(p.price / p.area)}/sq ft · {p.locality}
             </p>
           )}
           <DetailChips p={p} />
@@ -783,7 +784,7 @@ export default function ListingDetailSheet({
                   { listingId: p.id, reason, at: new Date().toISOString() },
                 ],
               }));
-              notifyAgent("Report saved locally.");
+              notifyAgent("Report saved on this device. It was not sent.");
               setReport(false);
             }}
           >
@@ -796,7 +797,7 @@ export default function ListingDetailSheet({
               </select>
             </label>
             <button className="primary">
-              {backendEnabled ? "Send report" : "Save report locally"}
+              {backendEnabled ? "Send report" : "Save report"}
             </button>
           </form>
         </Modal>
@@ -840,7 +841,7 @@ export default function ListingDetailSheet({
                 ))}
               </select>
             </label>
-            <p>Preview only. No appointment is booked.</p>
+            <p>Saved on this device only. The agent is not notified.</p>
             <button className="primary">Save visit request</button>
           </form>
         </Modal>

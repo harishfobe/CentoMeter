@@ -9,7 +9,7 @@ export default function useDraftStorage(snapshot, ready) {
     queue = useRef(Promise.resolve()),
     timer = useRef(null),
     lastQueued = useRef(null);
-  const [status, setStatus] = useState("Draft will save on this device");
+  const [status, setStatus] = useState("Your draft saves automatically");
   const mounted = useRef(false);
   const flush = useCallback(() => {
     const current = latest.current;
@@ -31,19 +31,21 @@ export default function useDraftStorage(snapshot, ready) {
         if (mounted.current)
           setStatus(
             result.skipped
-              ? "Add property details to save a draft."
+              ? "Your draft saves automatically"
               : !result.ok
                 ? "Device storage is unavailable. Keep this page open to retain your draft."
                 : !result.photosSaved
-                  ? "Details saved. Photos could not be retained; reselect them when resuming."
-                  : "Draft saved automatically on this device",
+                  ? "Details saved. Photos could not be kept. Add them again when you resume."
+                  : "Draft saved",
           );
         return result;
       })
       .catch(() => {
         lastQueued.current = null;
         if (mounted.current)
-          setStatus("Draft could not be saved. Keep this page open and retry.");
+          setStatus(
+            "Draft could not be saved. Keep this page open and try again.",
+          );
         return { ok: false, photosSaved: false };
       });
     return queue.current;

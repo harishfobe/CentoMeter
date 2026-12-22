@@ -29,11 +29,9 @@ export function PriceCaption({ p, money }) {
   return p.mode === "RENT"
     ? priceBasis(p).trim()
     : pricePerCent(p)
-      ? money(pricePerCent(p)) + " / cent"
+      ? money(pricePerCent(p)) + "/cent"
       : Number(p.area) > 0
-        ? "₹" +
-          Math.round(p.price / p.area).toLocaleString("en-IN") +
-          " / sq ft"
+        ? "₹" + Math.round(p.price / p.area).toLocaleString("en-IN") + "/sq ft"
         : null;
 }
 export function SelectedPropertySheet({
@@ -213,7 +211,7 @@ export function SelectedPropertySheet({
         <div className="selection-actions">
           {onVisit && (
             <button type="button" className="primary" onClick={onVisit}>
-              Book site visit
+              Book a site visit
             </button>
           )}
           <button

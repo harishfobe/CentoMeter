@@ -33,14 +33,14 @@ const propertyTypeDetails = {
     Icon: Building2,
   },
   "Independent House": {
-    label: "Independent House",
-    mobileLabel: "Independent House",
+    label: "Independent house",
+    mobileLabel: "Independent house",
     description: "Standalone plot with a private building",
     Icon: House,
   },
   Villa: {
-    label: "Gated Villa",
-    mobileLabel: "Gated Villa",
+    label: "Gated villa",
+    mobileLabel: "Gated villa",
     description: "Inside a gated community / layout",
     Icon: VillaIcon,
   },
@@ -88,17 +88,17 @@ export const typeLabel = (type) => {
 /** Short label for property-card image overlays. */
 export const cardTypeLabel = (type, listing = null) => {
   const key = canonicalizePropertyType(type);
-  if (key === PROPERTY_TYPE.villa) return "Gated Villa";
-  if (key === PROPERTY_TYPE.independent_house) return "Independent House";
+  if (key === PROPERTY_TYPE.villa) return "Gated villa";
+  if (key === PROPERTY_TYPE.independent_house) return "Independent house";
   if (key === PROPERTY_TYPE.apartment) return "Apartment / Flat";
   if (key === PROPERTY_TYPE.commercial && listing) {
     const subtype = String(
       listing.subtype || listing.commercialType || "",
     ).trim();
-    if (/office/i.test(subtype)) return "Office Space";
+    if (/office/i.test(subtype)) return "Office space";
     if (/shop/i.test(subtype)) return "Shop";
-    if (/land|plot/i.test(subtype)) return "Commercial Land";
-    if (/building/i.test(subtype)) return "Commercial Building";
+    if (/land|plot/i.test(subtype)) return "Commercial land";
+    if (/building/i.test(subtype)) return "Commercial building";
     if (subtype) return subtype;
   }
   return propertyTypeDetails[key]?.mobileLabel || type || "";

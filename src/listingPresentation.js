@@ -21,7 +21,7 @@ export function typeTransactionLine(p) {
   return `${type} · ${transactionLabel(p?.mode)}`;
 }
 
-/** Explicit price with basis: "₹28,000 / month", "₹9,500 / bed / month", "₹72 L total". */
+/** Explicit price with basis: "₹28,000/month", "₹9,500/bed/month", "₹72L". */
 export function priceWithBasis(
   p,
   { unit = "total", formatMoney = money } = {},
@@ -31,20 +31,17 @@ export function priceWithBasis(
     const amount = formatMoney(p.price);
     if (p.type === "PG") {
       return p.occupancy === "Private room"
-        ? `${amount} / room / month`
-        : `${amount} / bed / month`;
+        ? `${amount}/room/month`
+        : `${amount}/bed/month`;
     }
-    return `${amount} / month`;
+    return `${amount}/month`;
   }
   if (p.type === "Land") {
     const priced = landPrice(p, unit);
     const amount = formatMoney(priced.amount);
-    const suffix = (priced.suffix || " total").trim();
-    return suffix.startsWith("/")
-      ? `${amount} ${suffix}`
-      : `${amount} ${suffix}`;
+    return amount + (priced.suffix || "").trim();
   }
-  return `${formatMoney(p.price)} total`;
+  return formatMoney(p.price);
 }
 
 /** Area label with basis — never invent carpet from built-up. */
@@ -225,7 +222,7 @@ export function recentlyConfirmedSafe(p, now = Date.now()) {
   return confirmedAvailability(p, now)?.recentlyConfirmed === true;
 }
 
-/** Known move-in amount from only known rental cost fields. */
+/** Move-in cost from only known rental cost fields. */
 export function knownMoveIn(p) {
   if (!p || p.mode !== "RENT") return null;
   const rent = Number(p.price);
@@ -267,10 +264,10 @@ export function moveInExclusionNote(excluded) {
   };
   const names = excluded.map((key) => labels[key] || key);
   if (names.length === 1) {
-    return `Known move-in amount excludes ${names[0]} because it was not provided.`;
+    return `Move-in cost excludes ${names[0]} because it was not provided.`;
   }
   const last = names.pop();
-  return `Known move-in amount excludes ${names.join(", ")} and ${last} because they were not provided.`;
+  return `Move-in cost excludes ${names.join(", ")} and ${last} because they were not provided.`;
 }
 
 /** Affirmative-only badge guard: "Not available" must not become a positive chip. */
@@ -365,10 +362,21 @@ export function landCardFacts(p) {
 export function landCardApproval(p) {
   const labels = approvalLabels(p);
   if (!labels.length) {
-    return { claimed: false, label: "Approval evidence pending" };
+    return { claimed: false, label: "Approval not confirmed" };
   }
   const name = labels[0].replace(/\s+Approved$/i, "");
   return { claimed: true, label: `${name} claimed by seller` };
+}
+
+/** "1 day ago", "12 days ago", "2 months ago", "1 year ago". */
+export function ageText(days) {
+  const [n, unit] =
+    days < 60
+      ? [days, "day"]
+      : days < 365
+        ? [Math.floor(days / 30), "month"]
+        : [Math.floor(days / 365), "year"];
+  return `${n} ${unit}${n === 1 ? "" : "s"} ago`;
 }
 
 export function landCardUpdated(p, now = Date.now()) {
@@ -376,9 +384,7 @@ export function landCardUpdated(p, now = Date.now()) {
   if (!Number.isFinite(t) || t <= 0) return null;
   const days = Math.floor((now - t) / 86400000);
   if (days < 0) return null;
-  if (days === 0) return "Posted today";
-  if (days === 1) return "Posted 1 day ago";
-  return `Posted ${days} days ago`;
+  return days === 0 ? "Posted today" : `Posted ${ageText(days)}`;
 }
 
 export function landCardFooter(p, now = Date.now()) {
@@ -393,8 +399,8 @@ function isLandListing(p) {
 function shortListingKind(p) {
   const type = canonicalizePropertyType(p?.type);
   if (type === PROPERTY_TYPE.apartment) return "Apartment";
-  if (type === PROPERTY_TYPE.villa) return "Gated Villa";
-  if (type === PROPERTY_TYPE.independent_house) return "Independent House";
+  if (type === PROPERTY_TYPE.villa) return "Gated villa";
+  if (type === PROPERTY_TYPE.independent_house) return "Independent house";
   if (type === PROPERTY_TYPE.pg) return "PG";
   if (type === PROPERTY_TYPE.commercial) {
     return cardTypeLabel(type, p) || "Commercial";
@@ -402,7 +408,7 @@ function shortListingKind(p) {
   return cardTypeLabel(p?.type, p) || p?.type || "Property";
 }
 
-/** "RS Puram • 3 BHK Apartment". Land keeps the plot title. */
+/** "RS Puram • 3 BHK apartment". Land keeps the plot title. */
 export function listingCardTitle(p) {
   if (isLandListing(p)) return landCardTitle(p);
   const place = String(p?.locality || p?.city || "").trim();
@@ -414,7 +420,7 @@ export function listingCardTitle(p) {
   ].includes(type);
   const config = home ? configurationLabel(p) : null;
   const kind = config
-    ? `${config} ${shortListingKind(p)}`
+    ? `${config} ${shortListingKind(p).toLowerCase()}`
     : shortListingKind(p);
   return place ? `${place} • ${kind}` : kind;
 }
@@ -490,7 +496,9 @@ export function listingCardArea(p) {
   const area = areaWithBasis(p);
   if (type === PROPERTY_TYPE.pg) {
     const meals = mealsLine(p.meals);
-    return [p.gender, p.occupancy, area, meals].filter(Boolean).join(" • ") || null;
+    return (
+      [p.gender, p.occupancy, area, meals].filter(Boolean).join(" • ") || null
+    );
   }
   if (type === PROPERTY_TYPE.commercial) return area;
   const baths = bathCount(p);
@@ -516,3 +524,17 @@ export function listingCardFacts(p) {
   if (isLandListing(p)) return landCardFacts(p);
   return null;
 }
+
+const FILLER_HIGHLIGHT =
+  /illustrative|flexible visit|clear property|visits by appointment/i;
+
+/** Highlights worth reading: drops sample-data notes and filler lines. */
+export function realHighlights(p) {
+  return Array.isArray(p?.highlights)
+    ? p.highlights.filter((x) => !FILLER_HIGHLIGHT.test(x))
+    : [];
+}
+
+/** True for the built-in example listings. */
+export const isSampleListing = (p) =>
+  /^((p|al)\d+|[A-Z][a-z]+-(BUY|RENT)-\w+)$/.test(String(p?.id ?? ""));

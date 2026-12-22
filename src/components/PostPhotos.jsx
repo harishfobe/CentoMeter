@@ -237,8 +237,7 @@ export default function PostPhotos({
       </details>
       <p className="pp-note">
         <Info size={15} aria-hidden="true" />
-        Photos are stored on this device. No upload or publication service is
-        connected.
+        Photos are kept on this device.
       </p>
 
       <input

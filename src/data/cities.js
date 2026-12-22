@@ -15,7 +15,7 @@ export const cities = [
     ],
     landmarks: [
       ["Brookefields Mall", "RS Puram"],
-      ["Codissia Trade Fair", "Peelamedu"],
+      ["CODISSIA Trade Fair", "Peelamedu"],
       ["VOC Park", "Race Course"],
     ],
     builders: [
@@ -28,14 +28,7 @@ export const cities = [
   {
     name: "Chennai",
     center: [13.0827, 80.2707],
-    localities: [
-      "Adyar",
-      "T Nagar",
-      "Anna Nagar",
-      "Velachery",
-      "OMR",
-      "Porur",
-    ],
+    localities: ["Adyar", "T Nagar", "Anna Nagar", "Velachery", "OMR", "Porur"],
     landmarks: [
       ["Phoenix Marketcity", "Velachery"],
       ["Express Avenue", "T Nagar"],
@@ -113,7 +106,7 @@ export const cities = [
     builders: [
       "Borderline Homes",
       "Hosur Living",
-      "Sipcot Estates",
+      "SIPCOT Estates",
       "Hillgate Spaces",
     ],
   },

@@ -59,7 +59,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -196,7 +196,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -239,7 +239,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ]
   },
   {
@@ -363,7 +363,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -392,7 +392,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -435,7 +435,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ]
   },
   {
@@ -490,7 +490,7 @@
     "lng": 76.94656,
     "mode": "RENT",
     "type": "Apartment",
-    "title": "2 BHK Apartment",
+    "title": "2 BHK apartment",
     "price": 238640,
     "beds": 2,
     "baths": 2,
@@ -529,7 +529,7 @@
       "Good access to local services",
       "Flexible visit requests"
     ],
-    "description": "A comfortable 3-bedroom apartment in Saibaba Colony, Coimbatore. Natural light, practical layouts and easy access to everyday needs. Ask about visit timing and documents.",
+    "description": "A comfortable 2-bedroom apartment in Saibaba Colony, Coimbatore. Natural light, practical layouts and easy access to everyday needs. Ask about visit timing and documents.",
     "builtUpArea": 1150,
     "carpetArea": 920,
     "balconies": 1,
@@ -542,7 +542,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "preferredTenant": "Family / Professionals"
@@ -555,7 +555,7 @@
     "lng": 76.94278,
     "mode": "RENT",
     "type": "Independent House",
-    "title": "3 BHK Independent House",
+    "title": "3 BHK independent house",
     "price": 290340,
     "beds": 3,
     "baths": 3,
@@ -617,7 +617,7 @@
     "lng": 76.939,
     "mode": "RENT",
     "type": "Villa",
-    "title": "3 BHK Gated Villa",
+    "title": "3 BHK gated villa",
     "price": 353350,
     "beds": 3,
     "baths": 3,
@@ -634,7 +634,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -677,7 +677,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Family",
     "community": "Gated",
@@ -753,7 +753,7 @@
     "lng": 76.95244,
     "mode": "BUY",
     "type": "Commercial",
-    "title": "Income-generating Commercial Building",
+    "title": "Income-generating commercial building",
     "price": 28000000,
     "baths": 1,
     "area": 4000,
@@ -826,7 +826,7 @@
     "lng": 76.94866,
     "mode": "RENT",
     "type": "PG",
-    "title": "Twin-sharing PG Room",
+    "title": "Twin-sharing PG room",
     "price": 9500,
     "beds": 1,
     "baths": 1,
@@ -904,7 +904,7 @@
     "lng": 76.94488,
     "mode": "RENT",
     "type": "Commercial",
-    "title": "Ground-floor Commercial Shop",
+    "title": "Ground-floor commercial shop",
     "price": 35000,
     "baths": 1,
     "area": 650,
@@ -1021,7 +1021,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -1050,7 +1050,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -1093,7 +1093,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ]
   },
   {
@@ -1148,7 +1148,7 @@
     "lng": 80.28876,
     "mode": "RENT",
     "type": "Apartment",
-    "title": "3 BHK Apartment",
+    "title": "3 BHK apartment",
     "price": 219520,
     "beds": 3,
     "baths": 2,
@@ -1200,7 +1200,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "preferredTenant": "Family"
@@ -1213,7 +1213,7 @@
     "lng": 80.28498,
     "mode": "RENT",
     "type": "Independent House",
-    "title": "3 BHK Independent House",
+    "title": "3 BHK independent house",
     "price": 274580,
     "beds": 3,
     "baths": 3,
@@ -1275,7 +1275,7 @@
     "lng": 80.2812,
     "mode": "RENT",
     "type": "Villa",
-    "title": "4 BHK Gated Villa",
+    "title": "4 BHK gated villa",
     "price": 342000,
     "beds": 4,
     "baths": 4,
@@ -1292,7 +1292,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -1335,7 +1335,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Family",
     "community": "Gated",
@@ -1462,7 +1462,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "preferredTenant": "Anyone"
@@ -1492,7 +1492,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -1529,7 +1529,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Anyone",
     "community": "Gated",
@@ -1594,7 +1594,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -1623,7 +1623,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -1666,7 +1666,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ]
   },
   {
@@ -1726,7 +1726,7 @@
     "lng": 80.29086,
     "mode": "BUY",
     "type": "Commercial",
-    "title": "Income-generating Commercial Building",
+    "title": "Income-generating commercial building",
     "price": 31200000,
     "baths": 1,
     "area": 4200,
@@ -1877,7 +1877,7 @@
     "lng": 80.2833,
     "mode": "RENT",
     "type": "Commercial",
-    "title": "Ground-floor Commercial Shop \u00b7 Porur",
+    "title": "Ground-floor commercial shop \u00b7 Porur",
     "price": 35000,
     "baths": 1,
     "area": 650,
@@ -1942,7 +1942,7 @@
     "lng": 78.1156,
     "mode": "RENT",
     "type": "Villa",
-    "title": "4 BHK Gated Villa",
+    "title": "4 BHK gated villa",
     "price": 282875,
     "beds": 4,
     "baths": 4,
@@ -1959,7 +1959,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -2002,7 +2002,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Bachelor",
     "community": "Gated",
@@ -2016,7 +2016,7 @@
     "lng": 78.11182,
     "mode": "RENT",
     "type": "Independent House",
-    "title": "3 BHK Independent House",
+    "title": "3 BHK independent house",
     "price": 287560,
     "beds": 3,
     "baths": 3,
@@ -2078,7 +2078,7 @@
     "lng": 78.10804,
     "mode": "RENT",
     "type": "Apartment",
-    "title": "3 BHK Apartment",
+    "title": "3 BHK apartment",
     "price": 295540,
     "beds": 3,
     "baths": 2,
@@ -2129,7 +2129,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "preferredTenant": "Bachelor"
@@ -2159,7 +2159,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -2196,7 +2196,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Company",
     "community": "Gated",
@@ -2261,7 +2261,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -2290,7 +2290,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -2333,7 +2333,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ]
   },
   {
@@ -2444,7 +2444,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -2578,7 +2578,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -2621,7 +2621,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Family",
     "community": "Gated",
@@ -2691,7 +2691,7 @@
     "lng": 78.12148,
     "mode": "BUY",
     "type": "Commercial",
-    "title": "Income-generating Commercial Building",
+    "title": "Income-generating commercial building",
     "price": 24500000,
     "baths": 1,
     "area": 3600,
@@ -2911,7 +2911,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -2954,7 +2954,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ]
   },
   {
@@ -3065,7 +3065,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -3182,7 +3182,7 @@
     "lng": 78.69,
     "mode": "RENT",
     "type": "Villa",
-    "title": "4 BHK Gated Villa",
+    "title": "4 BHK gated villa",
     "price": 523400,
     "beds": 4,
     "baths": 4,
@@ -3199,7 +3199,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -3242,7 +3242,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Family",
     "community": "Gated",
@@ -3256,7 +3256,7 @@
     "lng": 78.68622,
     "mode": "RENT",
     "type": "Independent House",
-    "title": "3 BHK Independent House",
+    "title": "3 BHK independent house",
     "price": 522390,
     "beds": 3,
     "baths": 3,
@@ -3312,7 +3312,7 @@
     "lng": 78.72444,
     "mode": "RENT",
     "type": "Apartment",
-    "title": "3 BHK Apartment",
+    "title": "3 BHK apartment",
     "price": 507300,
     "beds": 3,
     "baths": 2,
@@ -3363,7 +3363,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "preferredTenant": "Company"
@@ -3393,7 +3393,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -3436,7 +3436,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Anyone",
     "community": "Gated",
@@ -3495,7 +3495,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -3524,7 +3524,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -3567,7 +3567,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ]
   },
   {
@@ -3627,7 +3627,7 @@
     "lng": 78.6879,
     "mode": "BUY",
     "type": "Commercial",
-    "title": "Income-generating Commercial Building",
+    "title": "Income-generating commercial building",
     "price": 26800000,
     "baths": 1,
     "area": 3800,
@@ -3840,7 +3840,7 @@
     "lng": 77.8379,
     "mode": "RENT",
     "type": "Villa",
-    "title": "4 BHK Gated Villa",
+    "title": "4 BHK gated villa",
     "price": 469700,
     "beds": 4,
     "baths": 4,
@@ -3857,7 +3857,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -3900,7 +3900,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Bachelor",
     "community": "Gated",
@@ -3914,7 +3914,7 @@
     "lng": 77.83412,
     "mode": "RENT",
     "type": "Independent House",
-    "title": "3 BHK Independent House",
+    "title": "3 BHK independent house",
     "price": 477440,
     "beds": 3,
     "baths": 3,
@@ -3970,7 +3970,7 @@
     "lng": 77.83034,
     "mode": "RENT",
     "type": "Apartment",
-    "title": "3 BHK Apartment",
+    "title": "3 BHK apartment",
     "price": 487620,
     "beds": 3,
     "baths": 2,
@@ -4021,7 +4021,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "preferredTenant": "Family / Professionals"
@@ -4051,7 +4051,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -4094,7 +4094,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Company",
     "community": "Gated",
@@ -4153,7 +4153,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -4182,7 +4182,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -4225,7 +4225,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ]
   },
   {
@@ -4330,7 +4330,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ]
   },
@@ -4470,7 +4470,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -4513,7 +4513,7 @@
       "Clubhouse",
       "Security",
       "Pool",
-      "Power Backup"
+      "Power backup"
     ],
     "preferredTenant": "Family",
     "community": "Gated",
@@ -4589,7 +4589,7 @@
     "lng": 77.83202,
     "mode": "BUY",
     "type": "Commercial",
-    "title": "Income-generating Commercial Building",
+    "title": "Income-generating commercial building",
     "price": 29500000,
     "baths": 1,
     "area": 4100,
@@ -4740,7 +4740,7 @@
     "lng": 77.82446,
     "mode": "RENT",
     "type": "Commercial",
-    "title": "Ground-floor Commercial Shop \u00b7 Mathigiri",
+    "title": "Ground-floor commercial shop \u00b7 Mathigiri",
     "price": 1913000,
     "baths": 1,
     "area": 650,

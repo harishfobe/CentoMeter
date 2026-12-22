@@ -28,7 +28,7 @@ it("starts signed out and sends the profile route to login", async () => {
   render(<App />);
   await act(async () => {});
   expect(location.hash).toBe("#login");
-  expect(screen.getByRole("link", { name: "Privacy Policy" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Privacy policy" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "Terms of use" })).toBeTruthy();
 });
 
@@ -39,7 +39,7 @@ it("opens the privacy policy without an account", async () => {
   render(<App />);
   await act(async () => {});
   expect(
-    screen.getByRole("heading", { name: "Privacy Policy", level: 1 }),
+    screen.getByRole("heading", { name: "Privacy policy", level: 1 }),
   ).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Page not found" })).toBeNull();
 });

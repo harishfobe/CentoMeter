@@ -34,7 +34,10 @@ export function hydrateLeads({ requests, visits }) {
   listeners.forEach((fn) => fn());
 }
 export function hydrateFollows(followed) {
-  state = { ...state, followed: [...new Set([...state.followed, ...followed])] };
+  state = {
+    ...state,
+    followed: [...new Set([...state.followed, ...followed])],
+  };
   listeners.forEach((fn) => fn());
 }
 export function hydrateSaved(ids) {
@@ -88,7 +91,7 @@ export function flushStore() {
     notifyAgent("Could not save this change. Your selection was restored.");
   } else {
     notifyAgent(
-      "Changes could not be saved on this device. Keep this page open and retry.",
+      "Changes could not be saved on this device. Keep this page open and try again.",
     );
   }
   return false;
@@ -215,7 +218,11 @@ export function requestLocation(p, buyer, source = "direct") {
   if (!p?.id) throw Error("Choose a listing before requesting its location.");
   if (backendEnabled)
     return remote
-      .requestLocationRemote(p, { ...buyer, name: buyer.name.trim(), phone }, source)
+      .requestLocationRemote(
+        p,
+        { ...buyer, name: buyer.name.trim(), phone },
+        source,
+      )
       .then((request) => {
         updateStore((s) => ({ ...s, requests: upsertBy(s.requests, request) }));
         return request;

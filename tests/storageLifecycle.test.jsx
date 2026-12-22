@@ -46,7 +46,7 @@ it("reports a rejected draft write and permits retry without an unhandled promis
       photosSaved: true,
     });
   });
-  expect(h.result.current.status).toMatch(/saved automatically/);
+  expect(h.result.current.status).toMatch(/^Draft saved$/);
 });
 it("stops the draft debounce before awaiting an in-flight write", async () => {
   const pending = deferred();

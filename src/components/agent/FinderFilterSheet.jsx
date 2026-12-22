@@ -30,16 +30,16 @@ export const sorts = [
 export const budgetOptions = (mode) =>
   mode === "RENT"
     ? [
-        ["0:20000", "Under 20k"],
+        ["0:20000", "Under ₹20k"],
         ["20000:50000", "20–50k"],
-        ["50000:100000", "50k–1 L"],
+        ["50000:100000", "₹50k–1L"],
         ["100000:Infinity", "1 L+"],
       ]
     : [
-        ["0:5000000", "Under 50 L"],
-        ["5000000:10000000", "50 L–1 Cr"],
-        ["10000000:20000000", "1–2 Cr"],
-        ["20000000:Infinity", "2 Cr+"],
+        ["0:5000000", "Under ₹50L"],
+        ["5000000:10000000", "₹50L–1Cr"],
+        ["10000000:20000000", "₹1–2Cr"],
+        ["20000000:Infinity", "₹2Cr+"],
       ];
 export default function FinderFilterSheet({
   Modal,

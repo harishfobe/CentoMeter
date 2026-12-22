@@ -58,7 +58,7 @@ test("browse, property filters, save, and Finder filters remain usable", async (
     .getByRole("button", { name: "Budget" })
     .click();
   await page.getByRole("button", { name: "Under ₹50L" }).click();
-  await page.getByRole("button", { name: "View properties" }).click();
+  await page.getByRole("button", { name: "Show properties" }).click();
   const activeFilters = page.getByRole("region", { name: "Active filters" });
   await expect(
     activeFilters.getByRole("button", { name: /Under ₹50L/ }),
@@ -222,7 +222,7 @@ test("a sample listing can be posted, reopened, and edited without losing data",
   await shot(page, info, "post-review");
   await page.getByRole("button", { name: "Save listing", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Your listing looks great." }),
+    page.getByRole("heading", { name: "Listing saved" }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -254,7 +254,7 @@ test("a sample listing can be posted, reopened, and edited without losing data",
     .click();
   await page.getByRole("button", { name: "Save listing", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Your listing looks great." }),
+    page.getByRole("heading", { name: "Listing saved" }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -293,7 +293,7 @@ test("location request, approval, buyer activity and site-visit decision reach b
   await request.getByRole("button", { name: "Done" }).click();
   await expect(request).toHaveCount(0);
   await page
-    .getByRole("button", { name: /Book site visit/i })
+    .getByRole("button", { name: /Book a site visit/i })
     .first()
     .click();
   const visit = page
@@ -368,7 +368,7 @@ test("editing an agent sample replaces the existing card instead of creating a d
   await page.getByLabel("Phone number", { exact: true }).fill("9000000000");
   await page.getByRole("button", { name: "Save listing", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Your listing looks great." }),
+    page.getByRole("heading", { name: "Listing saved" }),
   ).toBeVisible();
   await page.goto("/#agent/ananya.rao?mode=BUY");
   await expect(

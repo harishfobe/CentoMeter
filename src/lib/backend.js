@@ -75,7 +75,7 @@ export async function signUpWithEmail({ name, email, password, phone, role }) {
 export async function signInWithEmail(email, password) {
   return must(
     await supabase.auth.signInWithPassword({ email: email.trim(), password }),
-    "Could not sign you in.",
+    "Could not log you in.",
   );
 }
 
@@ -436,7 +436,7 @@ function privateFromDraft(d) {
 
 /** Persist the owner's listing set: upload photos, upsert changed rows, delete removed ones. */
 export async function saveMyListings(next, previous, profileName) {
-  if (!isRealUser()) throw new Error("Sign in to post a property.");
+  if (!isRealUser()) throw new Error("Log in to post a property.");
   const before = new Map(
     previous.map((d) => [String(d.id), JSON.stringify(d)]),
   );
@@ -567,12 +567,12 @@ export async function syncSaved(prev, next) {
           ignoreDuplicates: true,
         },
       ),
-      "Saved places could not be updated.",
+      "Saved properties could not be updated.",
     );
   if (removed.length)
     must(
       await supabase.from("saved_listings").delete().in("listing_id", removed),
-      "Saved places could not be updated.",
+      "Saved properties could not be updated.",
     );
 }
 

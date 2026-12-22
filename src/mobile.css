@@ -672,7 +672,7 @@
   }
   .detail-eyebrow {
     margin: 0 0 8px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .detail-page .land-price-block {
     margin: 0 0 12px;
@@ -2002,7 +2002,7 @@ a:focus-visible {
   line-height: 1.2;
 }
 .app-shell .selection-card .selection-price strong {
-  font-size: 27px;
+  font-size: 28px;
   letter-spacing: -0.7px;
   font-weight: 800;
   color: var(--ink);
@@ -2189,7 +2189,7 @@ a:focus-visible {
   border-radius: 12px;
   color: var(--brand-text);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 7%, transparent);
 }
@@ -2343,7 +2343,7 @@ a:focus-visible {
 }
 .app-shell .header-post .header-post-copy > span {
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.15px;
 }
 .app-shell .header-end .header-post .header-post-copy > strong {
@@ -2425,7 +2425,7 @@ a:focus-visible {
 }
 .agent-profile-heading h1 {
   margin: 0;
-  font-size: 26px;
+  font-size: 24px;
 }
 .agent-profile-heading p,
 .agent-profile-heading a {
@@ -2672,7 +2672,7 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
   .agent-profile-heading h1 {
-    font-size: 23px;
+    font-size: 22px;
   }
   .agent-dashboard {
     padding: 14px;

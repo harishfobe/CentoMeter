@@ -88,7 +88,7 @@
 }
 .home-section-heading h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.4;
   letter-spacing: -0.5px;
 }
@@ -250,7 +250,7 @@
   flex-shrink: 0;
   color: var(--brand-text);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .home-popular-open > img {
   width: 64px;

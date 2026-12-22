@@ -134,7 +134,7 @@
   border-radius: 999px;
   background: rgba(24, 24, 27, 0.62);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
@@ -154,7 +154,7 @@
   gap: 6px;
   margin: 0 0 8px;
   color: var(--brand-text);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -163,7 +163,7 @@
 .pd2.pd2 .pd-head .agent-land-title {
   margin: 0;
   color: var(--pd-ink);
-  font-size: 23px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -216,7 +216,7 @@
 .pd2.pd2 .pd-head [class*="agent-rent-"] {
   margin: 0;
   color: var(--pd-mut);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
 }
 .pd2.pd2 .pd-head .land-price-equivalent {
@@ -337,7 +337,7 @@
 }
 .pd2 .pd-lister-copy small {
   color: var(--pd-mut);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .pd2 .pd-lister-go {
   color: var(--brand-text);
@@ -426,7 +426,7 @@
 .pd2.pd2 .agent-rental-costs dd {
   margin: 0;
   color: var(--pd-ink);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   text-align: right;
 }
@@ -452,7 +452,7 @@
   background: none;
   box-shadow: none;
   color: var(--pd-text);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
 }
 .pd2.pd2 .amenities span svg {
@@ -482,7 +482,7 @@
   position: relative;
   padding-left: 18px;
   color: var(--pd-text);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.45;
 }
 .pd2.pd2 .owner-listing-highlights li::before,
@@ -692,7 +692,7 @@
   border-radius: 0;
   background: none;
   color: var(--pd-text);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
 }
 .pd2.pd2 .land-highlights li::before {
@@ -820,7 +820,7 @@
 }
 .pd2 .pd-lister-copy small:first-child {
   color: var(--pd-mut);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -873,7 +873,7 @@
   border-radius: 999px;
   background: var(--success-soft);
   color: var(--success-text);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
 }
 .pd2.pd2 .land-approval-banner > p {
@@ -891,7 +891,7 @@
 }
 .pd2.pd2 .emi2-result > small {
   color: var(--pd-mut);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -946,7 +946,7 @@
 .pd2.pd2 .emi2-split dd {
   margin: 0;
   color: var(--pd-ink);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
 }
 .pd2.pd2 .emi2-split > div:last-child {
@@ -1084,7 +1084,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.95);
   color: var(--pd-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1096,13 +1096,13 @@
 .pd2.pd2 .lg2-body h3 {
   margin: 0;
   color: var(--pd-ink);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
 }
 .pd2.pd2 .lg2-body > p {
   margin: 4px 0 0;
   color: var(--pd-mut);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .pd2 .lg2-steps {
@@ -1153,9 +1153,9 @@
   flex: none;
   margin: 0;
   color: var(--pd-mut);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
-  text-transform: capitalize;
+  text-transform: none;
 }
 .pd2.pd2 .lg2-row .primary {
   flex: 1;
@@ -1201,7 +1201,7 @@
 .pd2 .pd-directions-copy small {
   overflow: hidden;
   color: var(--pd-mut);
-  font-size: 12.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1213,8 +1213,14 @@
 /* ---------- Report listing: right, below the map ---------- */
 .pd2 .pd-report {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   margin-top: 14px;
+}
+.pd2 .pd-report small {
+  margin-right: auto;
+  color: var(--pd-mut);
+  font-size: 12px;
 }
 .pd2.pd2 .pd-report .text-button {
   display: inline-flex;
@@ -1321,7 +1327,7 @@
 .pd2 .sc-facts {
   overflow: hidden;
   color: var(--pd-mut);
-  font-size: 12.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1397,7 +1403,7 @@
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
 }
 .pd2.pd2 .pd-rates {
@@ -1406,7 +1412,7 @@
   gap: 4px 0;
   margin: 8px 0 0;
   color: var(--pd-text);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 .pd2 .pd-rates span + span::before {

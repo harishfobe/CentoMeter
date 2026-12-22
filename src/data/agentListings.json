@@ -54,7 +54,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "highlights": [
@@ -97,7 +97,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -243,7 +243,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -395,7 +395,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -612,7 +612,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -675,7 +675,7 @@
     "locality": "OMR",
     "mode": "RENT",
     "type": "Independent House",
-    "title": "3 BHK Independent House",
+    "title": "3 BHK independent house",
     "price": 316000,
     "beds": 3,
     "baths": 3,
@@ -765,7 +765,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -828,7 +828,7 @@
     "locality": "Tallakulam",
     "mode": "RENT",
     "type": "Independent House",
-    "title": "3 BHK Independent House",
+    "title": "3 BHK independent house",
     "price": 337000,
     "beds": 3,
     "baths": 3,
@@ -901,7 +901,7 @@
     "locality": "Anna Nagar",
     "mode": "RENT",
     "type": "Apartment",
-    "title": "2 BHK Apartment",
+    "title": "2 BHK apartment",
     "price": 356000,
     "beds": 2,
     "baths": 2,
@@ -948,7 +948,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "highlights": [
@@ -979,7 +979,7 @@
     "locality": "KK Nagar",
     "mode": "RENT",
     "type": "Villa",
-    "title": "3 BHK Gated Villa",
+    "title": "3 BHK gated villa",
     "price": 432000,
     "beds": 3,
     "baths": 3,
@@ -996,7 +996,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -1062,7 +1062,7 @@
     "locality": "Tallakulam",
     "mode": "BUY",
     "type": "Commercial",
-    "title": "Income-generating Commercial Building",
+    "title": "Income-generating commercial building",
     "price": 24500000,
     "baths": 1,
     "area": 3600,
@@ -1151,7 +1151,7 @@
     "locality": "Cantonment",
     "mode": "RENT",
     "type": "Villa",
-    "title": "4 BHK Gated Villa",
+    "title": "4 BHK gated villa",
     "price": 453000,
     "beds": 4,
     "baths": 4,
@@ -1168,7 +1168,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,
@@ -1234,7 +1234,7 @@
     "locality": "Thillai Nagar",
     "mode": "BUY",
     "type": "Commercial",
-    "title": "Income-generating Commercial Building",
+    "title": "Income-generating commercial building",
     "price": 26800000,
     "baths": 1,
     "area": 3800,
@@ -1323,7 +1323,7 @@
     "locality": "Srirangam",
     "mode": "RENT",
     "type": "Independent House",
-    "title": "3 BHK Independent House",
+    "title": "3 BHK independent house",
     "price": 505000,
     "beds": 3,
     "baths": 3,
@@ -1397,7 +1397,7 @@
     "locality": "Hope College",
     "mode": "RENT",
     "type": "PG",
-    "title": "Twin-sharing PG Room",
+    "title": "Twin-sharing PG room",
     "price": 9500,
     "beds": 1,
     "baths": 1,
@@ -1502,7 +1502,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -1671,7 +1671,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -1735,7 +1735,7 @@
     "locality": "Zuzuvadi",
     "mode": "BUY",
     "type": "Commercial",
-    "title": "Income-generating Commercial Building",
+    "title": "Income-generating commercial building",
     "price": 29500000,
     "baths": 1,
     "area": 4100,
@@ -1869,7 +1869,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "highlights": [],
@@ -1942,7 +1942,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "highlights": [
@@ -2013,7 +2013,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "highlights": [],
@@ -2086,7 +2086,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "highlights": [
@@ -2178,7 +2178,7 @@
     "locality": "Race Course",
     "mode": "RENT",
     "type": "Villa",
-    "title": "4 BHK Gated Villa",
+    "title": "4 BHK gated villa",
     "price": 805000,
     "beds": 4,
     "baths": 4,
@@ -2195,7 +2195,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -2278,7 +2278,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -2337,7 +2337,7 @@
     "locality": "Anna Nagar",
     "mode": "RENT",
     "type": "Villa",
-    "title": "4 BHK Gated Villa",
+    "title": "4 BHK gated villa",
     "price": 826000,
     "beds": 4,
     "baths": 4,
@@ -2354,7 +2354,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -2437,7 +2437,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -2496,7 +2496,7 @@
     "locality": "Porur",
     "mode": "RENT",
     "type": "Apartment",
-    "title": "3 BHK Apartment",
+    "title": "3 BHK apartment",
     "price": 844000,
     "beds": 3,
     "baths": 2,
@@ -2540,7 +2540,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "highlights": [
@@ -2590,7 +2590,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -2744,7 +2744,7 @@
     "locality": "Goripalayam",
     "mode": "RENT",
     "type": "Villa",
-    "title": "4 BHK Gated Villa",
+    "title": "4 BHK gated villa",
     "price": 950500,
     "beds": 4,
     "baths": 4,
@@ -2761,7 +2761,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 2000,
@@ -2980,7 +2980,7 @@
     "locality": "Gandhipuram",
     "mode": "RENT",
     "type": "Commercial",
-    "title": "Ground-floor Commercial Shop \u00b7 Thirunagar",
+    "title": "Ground-floor commercial shop \u00b7 Thirunagar",
     "price": 35000,
     "baths": 1,
     "area": 650,
@@ -3120,7 +3120,7 @@
     "locality": "Goripalayam",
     "mode": "RENT",
     "type": "Apartment",
-    "title": "3 BHK Apartment",
+    "title": "3 BHK apartment",
     "price": 1005000,
     "beds": 3,
     "baths": 2,
@@ -3167,7 +3167,7 @@
       "Parking",
       "Balcony",
       "Lift",
-      "Power Backup",
+      "Power backup",
       "Security"
     ],
     "highlights": [
@@ -3213,7 +3213,7 @@
       "Borewell",
       "Clubhouse",
       "Security",
-      "Power Backup"
+      "Power backup"
     ],
     "subtype": "Home",
     "maintenance": 3000,

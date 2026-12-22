@@ -118,7 +118,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
     try {
       await task();
     } catch (err) {
-      setError(err?.message || "Something went wrong. Please retry.");
+      setError(err?.message || "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -153,7 +153,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
     setNotice(
       "Your code is " +
         next +
-        ". SMS isn’t connected in this preview, so the code is shown here.",
+        ". Text messages are not set up yet, so the code is shown here.",
     );
   };
 
@@ -488,7 +488,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
                   onClick={() => {
                     if (!backendEnabled) {
                       setNotice(
-                        "This preview doesn’t store a password. Log in with any password of at least 8 characters.",
+                        "Passwords are not checked yet. Use any password of at least 8 characters.",
                       );
                       return;
                     }
@@ -524,7 +524,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
             {busy
               ? creating
                 ? "Creating account…"
-                : "Signing in…"
+                : "Logging in…"
               : creating
                 ? "Sign up"
                 : backendEnabled && phoneSignIn
@@ -542,7 +542,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
             disabled={busy}
             onClick={() => {
               if (!backendEnabled) {
-                setNotice("Google sign-in isn’t connected in this preview.");
+                setNotice("Google sign-in is not available yet.");
                 return;
               }
               void run(() => signInWithGoogle(role));
@@ -567,7 +567,7 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
         </p>
       )}
       <p className="login-legal">
-        <a href="#privacy">Privacy Policy</a>
+        <a href="#privacy">Privacy policy</a>
         <a href="#terms">Terms of use</a>
       </p>
     </section>

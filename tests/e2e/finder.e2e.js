@@ -34,7 +34,7 @@ test("compact layout, filters apply live, URL commits on close, clear and Back",
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => location.hash)).not.toBe(initial);
   await page.getByRole("button", { name: "Clear all", exact: true }).click();
-  await expect(page.getByText("Sort: Best")).toBeVisible();
+  await expect(page.getByText("Sort: Recommended")).toBeVisible();
   await expect(page.locator(".finder-active")).toHaveCount(0);
 });
 test("Near me fallback and keyboard search and sheet focus", async ({

@@ -80,7 +80,7 @@ function sqftLabel(value) {
   if (!hasValue(value)) return null;
   const text = String(value).trim();
   if (!/^\d+(\.\d+)?$/.test(text)) return text;
-  return `${Number(text).toLocaleString("en-IN")} sqft`;
+  return `${Number(text).toLocaleString("en-IN")} sq ft`;
 }
 
 function postedDateLabel(p) {
@@ -231,7 +231,7 @@ export function apartmentMaintenanceLabel(p) {
   if (!hasValue(p.maintenance) && p.maintenance !== 0) return null;
   const amount = Number(p.maintenance);
   if (!Number.isFinite(amount) || amount < 0) return String(p.maintenance);
-  return `${money(amount)} / month`;
+  return `${money(amount)}/month`;
 }
 
 /** BUY Apartment Property details rows matching the TN listing reference. */
@@ -366,8 +366,8 @@ export function houseLandCentsLabel(p) {
 
 /** Card image / type tag: Independent House vs Gated Villa. */
 export function houseCardTypeTag(type) {
-  if (isVilla(type)) return "Gated Villa";
-  if (isIndependentHouse(type)) return "Independent House";
+  if (isVilla(type)) return "Gated villa";
+  if (isIndependentHouse(type)) return "Independent house";
   return null;
 }
 
@@ -377,9 +377,9 @@ export function houseCardSpecLine(p) {
     const cents = houseLandCentsLabel(p);
     const built = Number(p.builtUpArea || p.superArea || p.area);
     const parts = [];
-    if (cents) parts.push(`${cents} Cents Land`);
+    if (cents) parts.push(`${cents} cents land`);
     if (positive(built)) {
-      parts.push(`${Number(built).toLocaleString("en-IN")} sq.ft Built-up`);
+      parts.push(`${Number(built).toLocaleString("en-IN")} sq ft built-up`);
     }
     return parts.length ? parts.join(" • ") : null;
   }
@@ -387,7 +387,7 @@ export function houseCardSpecLine(p) {
     const built = Number(p.builtUpArea || p.superArea || p.area);
     const parts = [];
     if (positive(built)) {
-      parts.push(`${Number(built).toLocaleString("en-IN")} sq.ft`);
+      parts.push(`${Number(built).toLocaleString("en-IN")} sq ft`);
     }
     const beds = Number(p.beds);
     if (Number.isFinite(beds) && beds > 0) parts.push(`${beds} BHK`);
@@ -420,7 +420,7 @@ export function houseBuyPriceMeta(p) {
     basis > 0 && Number(p.price) > 0
       ? "₹" +
         Math.round(Number(p.price) / basis).toLocaleString("en-IN") +
-        " / sqft"
+        "/sq ft"
       : null;
   return { perSqft, negotiable };
 }

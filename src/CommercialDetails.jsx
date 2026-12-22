@@ -41,7 +41,7 @@ function sqftLabel(value) {
   if (!hasValue(value)) return null;
   const text = String(value).trim();
   if (!/^\d+(\.\d+)?$/.test(text)) return text;
-  return `${Number(text).toLocaleString("en-IN")} sqft`;
+  return `${Number(text).toLocaleString("en-IN")} sq ft`;
 }
 
 function availableLabel(value) {
@@ -136,7 +136,7 @@ export function commercialSuitableForLabel(p) {
 export function commercialMonthlyRentLabel(p, { short = false } = {}) {
   const amount = Number(p.monthlyRent ?? p.rentalIncome ?? p.expectedRent);
   if (!Number.isFinite(amount) || amount <= 0) return null;
-  return short ? money(amount) : `${money(amount)} / month`;
+  return short ? money(amount) : `${money(amount)}/month`;
 }
 
 export function commercialShopCountLabel(p) {
@@ -153,7 +153,7 @@ export function commercialBuyPriceMeta(p) {
     basis > 0 && Number(p.price) > 0
       ? "₹" +
         Math.round(Number(p.price) / basis).toLocaleString("en-IN") +
-        " / sqft"
+        "/sq ft"
       : null;
   return { perSqft, negotiable };
 }

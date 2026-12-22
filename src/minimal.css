@@ -334,7 +334,7 @@ textarea:focus-visible {
 .leaflet-tile-pane {
   filter: grayscale(0.65) saturate(0.55);
 }
-.leaflet-container {
+.leaflet-container:not(#_) {
   font-family: var(--font-body);
   background: var(--canvas);
 }
@@ -541,7 +541,7 @@ textarea:focus-visible {
 }
 .land-snapshot dd {
   color: var(--ink);
-  font-weight: 750;
+  font-weight: 700;
 }
 .land-snapshot dt {
   color: var(--muted);
@@ -864,7 +864,7 @@ textarea:focus-visible {
   }
   .sticky-price > span {
     color: var(--muted);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     line-height: 1.3;
     font-weight: 400;
   }
@@ -957,4 +957,14 @@ textarea:focus-visible {
   .selected-property {
     animation: none;
   }
+}
+
+/* Map labels and messages use the app font, not the map library's. */
+.leaflet-container:not(#_) {
+  font-family: var(--font-body);
+}
+
+/* Bold inside bold stays at 700 instead of jumping to 900. */
+:where(b, strong) {
+  font-weight: 700;
 }

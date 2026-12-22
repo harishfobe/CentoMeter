@@ -33,7 +33,7 @@
   background: transparent;
   color: var(--muted);
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .home-shortcuts .hs-seg button.on {
   background: #fff;

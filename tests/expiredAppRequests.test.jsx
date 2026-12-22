@@ -111,7 +111,7 @@ it("reports a saved-places storage failure visibly", async () => {
   history.replaceState(null, "", "#profile");
   render(<App />);
   await act(async () => {});
-  expect(screen.getByText(/Saved places could not be retained/)).toBeTruthy();
+  expect(screen.getByText(/saved properties could not be stored/)).toBeTruthy();
   vi.restoreAllMocks();
 });
 
@@ -128,6 +128,6 @@ it("reports failed private-location restoration and keeps recovery visible", asy
   history.replaceState(null, "", "#profile");
   render(<App />);
   expect(
-    await screen.findByText(/Private locations could not be restored/),
+    await screen.findByText(/Private locations could not be loaded/),
   ).toBeTruthy();
 });

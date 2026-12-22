@@ -41,7 +41,7 @@ it("shows a land listing as a plot card and keeps the open name", () => {
   expect(screen.getByText(/cents • 2,460 sq ft/)).toBeTruthy();
   expect(screen.getByText("40 × 62 ft • South-East • 20 ft road")).toBeTruthy();
   expect(screen.queryByText("DTCP claimed by seller")).toBeNull();
-  expect(screen.queryByText("Approval evidence pending")).toBeNull();
+  expect(screen.queryByText("Approval not confirmed")).toBeNull();
   expect(screen.getByText(/^Owner • Posted /)).toBeTruthy();
   expect(
     screen.queryByRole("button", { name: "WhatsApp Kovai Plot 3" }),
@@ -100,7 +100,7 @@ it("uses the same short row for an apartment", () => {
     />,
   );
   expect(
-    screen.getByRole("heading", { name: "RS Puram • 3 BHK Apartment" }),
+    screen.getByRole("heading", { name: "RS Puram • 3 BHK apartment" }),
   ).toBeTruthy();
   expect(screen.getByText("₹1.09Cr")).toBeTruthy();
   expect(screen.getByText("₹6,476/sq ft")).toBeTruthy();
@@ -120,6 +120,6 @@ it("leaves approval claims off the plot card", () => {
       onOpen={vi.fn()}
     />,
   );
-  expect(screen.queryByText("Approval evidence pending")).toBeNull();
+  expect(screen.queryByText("Approval not confirmed")).toBeNull();
   expect(screen.queryByText(/DTCP/)).toBeNull();
 });

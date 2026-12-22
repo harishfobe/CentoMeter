@@ -915,7 +915,7 @@ export default function MapExplorer({
               </button>
             </div>
           )}
-          <p className="mx-note">All listings and prices are illustrative.</p>
+          <p className="mx-note">Sample listings and prices.</p>
         </div>
       </section>
       <button
@@ -1053,7 +1053,7 @@ function PickSheet({ title, hint, options, value, apply, onClose }) {
             onClose();
           }}
         >
-          View properties
+          Show properties
         </button>
       </div>
     </Sheet>
@@ -1218,7 +1218,7 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
           className="mx-primary"
           onClick={() => onApply(f, s)}
         >
-          View properties
+          Show properties
         </button>
       </div>
     </Sheet>
@@ -1327,7 +1327,7 @@ function SavedSheet({
       {!shown.length && (
         <p className="mx-hint mx-saved-empty">
           {tab === "search"
-            ? "No homes match this search yet. We'll alert you when one does."
+            ? "No homes match this search yet."
             : "Tap the heart on any home to save it here."}
         </p>
       )}
@@ -1391,7 +1391,9 @@ function SaveSheet({
         }}
       >
         <h3>Save this search</h3>
-        <p className="mx-hint">Get alerts when new homes match.</p>
+        <p className="mx-hint">
+          Alerts are not available yet. Your choice is saved for later.
+        </p>
         <label className="mx-field">
           Search name
           <input

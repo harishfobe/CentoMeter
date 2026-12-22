@@ -34,9 +34,9 @@ afterEach(() => {
 });
 describe("Phase 1 money and charges", () => {
   it("promotes rounded lakh boundaries to crore", () => {
-    expect(money(9999999)).toBe("₹1 Cr");
-    expect(money(-9999999)).toBe("₹-1 Cr");
-    expect(money(9940000)).toBe("₹99.4 L");
+    expect(money(9999999)).toBe("₹1Cr");
+    expect(money(-9999999)).toBe("₹-1Cr");
+    expect(money(9940000)).toBe("₹99.4L");
   });
   it("keeps unknown charges distinct from explicit free charges", () => {
     for (const value of ["", null, undefined, "   ", "bad"]) {
@@ -108,8 +108,8 @@ describe("land rent display and visits", () => {
     const bar = renderToStaticMarkup(<StickyContactBar property={p} />);
     expect(bar).toContain(">WhatsApp<");
     expect(bar).not.toContain("Chat on WhatsApp");
-    expect(bar).toContain('class="sticky-contact-status">owner<');
-    expect(bar).not.toContain("Property Owner");
+    expect(bar).toContain('class="sticky-contact-name">Owner<');
+    expect(bar).not.toContain("Property owner");
     expect(bar).not.toContain("Direct contact");
     expect(bar).not.toContain("Online");
     expect(bar).not.toContain("Replies in");
@@ -124,7 +124,7 @@ describe("land rent display and visits", () => {
       />,
     );
     expect(agentBar).toContain("Ananya Rao");
-    expect(agentBar).toContain('class="sticky-contact-status">agent<');
+    expect(agentBar).toContain('class="sticky-contact-status">Agent<');
     expect(agentBar).not.toContain("Partner agent");
     expect(agentBar).not.toContain("Replies in");
     expect(agentBar).toContain(">WhatsApp<");
@@ -139,7 +139,7 @@ describe("land rent display and visits", () => {
         }}
       />,
     );
-    expect(builderBar).toContain('class="sticky-contact-status">builder<');
+    expect(builderBar).toContain('class="sticky-contact-name">Builder<');
     const card = renderToStaticMarkup(
       <SelectedPropertySheet
         p={p}
@@ -151,7 +151,7 @@ describe("land rent display and visits", () => {
         priceUnit="cent"
       />,
     );
-    expect(card).toContain("Book site visit");
+    expect(card).toContain("Book a site visit");
     expect(card).toContain("₹42,000/mo");
     expect(card).not.toContain("Total price");
     expect(card).not.toContain(" total");

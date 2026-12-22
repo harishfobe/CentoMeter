@@ -112,7 +112,7 @@ export default function HomeDiscovery({
     return (
       money(amount.amount) +
       (p.type === "Land" && p.mode === "BUY"
-        ? amount.suffix || " total"
+        ? amount.suffix || ""
         : priceBasis(p))
     );
   };
@@ -130,7 +130,7 @@ export default function HomeDiscovery({
     <div className="home-section-heading">
       <div>
         <h2>{title}</h2>
-        <p>{description}</p>
+        {description ? <p>{description}</p> : null}
       </div>
       {more && (
         <button
@@ -147,7 +147,7 @@ export default function HomeDiscovery({
     return (
       <div className="home-discovery">
         <Empty
-          title="No matching suggestions"
+          title="No properties found"
           description="Try another property type or adjust your filters."
           action="Browse all properties"
           onAction={onBrowse}
@@ -158,7 +158,7 @@ export default function HomeDiscovery({
   return (
     <div className="home-discovery">
       <section aria-label="Suggested properties">
-        {heading("Suggested for you", `Homes to explore in ${city}`)}
+        {heading("Suggested for you", `Properties in ${city}`)}
         <div className="home-card-stack">
           {suggested.map((p, index) => (
             <PropertyCard
@@ -175,7 +175,7 @@ export default function HomeDiscovery({
       </section>
       {spotlight && (
         <section aria-label="Spotlight property">
-          {heading("Spotlight", "A closer look at this property", false)}
+          {heading("Spotlight", "", false)}
           <motion.article
             className="home-spotlight motion-tap"
             whileTap={{ scale: 0.97 }}
@@ -243,7 +243,9 @@ export default function HomeDiscovery({
       <section aria-label="Popular properties">
         {heading(
           "Most popular",
-          hasActivity ? "Saved and viewed on this device" : `Picks in ${city}`,
+          hasActivity
+            ? "Based on what you saved and viewed"
+            : `Picks in ${city}`,
         )}
         <ol className="home-popular-list">
           {popular.map((p, i) => (

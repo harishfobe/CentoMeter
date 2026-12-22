@@ -206,7 +206,7 @@ export function detailGroups(d) {
           multi("approvals", "Approval claimed by seller", ["DTCP", "RERA"]),
         ],
         {
-          hint: "These are seller-provided declarations and have not been independently verified by CentoMeter. No document upload is required.",
+          hint: "These details come from you and are not verified by CentoMeter. No documents needed.",
         },
       ),
     ];
@@ -305,7 +305,7 @@ export function detailGroups(d) {
             "Parking",
             "Balcony",
             "Lift",
-            "Power Backup",
+            "Power backup",
             "Security",
             "Gym",
             "CCTV",
@@ -663,7 +663,9 @@ export function changeContext(d, key, value) {
   if (oldBasis !== newBasis) {
     next.area = "";
     next.areaUnit = openLand(next) ? "cents" : "sq ft";
-    notes.push("Area cleared because its measurement basis changed.");
+    notes.push(
+      "Area cleared because the property type changed. Enter it again.",
+    );
   }
   if (!(next.intent === "SELL" && home(next)) && next.seller === "Builder") {
     next.seller = "Owner";

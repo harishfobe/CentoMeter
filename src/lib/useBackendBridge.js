@@ -178,7 +178,9 @@ export default function useBackendBridge({
         baseFollows(data.followed);
         setSaved((local) => union(data.saved, local));
         setNotes((local) =>
-          local && Object.keys(local).length ? { ...local, ...data.notes } : data.notes,
+          local && Object.keys(local).length
+            ? { ...local, ...data.notes }
+            : data.notes,
         );
         setCollections((local) => {
           if (!local || !Object.keys(local).length) return data.collections;

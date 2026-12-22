@@ -19,9 +19,10 @@ export default function WhatYouWillPay({ p, formatMoney = money }) {
     },
     {
       label: "Maintenance",
-      value: Number.isFinite(maintenance) && maintenance >= 0
-        ? `${formatMoney(maintenance)}${maintenance > 0 ? " extra" : ""}`
-        : "Not provided",
+      value:
+        Number.isFinite(maintenance) && maintenance >= 0
+          ? `${formatMoney(maintenance)}${maintenance > 0 ? " extra" : ""}`
+          : "Not provided",
     },
     {
       label: "Refundable deposit",
@@ -47,7 +48,7 @@ export default function WhatYouWillPay({ p, formatMoney = money }) {
         ))}
         {moveIn ? (
           <div className="what-you-will-pay-total">
-            <dt>Known move-in amount</dt>
+            <dt>Move-in cost</dt>
             <dd>{formatMoney(moveIn.total)}</dd>
           </div>
         ) : null}
@@ -58,7 +59,7 @@ export default function WhatYouWillPay({ p, formatMoney = money }) {
         </p>
       ) : (
         <p className="what-you-will-pay-note">
-          Known move-in amount includes first month rent
+          Includes the first month’s rent
           {Number.isFinite(maintenance) && maintenance >= 0
             ? ", maintenance"
             : ""}
@@ -67,7 +68,7 @@ export default function WhatYouWillPay({ p, formatMoney = money }) {
         </p>
       )}
       <p className="fine-print">
-        Provided by the seller; not independently verified by CentoMeter.
+        Provided by the seller. Not verified by CentoMeter.
       </p>
     </section>
   );

@@ -85,7 +85,7 @@ export function OptionalPropertyDetails({ p }) {
       "Price per sq ft",
       Number(p.area) > 0
         ? money(Number(p.price) / Number(p.area)) +
-          (p.mode === "RENT" ? " / month" : "")
+          (p.mode === "RENT" ? "/month" : "")
         : null,
     ],
   ].filter(([, value]) => hasValue(value));
@@ -144,7 +144,7 @@ export function EmiCalculator({ p }) {
         <small>Estimated monthly EMI</small>
         <strong aria-live="polite">
           {money(Math.round(monthly))}
-          <span> / month</span>
+          <span>/month</span>
         </strong>
         <div
           className="emi2-bar"
@@ -204,7 +204,7 @@ export function EmiCalculator({ p }) {
         />
       </div>
       <small className="emi2-note">
-        Illustrative estimate. Excludes fees and insurance; lender terms may
+        Estimate only. Fees and insurance are not included, and lender terms may
         differ.
       </small>
     </section>

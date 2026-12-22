@@ -30,7 +30,7 @@ export default function StatsRow({ agent: a, count, compact = false }) {
     <dl className="agent-stats">
       {[
         ["Active listings", count],
-        ["Closed deals", a.closedDeals],
+        ["Deals closed", a.closedDeals],
         ["Years", a.experienceYears],
         ["RERA agent no.", a.reraAgentNo],
       ]

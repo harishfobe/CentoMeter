@@ -52,7 +52,7 @@ export const VILLA_AMENITIES = [
   "Clubhouse",
   "Security",
   "Pool",
-  "Power Backup",
+  "Power backup",
 ];
 
 export const isIndependentHouse = (type) =>

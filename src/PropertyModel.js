@@ -4,10 +4,7 @@ import { canonicalizePropertyType } from "./propertyTypeIds";
 import { listedByRole } from "./listingFit";
 export const centers = cityCenters;
 export { cityListLabel };
-export {
-  PROPERTY_TYPE,
-  canonicalizePropertyType,
-} from "./propertyTypeIds";
+export { PROPERTY_TYPE, canonicalizePropertyType } from "./propertyTypeIds";
 export function money(value) {
   if (value == null || (typeof value === "string" && !value.trim())) return "—";
   let n;
@@ -18,9 +15,8 @@ export function money(value) {
   }
   if (!Number.isFinite(n)) return "—";
   if (Math.abs(Number((n / 100000).toFixed(2))) >= 100)
-    return "₹" + Number((n / 10000000).toFixed(2)) + " Cr";
-  if (Math.abs(n) >= 100000)
-    return "₹" + Number((n / 100000).toFixed(2)) + " L";
+    return "₹" + Number((n / 10000000).toFixed(2)) + "Cr";
+  if (Math.abs(n) >= 100000) return "₹" + Number((n / 100000).toFixed(2)) + "L";
   return "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }
 export function indianMobile(value) {
@@ -105,7 +101,8 @@ export function normalizePostedListing(d, profileName = "Property owner") {
     d.negotiable === false ||
     /^yes$/i.test(String(d.negotiable || "").trim()) ||
     /^no$/i.test(String(d.negotiable || "").trim())
-      ? d.negotiable === true || /^yes$/i.test(String(d.negotiable || "").trim())
+      ? d.negotiable === true ||
+        /^yes$/i.test(String(d.negotiable || "").trim())
       : undefined;
   const possessionStatus = text(
     d.possessionStatus,

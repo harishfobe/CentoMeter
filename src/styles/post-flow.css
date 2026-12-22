@@ -29,10 +29,10 @@
   margin: 0;
 }
 .post-flow h1 {
-  font-size: 25px;
+  font-size: 24px;
   line-height: 1.2;
   letter-spacing: -0.045em;
-  font-weight: 720;
+  font-weight: 700;
   outline: none;
 }
 .post-flow h2 {
@@ -72,7 +72,7 @@
 }
 .post-flow header .concept {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   background: var(--canvas);
   border-radius: 6px;
@@ -125,7 +125,7 @@
   font-size: 11px;
 }
 .post-flow .save-status {
-  font-size: 10px;
+  font-size: 11px;
   display: flex;
   gap: 3px;
   align-items: center;
@@ -157,7 +157,7 @@
 }
 .post-flow legend {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   margin-bottom: 10px;
   padding: 0;
 }
@@ -377,7 +377,7 @@
 }
 .post-flow summary > span {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   color: var(--muted);
 }
@@ -414,7 +414,7 @@
   gap: 7px;
   padding: 10px 16px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .post-flow .primary {
   background: var(--brand);
@@ -554,7 +554,7 @@
   left: 3px;
   right: 3px;
   min-height: 36px;
-  font-size: 10px;
+  font-size: 11px;
   background: #ffffffed;
   border-radius: 6px;
 }
@@ -633,7 +633,7 @@
   font-size: 11px;
 }
 .post-flow .leaflet-control-attribution {
-  font-size: 9px !important;
+  font-size: 11px !important;
 }
 .post-flow .listing-card {
   display: grid;
@@ -660,7 +660,7 @@
 }
 .post-flow .listing-card .card-price {
   font-size: 22px;
-  font-weight: 750;
+  font-weight: 700;
   color: var(--ink);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -686,7 +686,7 @@
   margin-top: 3px;
 }
 .post-flow .review-section .hint {
-  font-size: 10px;
+  font-size: 11px;
 }
 .post-flow .review-section h2 {
   font-size: 13px;
@@ -697,7 +697,7 @@
 .post-flow .edit {
   color: var(--brand-text);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   min-width: 44px;
   min-height: 44px;
   margin-top: -10px;
@@ -740,7 +740,7 @@
   height: 30px;
 }
 .post-flow .eyebrow {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   color: var(--muted);
   margin-bottom: 7px;
@@ -757,7 +757,7 @@
 .post-flow pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 10px;
+  font-size: 11px;
   padding: 12px;
 }
 .post-flow .sr-only {
@@ -838,7 +838,7 @@
 }
 .post-flow .review-group h3 {
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   margin-bottom: 4px;
   color: var(--ink);
 }

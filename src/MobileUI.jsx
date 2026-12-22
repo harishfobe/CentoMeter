@@ -39,7 +39,7 @@ function landBuyPriceMeta(p) {
     Number(p.area) > 0 && Number(p.price) > 0
       ? "₹" +
         Math.round(Number(p.price) / Number(p.area)).toLocaleString("en-IN") +
-        " / sqft"
+        "/sq ft"
       : null;
   return {
     perSqft,
@@ -64,7 +64,7 @@ export function MobilePropertyPrice({ property: p, money }) {
           )}
           {perCent ? (
             <span className="land-price-equivalent">
-              Equivalent: {money(perCent)} / Cent
+              Equivalent: {money(perCent)}/cent
             </span>
           ) : null}
         </div>
@@ -96,7 +96,7 @@ export function MobilePropertyPrice({ property: p, money }) {
         <div className="mobile-property-price land-property-price">
           <strong>
             {money(p.price)}
-            <span className="pg-price-period"> / month</span>
+            <span className="pg-price-period">/month</span>
           </strong>
           {maintenance ? (
             <span className="rent-home-maintenance">{maintenance}</span>
@@ -133,7 +133,7 @@ export function MobilePropertyPrice({ property: p, money }) {
         <div className="mobile-property-price land-property-price">
           <strong>
             {money(p.price)}
-            <span className="pg-price-period"> / month</span>
+            <span className="pg-price-period">/month</span>
           </strong>
           {maintenance ? (
             <span className="rent-commercial-maintenance">{maintenance}</span>
@@ -153,7 +153,7 @@ export function MobilePropertyPrice({ property: p, money }) {
         <div className="mobile-property-price land-property-price">
           <strong>
             {money(p.price)}
-            <span className="pg-price-period"> / month</span>
+            <span className="pg-price-period">/month</span>
           </strong>
           {meals ? <span className="rent-pg-meals">{meals}</span> : null}
           {deposit ? <span className="rent-pg-deposit">{deposit}</span> : null}
@@ -207,9 +207,9 @@ function WhatsAppGlyph() {
 }
 
 function contactStatus(contact) {
-  if (contact.isAgent) return "agent";
-  if (contact.role === "Builder") return "builder";
-  return "owner";
+  if (contact.isAgent) return "Agent";
+  if (contact.role === "Builder") return "Builder";
+  return "Owner";
 }
 
 /** Fixed dual-action contact bar for property and agent listing details. */
@@ -224,6 +224,8 @@ export function StickyContactBar({
   const locked =
     onReveal && contact.whatsappNumber == null && !contact.callHref;
   const status = contactStatus(contact);
+  // "Property owner" + "Owner" says the same thing twice.
+  const generic = /^(property )?(owner|builder|agent)$/i.test(contact.name);
   return (
     <div
       className={"sticky-contact-bar " + className}
@@ -234,8 +236,12 @@ export function StickyContactBar({
         <div className="sticky-contact-meta">
           <ContactAvatar contact={contact} />
           <div className="sticky-contact-copy">
-            <strong className="sticky-contact-name">{contact.name}</strong>
-            <span className="sticky-contact-status">{status}</span>
+            <strong className="sticky-contact-name">
+              {generic ? status : contact.name}
+            </strong>
+            {generic ? null : (
+              <span className="sticky-contact-status">{status}</span>
+            )}
           </div>
         </div>
         <div className="sticky-contact-actions">
@@ -312,8 +318,8 @@ export function DetailPrice({ property: p, money }) {
         ? commercialBuyPriceMeta(p)
         : houseBuyPriceMeta(p);
   const rates = [
-    meta.perSqft ? meta.perSqft.replace(" / sqft", " / sq ft") : null,
-    meta.perCent ? `${money(meta.perCent)} / cent` : null,
+    meta.perSqft,
+    meta.perCent ? `${money(meta.perCent)}/cent` : null,
   ].filter(Boolean);
   return (
     <div className="pd-price">

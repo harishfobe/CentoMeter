@@ -636,7 +636,7 @@ export default function SearchDiscovery({
                   ? `Max ${MAX_AREAS} areas`
                   : areas.length
                     ? "Add another area"
-                    : "Try “Villa in RS Puram under 3 Cr”"
+                    : "Try “Villa in RS Puram under ₹3Cr”"
               }
               value={text}
               onFocus={() => setFocused(true)}

@@ -103,7 +103,8 @@ export async function loadRemoteLocations(ids) {
     unique.map((id) => remote.fetchExactLocation(id)),
   );
   results.forEach((r, i) => {
-    if (r.status === "fulfilled" && r.value) exactLocations[unique[i]] = r.value;
+    if (r.status === "fulfilled" && r.value)
+      exactLocations[unique[i]] = r.value;
     else if (r.status === "fulfilled") delete exactLocations[unique[i]];
   });
 }
@@ -134,7 +135,12 @@ export async function restoreExactLocations() {
     /* Seeded locations remain available; fail closed for missing private records. */
   }
 }
-export async function registerExactLocation(id, point, radiusM = 500, boundary) {
+export async function registerExactLocation(
+  id,
+  point,
+  radiusM = 500,
+  boundary,
+) {
   if (backendEnabled) {
     // The server stores the pin privately and computes its own approximate point.
     remote.stagePrivateDetails(id, { point: point.map(Number), boundary });

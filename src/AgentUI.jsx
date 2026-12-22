@@ -68,7 +68,9 @@ export function LocationGate({ p, requests, onRequest }) {
         </ol>
         <div className="lg2-row">
           <span className={"request-status status-" + status}>
-            {status === "unrequested" ? "Location locked" : status}
+            {status === "unrequested"
+              ? "Location locked"
+              : status.charAt(0).toUpperCase() + status.slice(1)}
           </span>
           <button
             className="primary"
@@ -132,10 +134,7 @@ export function LocationRequestForm({ p, profile, onSubmit }) {
           {error}
         </p>
       )}
-      <p className="fine-print">
-        Your request is stored on this device. The agent approves access per
-        listing.
-      </p>
+      <p className="fine-print">The agent approves access for each listing.</p>
       <button className="primary" type="submit" disabled={sending}>
         {sending ? "Sending request…" : "Send location request"}
       </button>

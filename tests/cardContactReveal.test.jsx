@@ -19,7 +19,7 @@ afterEach(() => {
 
 const p = {
   id: "live-1",
-  title: "3 Cents Residential Plot",
+  title: "3 cents Residential Plot",
   type: "Land",
   mode: "BUY",
   price: 5000000,

@@ -73,7 +73,7 @@ export default function FilterBar({ f, onChange, onMore }) {
             ).map((x) => (
               <option key={x} value={x}>
                 {x === "Villa"
-                  ? "Gated Villa"
+                  ? "Gated villa"
                   : x === "Apartment"
                     ? "Apartment / Flat"
                     : x}
@@ -90,8 +90,8 @@ export default function FilterBar({ f, onChange, onMore }) {
           >
             {[
               ["newest", "Newest"],
-              ["low", "Price low-high"],
-              ["high", "Price high-low"],
+              ["low", "Price: low to high"],
+              ["high", "Price: high to low"],
               ["sqft", "Price per sq ft"],
               ["area", "Area"],
             ].map(([v, l]) => (

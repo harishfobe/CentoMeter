@@ -117,14 +117,16 @@ import { Wordmark, SelectedPropertySheet, PriceCaption } from "./MinimalUI";
 import SearchDiscovery from "./SearchDiscovery";
 import { developerFor } from "./SearchSuggestions";
 import WhatYouWillPay from "./components/WhatYouWillPay";
-import { typeTransactionLine } from "./listingPresentation";
+import {
+  isSampleListing,
+  realHighlights,
+  typeTransactionLine,
+} from "./listingPresentation";
 
 import { mobileQuery } from "./MapInteractions";
 import { LandSummary } from "./LandDetails";
 import {
   HouseVillaSummary,
-  housePostedLabel,
-  isRentHomeDetail,
   petsAllowedAnswer,
   usesHomeDetailLayout,
 } from "./HouseVillaDetails";
@@ -133,14 +135,12 @@ import {
   CommercialHighlights,
   CommercialIncomeBadge,
   CommercialSummary,
-  commercialPostedLabel,
   usesCommercialDetailLayout,
 } from "./CommercialDetails";
 import {
   PgHighlights,
   PgServices,
   PgSummary,
-  pgPostedLabel,
   usesPgDetailLayout,
 } from "./PgDetails";
 import { nearText, distanceKm, SearchLibrary, Visits } from "./Journeys";
@@ -439,7 +439,7 @@ export default function App() {
       .catch(() => {
         if (active)
           setToast(
-            "Private locations could not be restored. Location access remains locked; please reload to retry.",
+            "Private locations could not be loaded. Reload the page to try again.",
           );
       });
     return () => {
@@ -662,14 +662,14 @@ export default function App() {
   useEffect(() => {
     if (!writeLocal("centometer-saved", saved))
       setToast(
-        "Saved places could not be retained on this device. Keep this page open and retry.",
+        "Your saved properties could not be stored on this device. Keep this page open and try again.",
       );
   }, [saved]);
   useEffect(() => {
     if (toast) {
       const t = setTimeout(
         () => setToast(""),
-        toast === "Added to your saved places" ? 6500 : 3200,
+        toast === "Added to saved properties" ? 6500 : 3200,
       );
       return () => clearTimeout(t);
     }
@@ -876,7 +876,7 @@ export default function App() {
     setSaved(next);
     setSavedToastId(had ? null : id);
     setToast(
-      had ? "Removed from your saved places" : "Added to your saved places",
+      had ? "Removed from saved properties" : "Added to saved properties",
     );
   }, []);
   const [isMobile, setIsMobile] = useState(
@@ -1150,7 +1150,7 @@ export default function App() {
       );
       setModal(null);
       navigate("home");
-      notify("Account deleted from this device");
+      notify("Account deleted");
     } finally {
       accountDeleteLock.current = false;
       setDeletingAccount(false);
@@ -1254,14 +1254,14 @@ export default function App() {
       results: "Search results",
       search: "Search",
       saved: "Activity",
-      post: "Post Property",
+      post: "Post property",
       agent: "Agents",
       agents: "Agent Finder",
       "agent-dashboard": "Agent dashboard",
       profile: "Profile",
-      packages: "Package and Pricing",
+      packages: "Packages and pricing",
       login: "Log in",
-      privacy: "Privacy Policy",
+      privacy: "Privacy policy",
       terms: "Terms of use",
     }[route] ||
     "Page not found";
@@ -1390,11 +1390,10 @@ export default function App() {
               <Wordmark />
             </button>
             <div className="header-end">
-              <span className="prototype-tag">DESIGN PREVIEW</span>
               <button
                 className="avatar small-avatar"
                 onClick={() => (signedIn ? navigate("profile") : openLogin())}
-                aria-label={signedIn ? "Open profile" : "Sign in"}
+                aria-label={signedIn ? "Open profile" : "Log in"}
               >
                 {signedIn ? (
                   profile.photo ? (
@@ -1408,7 +1407,7 @@ export default function App() {
               </button>
               <button
                 className="header-post"
-                aria-label="Post Property — Free"
+                aria-label="Post property — free"
                 onClick={() => {
                   setPostingAgent(null);
                   navigate("post");
@@ -1418,7 +1417,7 @@ export default function App() {
                   <Plus size={17} />
                 </span>
                 <span className="header-post-copy">
-                  <span>Post Property</span>
+                  <span>Post property</span>
                   <strong>FREE</strong>
                 </span>
               </button>
@@ -1624,7 +1623,9 @@ export default function App() {
                     ) : (
                       <KeyRound size={18} />
                     )}
-                    <span>{m === "SELL" ? "POST" : m}</span>
+                    <span>
+                      {m === "SELL" ? "Post" : m === "RENT" ? "Rent" : "Buy"}
+                    </span>
                     {mode === m && (
                       <SlidingIndicator
                         id="browse-intent"
@@ -1907,7 +1908,9 @@ export default function App() {
                         className="map-save-search"
                         aria-label="Save search"
                         onClick={() => {
-                          setSearchName(`${city} · ${mode}`);
+                          setSearchName(
+                            `${city} · ${mode === "RENT" ? "Rent" : "Buy"}`,
+                          );
                           setModal("saveSearch");
                         }}
                       >
@@ -1986,7 +1989,9 @@ export default function App() {
                           className="rb-save"
                           aria-label="Save search"
                           onClick={() => {
-                            setSearchName(`${city} · ${mode}`);
+                            setSearchName(
+                              `${city} · ${mode === "RENT" ? "Rent" : "Buy"}`,
+                            );
                             setModal("saveSearch");
                           }}
                         >
@@ -1998,7 +2003,7 @@ export default function App() {
                           onClick={openMap}
                         >
                           <MapIcon size={16} aria-hidden="true" />
-                          Map View
+                          Map view
                         </button>
                       </div>
                     </div>
@@ -2022,7 +2027,7 @@ export default function App() {
                             onClick={openMap}
                           >
                             <MapIcon size={18} />
-                            Map View
+                            Map view
                           </button>
                         ) : (
                           <>
@@ -2047,7 +2052,9 @@ export default function App() {
                         <button
                           className="text-button"
                           onClick={() => {
-                            setSearchName(`${city} · ${mode}`);
+                            setSearchName(
+                              `${city} · ${mode === "RENT" ? "Rent" : "Buy"}`,
+                            );
                             setModal("saveSearch");
                           }}
                         >
@@ -2106,18 +2113,18 @@ export default function App() {
                   </div>
                   {!sorted.length && (
                     <Empty
-                      title="A little further afield?"
+                      title="No properties found"
                       description={
                         activeFilters(filters).length
-                          ? "No matches for these filters. Try removing a filter or increasing your budget."
-                          : "Try another locality or widen the map."
+                          ? "Try removing a filter or increasing your budget."
+                          : "Try another locality or zoom out on the map."
                       }
-                      action="Reset search & map"
+                      action="Reset search"
                       onAction={clear}
                     />
                   )}
                   <div className="listing-disclaimer">
-                    All listings and prices are illustrative.
+                    Sample listings and prices.
                   </div>
                 </aside>
               )}
@@ -2159,18 +2166,6 @@ export default function App() {
                     <CommercialIncomeBadge p={detail} />
                   ) : null}
                   <DetailChips p={detail} />
-                  {(() => {
-                    const posted = usesCommercialDetailLayout(detail)
-                      ? commercialPostedLabel(detail)
-                      : isRentHomeDetail(detail)
-                        ? housePostedLabel(detail)
-                        : usesPgDetailLayout(detail)
-                          ? pgPostedLabel(detail)
-                          : "";
-                    return posted ? (
-                      <p className="muted commercial-posted">{posted}</p>
-                    ) : null;
-                  })()}
                 </header>
                 <ListedBy
                   p={detail}
@@ -2211,7 +2206,7 @@ export default function App() {
                         : detail.type === "Commercial"
                           ? detail.mode === "RENT"
                             ? "Visible ground floor retail space with a wide frontage, suitable for shops, services or a compact showroom."
-                            : "A flexible commercial space with road access and a practical layout for a growing business. Specifications are shown for design review."
+                            : "A flexible commercial space with road access and a practical layout for a growing business. "
                           : usesPgDetailLayout(detail)
                             ? "Managed PG accommodation with furnished rooms, meals and essential services for a convenient stay."
                             : usesHomeDetailLayout(detail)
@@ -2230,9 +2225,7 @@ export default function App() {
                     const aptOrVilla =
                       detail.type === "Apartment" || detail.type === "Villa";
                     const highlightItems = aptOrVilla
-                      ? Array.isArray(detail.highlights)
-                        ? detail.highlights
-                        : []
+                      ? realHighlights(detail)
                       : detail.features || [];
                     const amenityItems = aptOrVilla
                       ? Array.isArray(detail.amenities) &&
@@ -2286,7 +2279,7 @@ export default function App() {
                   >
                     {detail.floorPlanUrl
                       ? "View floor plan"
-                      : "View illustrative layout"}
+                      : "View sample layout"}
                   </button>
                 )}
                 <button
@@ -2294,7 +2287,7 @@ export default function App() {
                   className="primary contact-visit detail-mobile-visit"
                   onClick={() => requestVisit(detail)}
                 >
-                  Book site visit
+                  Book a site visit
                 </button>
                 {detail.type !== "Land" &&
                   !usesHomeDetailLayout(detail) &&
@@ -2350,9 +2343,7 @@ export default function App() {
                   <>
                     <div className="surroundings-heading">
                       <h2>Around this property</h2>
-                      <small>
-                        Illustrative locations · straight-line distances
-                      </small>
+                      <small>Sample places · straight-line distances</small>
                     </div>
                     <div className="nearby-grid property-hotspots">
                       {detailHotspots.map((spot) => (
@@ -2392,18 +2383,17 @@ export default function App() {
                       <span className="pd-directions-copy">
                         <b>Get directions</b>
                         <small>
-                          {detail.locality}, {detail.city} · Opens Google Maps
+                          {detail.locality}, {detail.city}
                         </small>
                       </span>
                       <ArrowUpRight size={18} aria-hidden="true" />
                     </a>
-                    <p className="fine-print">
-                      Surrounding places and distances are illustrative, not
-                      verified nearby amenities.
-                    </p>
                   </>
                 )}
                 <div className="pd-report">
+                  {isSampleListing(detail) ? (
+                    <small>Sample listing</small>
+                  ) : null}
                   <button
                     type="button"
                     className="text-button"
@@ -2419,7 +2409,7 @@ export default function App() {
               </div>
               <aside className="contact-panel">
                 <p className="eyebrow">
-                  {detail.mode === "RENT" ? "MONTHLY RENT" : "ASKING PRICE"}
+                  {detail.mode === "RENT" ? "Monthly rent" : "Asking price"}
                 </p>
                 <div className="price">{money(detail.price)}</div>
                 <p className="muted">
@@ -2438,7 +2428,7 @@ export default function App() {
                   className="primary contact-visit"
                   onClick={() => requestVisit(detail)}
                 >
-                  Book site visit
+                  Book a site visit
                 </button>
               </aside>
             </div>
@@ -2507,7 +2497,7 @@ export default function App() {
               setEditing(null);
               if (!result.photosSaved)
                 notify(
-                  "Listing details saved. Photos could not be retained on this device.",
+                  "Listing details saved. Photos could not be kept on this device.",
                 );
             }}
           />
@@ -2693,8 +2683,8 @@ export default function App() {
                   ) : (
                     <ActivityEmpty
                       icon={Heart}
-                      title="Make room for your favourites"
-                      text="Tap the heart on any property to keep it here, then compare and share your shortlist."
+                      title="No saved properties yet"
+                      text="Tap the heart on any property to save it here, then compare and share."
                       onBrowse={() => navigate("results")}
                       onMap={openMap}
                     />
@@ -2849,10 +2839,10 @@ export default function App() {
               setSignedIn(true);
               if (role === "agent") {
                 navigate("agent-dashboard");
-                notify("Signed in as an agent on this device");
+                notify("Logged in as an agent");
               } else {
                 navigate("profile");
-                notify("Signed in on this device");
+                notify("Logged in");
               }
             }}
             onContinue={() => {
@@ -2991,14 +2981,14 @@ export default function App() {
                   [User, "Edit profile", "editProfile"],
                   [KeyRound, "Change password", "changePassword"],
                   [Bell, "Notification preferences", "preferences"],
-                  [IndianRupee, "Package and Pricing", "packages"],
+                  [IndianRupee, "Packages and pricing", "packages"],
                 ],
               ],
               [
                 "Help & legal",
                 [
                   [Info, "Help & support", "help"],
-                  [Shield, "Privacy Policy", "privacy"],
+                  [Shield, "Privacy policy", "privacy"],
                   [ScrollText, "Terms of use", "terms"],
                   [Info, "About CentoMeter", "about"],
                 ],
@@ -3041,7 +3031,7 @@ export default function App() {
               }}
             >
               <LogOut size={18} aria-hidden="true" />
-              Sign out
+              Log out
             </button>
           </section>
         )}
@@ -3092,7 +3082,7 @@ export default function App() {
         <div className="toast" role="status">
           <CheckCircle2 size={17} />
           {toast}
-          {toast === "Added to your saved places" && savedToastId && (
+          {toast === "Added to saved properties" && savedToastId && (
             <button
               onClick={() => {
                 setCollectionTarget(savedToastId);
@@ -3166,17 +3156,17 @@ export default function App() {
         />
       </ExitGate>
       {modal === "notifications" && (
-        <Modal title="A little update" onClose={() => setModal(null)}>
+        <Modal title="Notifications" onClose={() => setModal(null)}>
           <div className="notification-card">
             <span className="notification-icon">
               <Home size={22} />
             </span>
             <div>
-              <h3>Welcome to your next chapter</h3>
+              <h3>Welcome to CentoMeter</h3>
               <p>
-                Explore homes, save your favourites and try posting a property.
+                Explore properties, save your favourites and post your own for
+                free.
               </p>
-              <small>Design preview · Just now</small>
             </div>
           </div>
           <button
@@ -3186,7 +3176,7 @@ export default function App() {
               navigate("saved");
             }}
           >
-            Explore saved places
+            View saved properties
           </button>
         </Modal>
       )}
@@ -3322,7 +3312,7 @@ export default function App() {
             }}
           >
             <label>
-              Display name
+              Name
               <input
                 name="name"
                 required
@@ -3360,8 +3350,8 @@ export default function App() {
       {modal === "changePassword" && (
         <Modal title="Change password" onClose={() => setModal(null)}>
           <p className="muted">
-            Passwords are not stored in this preview. Sign out and use the login
-            page to switch the profile on this device.
+            Passwords are not stored yet. To switch profiles, log out and log in
+            again.
           </p>
           <button className="primary full" onClick={() => setModal(null)}>
             Got it
@@ -3374,8 +3364,8 @@ export default function App() {
             <span>
               <Bell size={20} />
               <span>
-                New places to explore
-                <small>Preference for this session</small>
+                New properties
+                <small>Alerts are not available yet</small>
               </span>
             </span>
             <input
@@ -3388,7 +3378,7 @@ export default function App() {
             className="primary full"
             onClick={() => {
               setModal(null);
-              notify("Preference updated. No notifications will be sent.");
+              notify("Preference saved. Alerts are not available yet.");
             }}
           >
             Save preferences
@@ -3444,11 +3434,11 @@ export default function App() {
                     <article className="ml-draft" key={d.id}>
                       <div>
                         <b>{d.data?.title || "Untitled listing"}</b>
-                        <small>Step {d.step + 1} of 4</small>
+                        <small>Step {d.step + 1} of 6</small>
                         <i aria-hidden="true">
                           <span
                             style={{
-                              width: ((d.step + 1) / 4) * 100 + "%",
+                              width: ((d.step + 1) / 6) * 100 + "%",
                             }}
                           />
                         </i>
@@ -3562,15 +3552,15 @@ export default function App() {
                     </div>
                   </article>
                 ))}
-                <p className="ss-note">Listings are kept on this device.</p>
+                <p className="ss-note">Saved on this device.</p>
               </section>
             ) : (
               <div className="ss-empty">
                 <span aria-hidden="true">
                   <House size={24} />
                 </span>
-                <b>Your next listing starts here</b>
-                <p>Post a property in four short steps. It’s free.</p>
+                <b>No listings yet</b>
+                <p>Post a property in six short steps. It’s free.</p>
               </div>
             )}
           </div>
@@ -3770,13 +3760,10 @@ export default function App() {
             </p>
             <h3>Where is my draft?</h3>
             <p>
-              Open Post to resume. Drafts and saved searches are kept on this
-              device.
+              Go to Profile, then My listings. Drafts are kept on this device.
             </p>
-            <h3>Is this a live marketplace?</h3>
-            <p>
-              No. Listings, costs and enquiries are examples for design review.
-            </p>
+            <h3>Are these real listings?</h3>
+            <p>Not yet. Listings, prices and agents are samples.</p>
           </div>
         </Modal>
       )}
@@ -3805,7 +3792,7 @@ export default function App() {
                 return;
               }
               setModal(null);
-              notify("Report preview recorded. Nothing was sent.");
+              notify("Report saved on this device. It was not sent.");
             }}
           >
             <label>
@@ -3827,14 +3814,14 @@ export default function App() {
               />
             </label>
             <button className="primary" type="submit">
-              {backendEnabled ? "Send report" : "Preview report"}
+              {backendEnabled ? "Send report" : "Save report"}
             </button>
           </form>
         </Modal>
       )}
       {modal === "floorPlan" && (
         <Modal
-          title={detail?.floorPlanUrl ? "Floor plan" : "Illustrative layout"}
+          title={detail?.floorPlanUrl ? "Floor plan" : "Sample layout"}
           onClose={() => setModal(null)}
         >
           {detail?.floorPlanUrl ? (
@@ -3844,7 +3831,7 @@ export default function App() {
               alt={"Floor plan for " + (detail.title || "property")}
             />
           ) : (
-            <div className="sample-floorplan" aria-label="Illustrative layout">
+            <div className="sample-floorplan" aria-label="Sample layout">
               <span>Living / workspace</span>
               <span>Room 1</span>
               <span>Kitchen</span>
@@ -3855,8 +3842,8 @@ export default function App() {
           )}
           <p className="fine-print">
             {detail?.floorPlanUrl
-              ? "Floor plan provided by the seller; not independently verified by CentoMeter."
-              : "Illustrative layout — not this property's actual plan. Not to scale."}
+              ? "Floor plan provided by the seller. Not verified by CentoMeter."
+              : "Sample layout, not this property’s actual plan. Not to scale."}
           </p>
         </Modal>
       )}
@@ -3868,8 +3855,8 @@ export default function App() {
           }}
         >
           <p>
-            This removes your profile, saved homes, drafts, and requests from
-            this device. The example listings stay available.
+            This removes your profile, saved properties, drafts and requests
+            from this device.
           </p>
           <div className="modal-actions">
             <button
@@ -3913,23 +3900,19 @@ export default function App() {
         </Modal>
       )}
       {modal === "about" && (
-        <Modal
-          title="Designed for your next chapter"
-          onClose={() => setModal(null)}
-        >
+        <Modal title="About CentoMeter" onClose={() => setModal(null)}>
           <p>
-            CentoMeter is an interactive UI/UX prototype for an Indian real
-            estate marketplace.
+            CentoMeter helps you find homes, plots, commercial spaces and PG
+            stays, and connect with owners and local agents.
           </p>
           <p>
-            All properties, prices and advisors are fictional. Photography is
-            illustrative. The map uses OpenStreetMap.
+            This is an early version. Listings, prices, agents and photos are
+            samples, and no payments are taken.
           </p>
           <p>
-            Saved properties, searches, recently viewed homes and listing drafts
-            stay on this device. Visit requests are saved on this device;
-            sign-in and profile details stay on this device. There are no
-            payments or live listings.
+            {backendEnabled
+              ? "Your saved properties, searches and listings are kept in your account."
+              : "Your saved properties, searches, listings and requests are kept on this device."}
           </p>
           <button
             className="secondary full"

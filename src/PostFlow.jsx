@@ -183,13 +183,13 @@ export default function PostFlow({
         setData((current) => ({ ...current, photos: record.photos || [] }));
         if (hasPhotoRestoreFailure(record))
           setError(
-            "Saved photos could not be restored. Their stored references are retained; reselect photos or retry later.",
+            "Saved photos could not be restored. Add them again or try later.",
           );
       })
       .catch(() => {
         if (active)
           setError(
-            "Saved photos could not be restored. Keep this page open and retry.",
+            "Saved photos could not be restored. Keep this page open and try again.",
           );
       })
       .finally(() => {
@@ -424,7 +424,8 @@ export default function PostFlow({
     } catch (e) {
       if (mounted.current)
         setError(
-          e.message || "Could not save this listing. Keep editing and retry.",
+          e.message ||
+            "Could not save this listing. Keep editing and try again.",
         );
     } finally {
       saving.current = false;
@@ -565,7 +566,7 @@ export default function PostFlow({
         multiple={f.type === "multi"}
         hint={
           f.key === "approvals"
-            ? "Seller-provided claims. These are not independently verified by CentoMeter."
+            ? "Provided by the seller. Not verified by CentoMeter."
             : f.hint
         }
         onChange={(value) => set(f.key, value)}
@@ -581,8 +582,8 @@ export default function PostFlow({
   const basis = rent
     ? data.type === "PG"
       ? data.occupancy === "Private room"
-        ? "per room / month"
-        : "per bed / month"
+        ? "per room/month"
+        : "per bed/month"
       : "per month"
     : "total";
   const edit = (target) => {
@@ -709,11 +710,9 @@ export default function PostFlow({
                 <Check size={30} />
               </span>
               <h1 ref={heading} tabIndex={-1}>
-                Your listing looks great.
+                Listing saved
               </h1>
-              <p>
-                Listing saved on this device. Nothing has been published online.
-              </p>
+              <p>Saved on this device. It is not published online yet.</p>
               <button className="primary" type="button" onClick={exit}>
                 Back to exploring
               </button>
@@ -740,10 +739,7 @@ export default function PostFlow({
               </h1>
               {step === 0 && (
                 <>
-                  <p className="intro">
-                    Start with the basics. We’ll only ask for details relevant
-                    to your property.
-                  </p>
+                  <p className="intro">Start with the basics.</p>
                   {notice && (
                     <p className="context-notice" role="status">
                       {notice}
@@ -822,8 +818,8 @@ export default function PostFlow({
                         : ["Owner", "Agent"],
                     )}
                     <p className="hint">
-                      Your signed-in profile fills your contact details. You can
-                      check or edit them before saving.
+                      Contact details come from your profile. You can edit them
+                      before saving.
                     </p>
                   </section>
                 </>
@@ -1002,10 +998,7 @@ export default function PostFlow({
                   />
                   <Suspense
                     fallback={
-                      <div
-                        className="skeleton-line"
-                        aria-label="Loading property map"
-                      />
+                      <div className="skeleton-line" aria-label="Loading map" />
                     }
                   >
                     <PostLocationMap
@@ -1045,7 +1038,7 @@ export default function PostFlow({
                     <section className="input-section">
                       <h2>Location privacy</h2>
                       <p className="hint">
-                        Only agent listings use location approval.
+                        Choose what buyers see before you approve them.
                       </p>
                       <Choices
                         id="post-privacy"
@@ -1081,8 +1074,7 @@ export default function PostFlow({
                   ) : (
                     <p className="note">
                       <MapPin size={20} />
-                      Your exact property location will be visible on the owner
-                      listing. Location approval is only for agent listings.
+                      Buyers will see the exact location of your property.
                     </p>
                   )}
                 </>
@@ -1090,8 +1082,7 @@ export default function PostFlow({
               {step === 5 && (
                 <>
                   <p className="intro">
-                    Every value below comes from your inputs. Edit a section if
-                    something is wrong.
+                    Check each section and edit anything that is wrong.
                   </p>
                   <article className="listing-card">
                     {data.photos[0] && (
@@ -1201,7 +1192,7 @@ export default function PostFlow({
                       </p>
                       <p className="hint">
                         {data.seller !== "Agent"
-                          ? "Exact property location visible · no approval required"
+                          ? "Exact location is visible to everyone"
                           : data.shareDefault?.mode === "radius"
                             ? `Approximate area · ${data.shareDefault.radiusM} m · exact pin after approval`
                             : "Pin hidden until approval"}
@@ -1215,8 +1206,7 @@ export default function PostFlow({
                       Your contact details
                     </h2>
                     <p className="hint">
-                      Filled from your signed-in profile when available. Check
-                      or edit before saving.
+                      Filled from your profile. Edit if needed.
                     </p>
                     {field("contactName", "Contact name", {
                       placeholder: "Owner or agent name",
@@ -1233,8 +1223,8 @@ export default function PostFlow({
                   </section>
                   <p className="note">
                     <Info size={20} />
-                    Saving keeps this listing on your device. Nothing is
-                    published online.
+                    Your listing will be saved on this device. It will not be
+                    published online yet.
                   </p>
                 </>
               )}
@@ -1310,7 +1300,7 @@ export default function PostFlow({
                     resumeDraft();
                     setDiscardOpen(false);
                     setError(
-                      "Draft could not be discarded. Device storage is unavailable; please retry.",
+                      "Draft could not be discarded. Device storage is unavailable; Please try again.",
                     );
                     return;
                   }

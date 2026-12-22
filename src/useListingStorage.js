@@ -74,7 +74,7 @@ function useDeviceListingStorage(onProblem) {
         });
         if (items.some(hasPhotoRestoreFailure))
           report.current?.(
-            "Some saved photos could not be restored. Their stored references have been kept for a later retry.",
+            "Some saved photos could not be restored. Please try again later.",
           );
         latest.current = hydrated;
         setState(hydrated);
@@ -108,14 +108,14 @@ function useDeviceListingStorage(onProblem) {
             );
           else if (!result.photosSaved)
             report.current?.(
-              "Listing details saved. Some photos could not be retained on this device.",
+              "Listing details saved. Some photos could not be kept on this device.",
             );
           if (result.ok && latest.current === snapshot) dirty.current = false;
         })
         .catch(() => {
           if (mounted.current)
             report.current?.(
-              "Listing changes could not be saved. Please retry.",
+              "Listing changes could not be saved. Please try again.",
             );
         });
     }, 500);
@@ -149,7 +149,8 @@ function useServerListingStorage(onProblem, profileName) {
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event)) return;
+      if (!["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event))
+        return;
       setSessionUser(session?.user);
       // Supabase advises not awaiting its own calls inside this callback.
       setTimeout(load, 0);
@@ -166,7 +167,11 @@ function useServerListingStorage(onProblem, profileName) {
   const saveListings = useCallback(async (next) => {
     const job = queue.current.then(async () => {
       try {
-        const saved = await saveMyListings(next, synced.current, profileName?.current);
+        const saved = await saveMyListings(
+          next,
+          synced.current,
+          profileName?.current,
+        );
         synced.current = saved;
         latest.current = saved;
         setState(saved);

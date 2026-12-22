@@ -383,7 +383,7 @@ export default function AgentProfile({
                 ...s,
                 reports: [...s.reports, { agentId: a.id, reason }],
               }));
-              notifyAgent("Report saved locally.");
+              notifyAgent("Report saved on this device. It was not sent.");
               setReportAgent(false);
             }}
           >
@@ -395,7 +395,7 @@ export default function AgentProfile({
                 <option>Suspicious activity</option>
               </select>
             </label>
-            <button className="primary">Save report locally</button>
+            <button className="primary">Save report</button>
           </form>
         </Modal>
       )}

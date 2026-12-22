@@ -140,8 +140,8 @@ export function listingFromRow(row) {
       image: row.image,
       photos: row.photos || [],
       description: row.description,
-      features: row.features || [],
-      amenities: row.amenities?.length ? row.amenities : undefined,
+      features: tidy(row.features),
+      amenities: row.amenities?.length ? tidy(row.amenities) : undefined,
       highlights: row.highlights?.length ? row.highlights : undefined,
       postedAt: row.posted_at,
       confirmedAt: row.confirmed_at,
@@ -162,6 +162,13 @@ export function listingFromRow(row) {
 }
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+/** Older rows spell one amenity differently; show a single spelling. */
+function tidy(v) {
+  return Array.isArray(v)
+    ? v.map((x) => (x === "Power Backup" ? "Power backup" : x))
+    : [];
+}
+
 const strings = (v) =>
   Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
 

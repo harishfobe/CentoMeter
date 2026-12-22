@@ -144,7 +144,7 @@ function ApprovalBanner({ p }) {
           </li>
         ))}
       </ul>
-      <p>Claimed by the seller · not verified by CentoMeter</p>
+      <p>Claimed by the seller. Not verified by CentoMeter.</p>
     </div>
   );
 }
@@ -175,9 +175,9 @@ export function LandSummary({
   const roadWidth = formatRoadWidth(p.roadWidth);
   const dimensions =
     positive(p.length) && positive(p.width) ? landDimensions(p) : null;
-  const plotArea = positive(p.area) ? `${landNumber(p.area)} sqft` : null;
+  const plotArea = positive(p.area) ? `${landNumber(p.area)} sq ft` : null;
   const equivalentArea = positive(p.area)
-    ? `${landNumber(toCents(p.area))} Cent`
+    ? `${landNumber(toCents(p.area))} cents`
     : null;
   const water = waterValue(p, pool);
   const electricity = electricityValue(p, pool);
@@ -299,7 +299,7 @@ export function LandAreaFields({ data, set }) {
   );
 }
 
-/** Dual sq.ft / cents editor for Independent House land (stores `plotArea`). */
+/** Dual sq ft / cents editor for Independent House land (stores `plotArea`). */
 export function PlotLandAreaFields({ data, set }) {
   const [centInput, setCentInput] = useState(null);
   const cents = positive(data.plotArea)

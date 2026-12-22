@@ -25,17 +25,17 @@ export const AVATAR_BUCKET = "avatars";
 /** Turn a Supabase/PostgREST error into one plain sentence for the person. */
 export function friendlyError(
   error,
-  fallback = "Something went wrong. Please retry.",
+  fallback = "Something went wrong. Please try again.",
 ) {
   if (!error) return fallback;
   const message = String(error.message || error);
   if (/Failed to fetch|NetworkError|Load failed/i.test(message))
-    return "You appear to be offline. Check your connection and retry.";
+    return "You appear to be offline. Check your connection and try again.";
   if (
     /JWT|not authenticated|permission denied|42501/i.test(message) &&
     !/Sign in|only|yours/.test(message)
   )
-    return "Please sign in again to continue.";
+    return "Please log in again to continue.";
   if (/Invalid login credentials/i.test(message))
     return "That email and password don’t match an account.";
   if (/Email not confirmed/i.test(message))

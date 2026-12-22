@@ -89,7 +89,7 @@ it("uses the login profile on review, retries a failed save and preserves owner 
   fireEvent.click(
     screen.getByRole("button", { name: "Save listing", exact: true }),
   );
-  await screen.findByRole("heading", { name: "Your listing looks great." });
+  await screen.findByRole("heading", { name: "Listing saved" });
   expect(onComplete).toHaveBeenCalledTimes(2);
   const posted = onComplete.mock.calls[1][0];
   expect(posted).toMatchObject({
@@ -123,14 +123,12 @@ it("agent-only privacy and pin lookup fill the actual returned village", async (
   seed(4, { seller: "Agent" });
   vi.stubGlobal(
     "fetch",
-    vi
-      .fn()
-      .mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          address: { village: "Pinned village", city: "Coimbatore" },
-        }),
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        address: { village: "Pinned village", city: "Coimbatore" },
       }),
+    }),
   );
   const view = render(<PostFlow onExit={() => {}} onComplete={() => {}} />);
   expect(
@@ -163,7 +161,7 @@ it("agent-only privacy and pin lookup fill the actual returned village", async (
     screen.queryByRole("heading", { name: "Location privacy" }),
   ).toBeNull();
   expect(
-    screen.getByText(/exact property location will be visible/),
+    screen.getByText(/see the exact location of your property/),
   ).toBeTruthy();
 });
 it("villa registration remains optional and bedrooms survive the new details step", async () => {

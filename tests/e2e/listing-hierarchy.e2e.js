@@ -18,7 +18,7 @@ test("rental detail costs and site visit stay within page width", async ({
     page.getByRole("heading", { name: "What you will pay" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /Book site visit/i }).first(),
+    page.getByRole("button", { name: /Book a site visit/i }).first(),
   ).toBeVisible();
   expect(
     await page.evaluate(

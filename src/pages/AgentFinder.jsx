@@ -388,7 +388,7 @@ function AgentFinder({ onNavigate, Modal }) {
         <button aria-haspopup="dialog" onClick={() => setSheet("sort")}>
           Sort:{" "}
           {f.sort === "recommended"
-            ? "Best"
+            ? "Recommended"
             : sorts.find((x) => x[0] === f.sort)?.[1]}
           <ChevronDown size={14} />
         </button>

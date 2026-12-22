@@ -8,7 +8,11 @@ import {
   Sofa,
 } from "lucide-react";
 import { typeLabel } from "../PropertyTypes";
-import { listingCardPrice, listingCardRate } from "../listingPresentation";
+import {
+  ageText,
+  listingCardPrice,
+  listingCardRate,
+} from "../listingPresentation";
 
 /* Shared labels for the property card and the property page. */
 export const SQFT_PER_CENT = 435.6;
@@ -30,7 +34,7 @@ export function rates(p) {
   const sqft = Number(p.area);
   if (p.mode === "RENT" || !(v > 0) || !(sqft > 0))
     return listingCardRate(p)?.text || "";
-  return `₹${Math.round(v / sqft).toLocaleString("en-IN")} / sq ft`;
+  return `₹${Math.round(v / sqft).toLocaleString("en-IN")}/sq ft`;
 }
 
 export function kindLabel(p) {
@@ -43,16 +47,22 @@ export function kindLabel(p) {
   return typeLabel(p.type) || p.type;
 }
 
+/** Mid-sentence wording: "independent house", "apartment". PG stays "PG". */
+const inWords = (p) =>
+  p.type === "PG"
+    ? "PG"
+    : kindLabel(p)
+        .replace(/\s*\/\s*Flat$/i, "")
+        .toLowerCase();
+
 export function headline(p) {
   const where = p.locality ? ` in ${p.locality}` : "";
   if (isLand(p) && Number(p.area) > 0) {
     const cents = trim(Number(p.area) / SQFT_PER_CENT, 2);
-    const kind = kindLabel(p)
-      .replace(/\bplot\b/, "Plot")
-      .replace(/\bland\b/, "Land");
-    return `${cents} Cents ${kind.charAt(0).toUpperCase() + kind.slice(1)}${where}`;
+    return `${cents} cents ${inWords(p)}${where}`;
   }
-  if (Number(p.beds) > 0) return `${p.beds} BHK ${kindLabel(p)}${where}`;
+  if (p.type !== "PG" && Number(p.beds) > 0)
+    return `${p.beds} BHK ${inWords(p)}${where}`;
   return `${kindLabel(p)}${where}`;
 }
 
@@ -63,7 +73,7 @@ export function chips(p) {
     if (sqft > 0)
       out.push([
         Scan,
-        `${trim(sqft / SQFT_PER_CENT, 2)} Cents (${Math.round(sqft).toLocaleString("en-IN")} sq ft)`,
+        `${trim(sqft / SQFT_PER_CENT, 2)} cents (${Math.round(sqft).toLocaleString("en-IN")} sq ft)`,
       ]);
     if (p.width && p.length)
       out.push([MoveDiagonal2, `${p.width} × ${p.length} ft`]);
@@ -79,7 +89,9 @@ export function chips(p) {
   }
   if (sqft > 0)
     out.push([Scan, `${Math.round(sqft).toLocaleString("en-IN")} sq ft`]);
-  if (Number(p.beds) > 0) out.push([BedDouble, `${p.beds} BHK`]);
+  if (p.type === "PG") {
+    if (p.occupancy) out.push([BedDouble, p.occupancy]);
+  } else if (Number(p.beds) > 0) out.push([BedDouble, `${p.beds} BHK`]);
   if (Number(p.baths) > 0)
     out.push([Bath, `${p.baths} ${Number(p.baths) === 1 ? "Bath" : "Baths"}`]);
   if (p.furnishing) out.push([Sofa, p.furnishing]);
@@ -97,14 +109,12 @@ export function highlights(p) {
   return [...new Set(pool)].filter((x) => !skip.test(x)).slice(0, 3);
 }
 
-/** Short age for the footer: "Today", "3d ago", "9w ago", "4mo ago". */
+/** Short age for the footer: "Today", "3 days ago". */
 export function postedShort(p) {
   const t = Date.parse(p?.postedAt || p?.createdAt || "");
   if (!Number.isFinite(t)) return "";
   const days = Math.floor((Date.now() - t) / 86400000);
   if (days < 0) return "";
   if (days === 0) return "Today";
-  if (days < 14) return `${days}d ago`;
-  if (days < 90) return `${Math.round(days / 7)}w ago`;
-  return `${Math.round(days / 30)}mo ago`;
+  return ageText(days);
 }

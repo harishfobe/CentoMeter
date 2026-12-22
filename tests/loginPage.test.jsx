@@ -9,9 +9,9 @@ afterEach(cleanup);
 it("asks for a valid email and password before logging in", () => {
   const onSignIn = vi.fn();
   render(<LoginPage onSignIn={onSignIn} />);
-  expect(screen.getByRole("img", { name: "CentoMeter" }).getAttribute("src")).toBe(
-    "/centometer-header-logo.png",
-  );
+  expect(
+    screen.getByRole("img", { name: "CentoMeter" }).getAttribute("src"),
+  ).toBe("/centometer-header-logo.png");
   fireEvent.click(screen.getByRole("button", { name: "Log in" }));
   expect(screen.getByRole("alert").textContent).toMatch(/valid email/i);
   fireEvent.change(screen.getByLabelText("Email"), {
@@ -57,11 +57,13 @@ it("keeps Google sign-in offline and can create a profile", () => {
   const onSignIn = vi.fn();
   render(<LoginPage onSignIn={onSignIn} />);
   fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
-  expect(screen.getByText(/isn’t connected/i)).toBeTruthy();
+  expect(screen.getByText(/is not available yet/i)).toBeTruthy();
   expect(onSignIn).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
   expect(screen.getByRole("heading", { name: "Sign up" })).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Meera Nair" } });
+  fireEvent.change(screen.getByLabelText("Name"), {
+    target: { value: "Meera Nair" },
+  });
   fireEvent.change(screen.getByLabelText("Email"), {
     target: { value: "meera@example.com" },
   });
@@ -82,7 +84,9 @@ it("keeps Google sign-in offline and can create a profile", () => {
   fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
   expect(onSignIn).not.toHaveBeenCalled();
   expect(screen.getByRole("heading", { name: "Verify phone" })).toBeTruthy();
-  const code = screen.getByRole("status").textContent.match(/Your code is (\d{6})/)[1];
+  const code = screen
+    .getByRole("status")
+    .textContent.match(/Your code is (\d{6})/)[1];
   fireEvent.change(screen.getByLabelText("One-time code"), {
     target: { value: "000000" },
   });
