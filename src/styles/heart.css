@@ -1,0 +1,81 @@
+/* One save-heart style for every property card: white circle, soft shadow,
+   dark outline heart; saved = filled brand orange with a small pop.
+   Repeated class + !important outrank the older per-card heart rules. */
+.heart-btn.heart-btn.heart-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff !important;
+  color: #17130f;
+  box-shadow:
+    0 1px 2px rgba(23, 19, 15, 0.08),
+    0 4px 12px rgba(23, 19, 15, 0.14) !important;
+  backdrop-filter: none;
+  cursor: pointer;
+}
+.heart-btn.heart-btn.heart-btn svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke-width: 2;
+}
+.heart-btn.heart-btn.heart-btn[aria-pressed="true"] {
+  color: #e8590c !important;
+}
+.heart-btn.heart-btn.heart-btn[aria-pressed="true"] svg {
+  fill: currentColor;
+  animation: heart-pop 0.32s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.heart-btn.heart-btn.heart-btn:active svg {
+  transform: scale(0.86);
+}
+.heart-btn.heart-btn.heart-btn .agent-heart-burst {
+  display: none;
+}
+/* Hearts that sit on white (list rows, saved sheet) keep a light outline instead of a heavy shadow. */
+.mx-saved-heart.heart-btn.heart-btn.heart-btn,
+.property-card.pc2:not(.listing-feature) .heart-btn.heart-btn.heart-btn {
+  width: 34px;
+  height: 34px;
+  box-shadow: inset 0 0 0 1px #ece6df !important;
+}
+@keyframes heart-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heart-btn.heart-btn.heart-btn[aria-pressed="true"] svg {
+    animation: none;
+  }
+}
+.home-popular-save.heart-btn.heart-btn.heart-btn {
+  width: 34px;
+  height: 34px;
+  box-shadow: inset 0 0 0 1px #ece6df !important;
+}
+/* The heart sits inside an animation span; without this the span's line box
+   adds space under the icon and pushes it 2.5px above centre. */
+.heart-btn.heart-btn.heart-btn .save-heart {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  line-height: 0;
+}
+.heart-btn.heart-btn.heart-btn svg {
+  display: block;
+}

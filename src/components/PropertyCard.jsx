@@ -9,6 +9,7 @@ import { listingContactLinks } from "../PropertyContact";
 import WhatsAppIcon from "./WhatsAppIcon";
 import WhatsAppLink from "./WhatsAppLink";
 import "../styles/property-card.css";
+import "../styles/heart.css";
 import {
   landCardFooter,
   listingCardArea,
@@ -158,7 +159,7 @@ function PropertyCard({
         />
       </button>
       <button
-        className={"save-button " + (saved ? "is-saved" : "")}
+        className={"save-button heart-btn " + (saved ? "is-saved" : "")}
         aria-label={(saved ? "Unsave " : "Save ") + p.title}
         aria-pressed={saved}
         onClick={() => onSave(p.id)}

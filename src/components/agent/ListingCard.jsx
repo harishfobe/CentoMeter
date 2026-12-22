@@ -114,7 +114,7 @@ function ListingCard({
         <PhotoSwipeDots count={photos.length} index={index} />
       </div>
       <button
-        className="save-button"
+        className="save-button heart-btn"
         aria-label={(saved ? "Unsave " : "Save ") + p.title}
         aria-pressed={saved}
         onClick={() => onSave(p.id)}

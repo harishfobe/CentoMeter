@@ -192,7 +192,7 @@ export default function HomeDiscovery({
               <Sparkles size={12} aria-hidden="true" /> Spotlight
             </span>
             <button
-              className="save-button"
+              className="save-button heart-btn"
               aria-label={
                 (saved.includes(spotlight.id) ? "Unsave " : "Save ") +
                 spotlight.title
@@ -271,7 +271,7 @@ export default function HomeDiscovery({
                 </span>
               </TapButton>
               <button
-                className="home-popular-save"
+                className="home-popular-save heart-btn"
                 aria-label={
                   (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
                 }

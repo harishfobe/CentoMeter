@@ -36,9 +36,6 @@
   box-shadow: 0 2px 8px rgba(23, 19, 15, 0.14);
   backdrop-filter: none;
 }
-.property-card.listing-row.pc2.pc2.pc2.pc2 .save-button.is-saved {
-  color: #e11d48;
-}
 
 /* Copy block: price, title, area, facts */
 .property-card.listing-row.pc2.pc2.pc2.pc2 .property-copy {

@@ -954,7 +954,9 @@ export default function MapExplorer({
                 <span className="mx-tag">{tagFor(p)}</span>
                 <button
                   type="button"
-                  className={"mx-heart" + (saved.includes(p.id) ? " on" : "")}
+                  className={
+                    "mx-heart heart-btn" + (saved.includes(p.id) ? " on" : "")
+                  }
                   aria-label={
                     (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
                   }
@@ -1308,7 +1310,9 @@ function SavedSheet({
             </button>
             <button
               type="button"
-              className={"mx-saved-heart" + (saved.includes(p.id) ? " on" : "")}
+              className={
+                "mx-saved-heart heart-btn" + (saved.includes(p.id) ? " on" : "")
+              }
               aria-label={
                 (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
               }
