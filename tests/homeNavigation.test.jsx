@@ -136,7 +136,7 @@ it("opens the Map results list and returns to the map without changing route or 
 it("opens a property's details page from the Map results list", async () => {
   history.replaceState(null, "", "#map");
   render(<App />);
-  const homes = document.querySelectorAll(".mx-home .mx-open");
+  const homes = document.querySelectorAll(".mx-results .property-copy");
   expect(homes.length).toBeGreaterThan(0);
   fireEvent.click(homes[0]);
   await waitFor(() => expect(location.hash).toMatch(/^#(property|agent)\//));
@@ -167,10 +167,10 @@ it("keeps the full property list off Home and ends with local agents", async () 
 it("keeps every Map result in the list when the map area changes", () => {
   history.replaceState(null, "", "#map");
   const app = render(<App />);
-  const count = app.container.querySelectorAll(".mx-home").length;
+  const count = app.container.querySelectorAll(".mx-results .property-card").length;
   expect(count).toBeGreaterThan(0);
   act(() => mapCallbacks.bounds?.({ contains: () => false }));
-  expect(app.container.querySelectorAll(".mx-home")).toHaveLength(count);
+  expect(app.container.querySelectorAll(".mx-results .property-card")).toHaveLength(count);
 });
 
 it("keeps home discovery listings when the preview map area is empty", () => {
@@ -193,7 +193,7 @@ it("keeps home discovery listings when the preview map area is empty", () => {
 it("shows the homes in a saved Map search and the saved homes", async () => {
   history.replaceState(null, "", "#map");
   render(<App />);
-  fireEvent.click(document.querySelector(".mx-home .mx-heart"));
+  fireEvent.click(document.querySelector(".mx-results .save-button"));
   fireEvent.click(screen.getByRole("button", { name: "Save search" }));
   fireEvent.click(
     within(screen.getByRole("dialog", { name: "Save this search" })).getByRole(
@@ -203,7 +203,7 @@ it("shows the homes in a saved Map search and the saved homes", async () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Saved" }));
   const sheet = screen.getByRole("dialog", { name: "Saved" });
-  const count = document.querySelectorAll(".mx-home").length;
+  const count = document.querySelectorAll(".mx-results .property-card").length;
   expect(
     within(sheet).getByRole("list", { name: "Homes in this search" }).children,
   ).toHaveLength(count);

@@ -8,6 +8,7 @@ import { notifyAgent } from "../lib/agentStore";
 import { listingContactLinks } from "../PropertyContact";
 import WhatsAppIcon from "./WhatsAppIcon";
 import WhatsAppLink from "./WhatsAppLink";
+import "../styles/property-card.css";
 import {
   landCardFooter,
   listingCardArea,
@@ -40,24 +41,12 @@ function PriceLine({ price, rate }) {
   );
 }
 
-function PriceBlock({ price, rate, area, feature }) {
-  const text = [price, rate?.text, area].filter(Boolean).join("|");
+function PriceBlock({ price, rate }) {
+  const text = [price, rate?.text].filter(Boolean).join("|");
   return (
     <FadeSwap swapKey={text || "price"}>
       <span className="listing-price-stack">
-        {feature ? (
-          <div className="listing-feature-metrics">
-            <PriceLine price={price} rate={rate} />
-            {area ? (
-              <p className="listing-row-area">{keepUnitsTogether(area)}</p>
-            ) : null}
-          </div>
-        ) : (
-          <>
-            <PriceLine price={price} rate={rate} />
-            {area ? <p className="listing-row-area">{area}</p> : null}
-          </>
-        )}
+        <PriceLine price={price} rate={rate} />
       </span>
     </FadeSwap>
   );
@@ -74,7 +63,7 @@ function CardContact({ p }) {
         href={links.whatsapp || undefined}
         aria-label={whatsappLabel}
       >
-        <WhatsAppIcon size={32} />
+        <WhatsAppIcon size={20} />
       </WhatsAppLink>
       {links.call ? (
         <a
@@ -82,7 +71,7 @@ function CardContact({ p }) {
           href={links.call}
           aria-label={callLabel}
         >
-          <Phone size={15} aria-hidden="true" />
+          <Phone size={17} aria-hidden="true" />
         </a>
       ) : (
         <button
@@ -91,7 +80,7 @@ function CardContact({ p }) {
           aria-label={callLabel}
           onClick={() => notifyAgent("Contact number not provided")}
         >
-          <Phone size={15} aria-hidden="true" />
+          <Phone size={17} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -128,7 +117,7 @@ function PropertyCard({
   return (
     <motion.article
       className={
-        "property-card listing-row motion-tap" +
+        "property-card listing-row motion-tap pc2" +
         (feature ? " listing-feature" : "")
       }
       initial={play ? { opacity: 0, y: 10 } : false}
@@ -180,8 +169,11 @@ function PropertyCard({
       </button>
       <div className="listing-row-main">
         <button className="property-copy" onClick={() => onOpen(p)}>
+          <PriceBlock price={price} rate={rate} />
           <h3>{listingCardTitle(p)}</h3>
-          <PriceBlock price={price} rate={rate} area={area} feature={feature} />
+          {area ? (
+            <p className="listing-row-area">{keepUnitsTogether(area)}</p>
+          ) : null}
           {feature && factParts.length ? (
             <p className="listing-feature-facts">
               {factParts.map((part) => (

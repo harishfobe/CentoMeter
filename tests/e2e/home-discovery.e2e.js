@@ -86,7 +86,7 @@ test("approved Home sections, SELL posting and full Map tab retain search and li
   await expect(
     nav.getByRole("button", { name: "Map", exact: true }),
   ).toHaveAttribute("aria-current", "page");
-  await expect(page.locator(".mx-home").first()).toBeVisible();
+  await expect(page.locator(".mx-results .property-card").first()).toBeVisible();
   await shot(page, info, "map-list");
   await page.locator(".mx-mapbtn").click();
   await expect(page.locator(".map-explorer")).toHaveAttribute(

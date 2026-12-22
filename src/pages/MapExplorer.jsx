@@ -6,7 +6,6 @@ import {
   Check,
   ChevronDown,
   ArrowDownUp,
-  Ellipsis,
   Focus,
   Heart,
   House,
@@ -22,6 +21,7 @@ import {
 import MapView from "../MapView";
 import VillaIcon from "../components/VillaIcon";
 import { money, sortProperties } from "../PropertyModel";
+import PropertyCard from "../components/PropertyCard";
 import { publicAsset } from "../lib/publicAsset";
 import { mapPoint } from "../lib/locationAccess";
 import {
@@ -883,44 +883,21 @@ export default function MapExplorer({
           ref={bodyRef}
           onPointerDown={(e) => sheet === "full" && startSheetDrag(e, true)}
         >
-          {listed.map((p) => (
-            <article
-              key={p.id}
-              className="mx-home"
-              onClick={(e) => {
-                if (bodyRef.current?.dataset.dragged) return;
-                if (e.target.closest(".mx-heart, .mx-more, .mx-open")) return;
-                onOpen(p);
-              }}
-            >
-              <div className="mx-photo">
-                <img src={photo(p)} alt="" loading="lazy" draggable="false" />
-                <span className="mx-tag">{tagFor(p)}</span>
-                <button
-                  type="button"
-                  className={"mx-heart" + (saved.includes(p.id) ? " on" : "")}
-                  aria-label={
-                    (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
-                  }
-                  aria-pressed={saved.includes(p.id)}
-                  onClick={() => onSave(p.id)}
-                >
-                  <Heart size={19} aria-hidden="true" />
-                </button>
-              </div>
-              <div className="mx-info">
-                <button
-                  type="button"
-                  className="mx-open"
-                  aria-label={"View " + p.title}
-                  onClick={() => onOpen(p)}
-                >
-                  <HomeText p={p} />
-                </button>
-                <Ellipsis size={20} className="mx-more" aria-hidden="true" />
-              </div>
-            </article>
-          ))}
+          <div className="property-grid property-grid-feature mx-results">
+            {listed.map((p) => (
+              <PropertyCard
+                key={p.id}
+                p={p}
+                layout="feature"
+                saved={saved.includes(p.id)}
+                onSave={onSave}
+                onOpen={(home) => {
+                  if (bodyRef.current?.dataset.dragged) return;
+                  onOpen(home);
+                }}
+              />
+            ))}
+          </div>
           {!listed.length && (
             <div className="mx-empty">
               No homes match these filters.
