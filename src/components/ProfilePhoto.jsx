@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import PhotoCropper from "./PhotoCropper";
 import { Camera } from "lucide-react";
 
 export function profileInitials(name) {
@@ -28,7 +29,13 @@ export function readProfilePhoto(file) {
         const height = image.height * scale;
         canvas
           .getContext("2d")
-          .drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+          .drawImage(
+            image,
+            (size - width) / 2,
+            (size - height) / 2,
+            width,
+            height,
+          );
         resolve(canvas.toDataURL("image/jpeg", 0.85));
       };
       image.src = String(reader.result || "");
@@ -38,8 +45,19 @@ export function readProfilePhoto(file) {
 }
 
 export default function ProfilePhoto({ name, photo, onPhoto }) {
+  const [cropping, setCropping] = useState(null);
   return (
     <div className="profile-photo">
+      {cropping && (
+        <PhotoCropper
+          file={cropping}
+          onCancel={() => setCropping(null)}
+          onDone={(cropped) => {
+            setCropping(null);
+            onPhoto(cropped);
+          }}
+        />
+      )}
       <label className="profile-photo-pick">
         <input
           className="sr-only"
@@ -49,7 +67,10 @@ export default function ProfilePhoto({ name, photo, onPhoto }) {
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";
-            if (file) onPhoto(file);
+            if (!file) return;
+            // Photos go through the cropper; anything else is checked by onPhoto.
+            if (String(file.type || "").startsWith("image/")) setCropping(file);
+            else onPhoto(file);
           }}
         />
         <span className="avatar large-avatar">
@@ -65,7 +86,11 @@ export default function ProfilePhoto({ name, photo, onPhoto }) {
         </span>
       </label>
       {photo ? (
-        <button type="button" className="text-button" onClick={() => onPhoto(null)}>
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => onPhoto(null)}
+        >
           Remove photo
         </button>
       ) : null}
