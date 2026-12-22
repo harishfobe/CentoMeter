@@ -81,16 +81,17 @@ test("price typing keeps the list stable until the 200ms debounce", async ({
   await expect(page).toHaveURL(/min=1000/);
   await page.evaluate(() => window.gridObserver.disconnect());
 });
-test("agent listing gallery has no full-screen photo control", async ({
-  page,
-}) => {
+test("tapping a listing photo opens it full screen", async ({ page }) => {
   await page.goto("/#agent/ananya.rao?mode=BUY&available=false");
   await page.waitForTimeout(400);
   await page.locator(".property-copy").first().click();
-  await expect(page).toHaveURL(/#property\//);
   await expect(page.locator(".detail-page")).toBeVisible();
-  await expect(page.getByText("View photo full screen")).toHaveCount(0);
-  await expect(
-    page.getByRole("dialog", { name: "Photo viewer", exact: true }),
-  ).toHaveCount(0);
+  await page.locator(".pd-hero-strip img").first().click();
+  const viewer = page.getByRole("dialog", {
+    name: "Photo viewer",
+    exact: true,
+  });
+  await expect(viewer).toBeVisible();
+  await viewer.getByRole("button", { name: "Close photo viewer" }).click();
+  await expect(viewer).toHaveCount(0);
 });

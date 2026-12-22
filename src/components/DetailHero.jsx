@@ -1,5 +1,6 @@
-import React, { useRef, useState } from "react";
-import { ArrowLeft, Heart, Share2 } from "lucide-react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, Heart, Share2, X } from "lucide-react";
 import { FadeSwap } from "../lib/motionUi";
 import { chips } from "../lib/listingSummary";
 import "../styles/heart.css";
@@ -21,6 +22,7 @@ export default function DetailHero({
 }) {
   const strip = useRef(null);
   const [index, setIndex] = useState(0);
+  const [viewer, setViewer] = useState(null);
   const count = photos.length;
   return (
     <div className="pd-hero">
@@ -35,7 +37,13 @@ export default function DetailHero({
             const el = e.currentTarget;
             setIndex(Math.round(el.scrollLeft / el.clientWidth));
           }}
+          onClick={() => setViewer(index)}
           onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              setViewer(index);
+              return;
+            }
             if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
             e.preventDefault();
             const el = strip.current;
@@ -111,7 +119,85 @@ export default function DetailHero({
           {index + 1}/{count}
         </span>
       )}
+      {viewer !== null && (
+        <PhotoViewer
+          photos={photos}
+          title={title}
+          start={viewer}
+          onClose={(last) => {
+            setViewer(null);
+            const el = strip.current;
+            if (el) el.scrollLeft = last * el.clientWidth;
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/** Full-screen photos: swipe between them, X or Escape to close. */
+function PhotoViewer({ photos, title, start, onClose }) {
+  const strip = useRef(null);
+  const [index, setIndex] = useState(start);
+  const last = useRef(start);
+  last.current = index;
+  useLayoutEffect(() => {
+    const el = strip.current;
+    if (el) el.scrollLeft = start * el.clientWidth;
+  }, [start]);
+  useEffect(() => {
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const key = (e) => {
+      if (e.key === "Escape") onClose(last.current);
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = before;
+      window.removeEventListener("keydown", key);
+    };
+  }, [onClose]);
+  return createPortal(
+    <div
+      className="pd-viewer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo viewer"
+    >
+      <div
+        className="pd-viewer-strip"
+        ref={strip}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setIndex(Math.round(el.scrollLeft / el.clientWidth));
+        }}
+      >
+        {photos.map((src, i) => (
+          <img
+            key={src + i}
+            src={src}
+            decoding="async"
+            draggable={false}
+            alt={`${title} photo ${i + 1}`}
+          />
+        ))}
+      </div>
+      <button
+        type="button"
+        className="pd-viewer-close"
+        aria-label="Close photo viewer"
+        autoFocus
+        onClick={() => onClose(last.current)}
+      >
+        <X size={22} aria-hidden="true" />
+      </button>
+      {photos.length > 1 && (
+        <span className="pd-viewer-count">
+          {index + 1} / {photos.length}
+        </span>
+      )}
+    </div>,
+    document.body,
   );
 }
 

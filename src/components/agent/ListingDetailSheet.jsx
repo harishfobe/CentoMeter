@@ -144,7 +144,7 @@ export default function ListingDetailSheet({
               ? p.area + " sq ft"
               : null,
         ],
-        ["Dimensions", p.type === "Land" ? landDimensions(p) : null],
+        ["Dimensions (W × L)", p.type === "Land" ? landDimensions(p) : null],
         ...[
           ["carpetArea", "Carpet area", " sq ft"],
           ["superArea", "Super built-up area", " sq ft"],

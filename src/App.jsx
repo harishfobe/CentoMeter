@@ -53,6 +53,9 @@ import {
   Clock3,
   Eye,
   IndianRupee,
+  ArrowUpRight,
+  Flag,
+  Navigation,
 } from "lucide-react";
 import MapExplorer, { QuickFilterBar } from "./pages/MapExplorer";
 import HomeShortcuts from "./components/HomeShortcuts";
@@ -111,7 +114,7 @@ import { Wordmark, SelectedPropertySheet, PriceCaption } from "./MinimalUI";
 import SearchDiscovery from "./SearchDiscovery";
 import { developerFor } from "./SearchSuggestions";
 import WhatYouWillPay from "./components/WhatYouWillPay";
-import { typeTransactionLine, posterRole } from "./listingPresentation";
+import { typeTransactionLine } from "./listingPresentation";
 
 import { mobileQuery } from "./MapInteractions";
 import { LandSummary } from "./LandDetails";
@@ -152,6 +155,11 @@ import {
   galleryPhotos,
 } from "./Discovery";
 import DetailHero, { DetailChips } from "./components/DetailHero";
+import {
+  ListedBy,
+  SimilarAgents,
+  SimilarProperties,
+} from "./components/PropertyMore";
 import { activeBudget } from "./budgetFilters";
 
 // Commit focus after a deferred route has actually rendered, not on its placeholder.
@@ -933,23 +941,41 @@ export default function App() {
     if (view === "results") feedEntered.current = true;
   }, [view]);
   const browse = ["home", "map", "results"].includes(view);
-  const similarProperties = useMemo(
-    () =>
-      detail
-        ? sortProperties(
-            allProperties.filter(
-              (p) =>
-                p.id !== detail.id &&
-                p.city === detail.city &&
-                p.mode === detail.mode &&
-                p.type === detail.type &&
-                p.price >= detail.price * 0.7 &&
-                p.price <= detail.price * 1.3,
-            ),
-          ).slice(0, 6)
-        : [],
-    [allProperties, detail],
-  );
+  const similarProperties = useMemo(() => {
+    if (!detail) return [];
+    const pool = allProperties.filter(
+      (p) =>
+        p.id !== detail.id && p.city === detail.city && p.mode === detail.mode,
+    );
+    const near = (p) =>
+      p.price >= detail.price * 0.7 && p.price <= detail.price * 1.3;
+    const picked = [];
+    for (const keep of [
+      (p) => p.type === detail.type && near(p),
+      (p) => p.type === detail.type,
+      () => true,
+    ])
+      for (const p of sortProperties(pool.filter(keep)))
+        if (picked.length < 8 && !picked.includes(p)) picked.push(p);
+    return picked;
+  }, [allProperties, detail]);
+  const similarAgents = useMemo(() => {
+    if (!detail?.agentId) return [];
+    const here = (a) =>
+      (a.serviceAreas || []).some(
+        (x) =>
+          String(x).toLowerCase() === String(detail.locality).toLowerCase(),
+      );
+    const others = agents.filter((a) => a.id !== detail.agentId);
+    const local = others
+      .filter((a) => a.city === detail.city)
+      .sort((a, b) => Number(here(b)) - Number(here(a)));
+    // Few local agents: fill with agents from other cities.
+    return [
+      ...local,
+      ...(local.length < 3 ? others.filter((a) => a.city !== detail.city) : []),
+    ].slice(0, 6);
+  }, [detail]);
   const detailPoint = exactLocation(detail, locationRequests);
   const detailLocked = isLocationLocked(detail, locationRequests);
   const detailHotspots = useMemo(
@@ -2045,48 +2071,26 @@ export default function App() {
                     ) : null;
                   })()}
                 </header>
-                {detail.agentId && (
-                  <button
-                    type="button"
-                    className="pd-lister agent-profile-link"
-                    onClick={() =>
-                      navigate(
-                        "agent/" +
-                          agents.find((a) => a.id === detail.agentId)?.handle,
-                      )
-                    }
-                  >
-                    <span className="pd-lister-avatar" aria-hidden="true">
-                      {
-                        (agents.find((a) => a.id === detail.agentId)?.name ||
-                          "A")[0]
-                      }
-                    </span>
-                    <span className="pd-lister-copy">
-                      <b>
-                        {agents.find((a) => a.id === detail.agentId)?.name ||
-                          "Agent"}
-                      </b>
-                      <small>Listing agent</small>
-                    </span>
-                    <span className="pd-lister-go">View agent profile</span>
-                  </button>
-                )}
+                <ListedBy
+                  p={detail}
+                  agent={
+                    detail.agentId
+                      ? agents.find((a) => a.id === detail.agentId)
+                      : null
+                  }
+                  onAgent={(a) => navigate("agent/" + a.handle)}
+                />
                 {detail.mode === "RENT" ? (
                   <WhatYouWillPay p={detail} formatMoney={money} />
                 ) : null}
                 {detail.type === "Land" ? (
-                  <LandSummary
-                    p={detail}
-                    showDescription={false}
-                    onReport={() => openReport()}
-                  />
+                  <LandSummary p={detail} showDescription={false} />
                 ) : usesHomeDetailLayout(detail) ? (
-                  <HouseVillaSummary p={detail} onReport={() => openReport()} />
+                  <HouseVillaSummary p={detail} />
                 ) : usesCommercialDetailLayout(detail) ? (
-                  <CommercialSummary p={detail} onReport={() => openReport()} />
+                  <CommercialSummary p={detail} />
                 ) : usesPgDetailLayout(detail) ? (
-                  <PgSummary p={detail} onReport={() => openReport()} />
+                  <PgSummary p={detail} />
                 ) : null}
                 {usesCommercialDetailLayout(detail) ? (
                   <CommercialHighlights p={detail} />
@@ -2174,22 +2178,6 @@ export default function App() {
                       </>
                     );
                   })()}
-                {detail.type !== "Land" &&
-                  !usesHomeDetailLayout(detail) &&
-                  !usesCommercialDetailLayout(detail) &&
-                  !usesPgDetailLayout(detail) && (
-                    <div className="listing-trust">
-                      <span>
-                        Listed by {posterRole(detail)} · {detail.freshness}
-                      </span>
-                      <button
-                        className="text-button"
-                        onClick={() => openReport()}
-                      >
-                        Report listing
-                      </button>
-                    </div>
-                  )}
                 {!["Land", "PG"].includes(detail.type) && (
                   <button
                     className="secondary detail-floor-plan"
@@ -2247,8 +2235,10 @@ export default function App() {
                   !usesPgDetailLayout(detail) && (
                     <OptionalPropertyDetails p={detail} />
                   )}
-                {showsEmi(detail) && (
-                  <EmiCalculator key={detail.id} p={detail} />
+                {detailLocked && (
+                  <div className="surroundings-heading">
+                    <h2>Location</h2>
+                  </div>
                 )}
                 <LocationGate
                   p={detail}
@@ -2289,19 +2279,41 @@ export default function App() {
                       />
                     </div>
                     <a
-                      className="map-directions"
+                      className="map-directions pd-directions"
                       href={`https://www.google.com/maps/dir/?api=1&destination=${detailPoint[0]},${detailPoint[1]}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={openExternal}
                     >
-                      Get directions in Google Maps
+                      <span className="pd-directions-icon" aria-hidden="true">
+                        <Navigation size={18} />
+                      </span>
+                      <span className="pd-directions-copy">
+                        <b>Get directions</b>
+                        <small>
+                          {detail.locality}, {detail.city} · Opens Google Maps
+                        </small>
+                      </span>
+                      <ArrowUpRight size={18} aria-hidden="true" />
                     </a>
                     <p className="fine-print">
                       Surrounding places and distances are illustrative, not
                       verified nearby amenities.
                     </p>
                   </>
+                )}
+                <div className="pd-report">
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => openReport()}
+                  >
+                    <Flag size={14} aria-hidden="true" />
+                    Report listing
+                  </button>
+                </div>
+                {showsEmi(detail) && (
+                  <EmiCalculator key={detail.id} p={detail} />
                 )}
               </div>
               <aside className="contact-panel">
@@ -2329,19 +2341,21 @@ export default function App() {
                 </button>
               </aside>
             </div>
-            {similarProperties.length > 0 && (
-              <section
-                className="similar-properties"
-                aria-label="Similar properties"
-              >
-                <h2>Similar properties</h2>
-                <div className="property-card-stack">
-                  {similarProperties.map((p) => (
-                    <div key={p.id}>{renderCard(p, true)}</div>
-                  ))}
-                </div>
-              </section>
-            )}
+            <SimilarProperties
+              key={"similar-" + detail.id}
+              items={similarProperties}
+              saved={saved}
+              onSave={save}
+              onOpen={open}
+            />
+            {detail.agentId ? (
+              <SimilarAgents
+                key={"agents-" + detail.id}
+                agents={similarAgents}
+                items={allProperties}
+                onNavigate={navigate}
+              />
+            ) : null}
             {agentLocationFor && (
               <Suspense fallback={null}>
                 <RequestLocationSheet

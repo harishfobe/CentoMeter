@@ -73,7 +73,7 @@ export function carParkingLabel(p) {
 
 export function houseDimensionsLabel(p) {
   if (!positive(p.width) || !positive(p.length)) return null;
-  return `Width ${landNumber(p.width)} ft · Length ${landNumber(p.length)} ft`;
+  return `${landNumber(p.width)} × ${landNumber(p.length)} ft`;
 }
 
 function sqftLabel(value) {
@@ -176,7 +176,9 @@ export function preferredTenantLabel(p) {
 
 /** Yes, No, or unknown. Legacy "Allowed" / "Not allowed" map onto Yes / No. */
 export function petsAllowedAnswer(value) {
-  const text = String(value ?? "").trim().toLowerCase();
+  const text = String(value ?? "")
+    .trim()
+    .toLowerCase();
   if (!text || /not\s*specified|unknown|n\/a|^any$/.test(text)) return null;
   if (/not\s+allowed/.test(text) || text === "no") return "No";
   if (text === "yes" || text === "allowed") return "Yes";
@@ -344,9 +346,7 @@ export function buildRentVillaDetailRows(p) {
 
 export function houseWaterLabel(p, pool = featurePool(p)) {
   if (hasValue(p.water)) return String(p.water).trim();
-  const hit = pool.find((value) =>
-    /borewell|corporation|water/i.test(value),
-  );
+  const hit = pool.find((value) => /borewell|corporation|water/i.test(value));
   return hit || null;
 }
 
@@ -399,9 +399,7 @@ export function houseCardSpecLine(p) {
 function waterChip(p) {
   const raw = houseWaterLabel(p);
   if (!raw) return null;
-  const hit = WATER_SOURCES.find((source) =>
-    new RegExp(source, "i").test(raw),
-  );
+  const hit = WATER_SOURCES.find((source) => new RegExp(source, "i").test(raw));
   return hit || raw;
 }
 
@@ -468,7 +466,7 @@ export function buildHouseVillaFacts(p, { includeStatus = true } = {}) {
     ["Baths", p.baths],
     ["Total area", sqftLabel(p.area)],
     ["Carpet area", sqftLabel(p.carpetArea)],
-    ["Dimensions", houseDimensionsLabel(p)],
+    ["Dimensions (W × L)", houseDimensionsLabel(p)],
     ["Car parking", carParkingLabel(p)],
     ["Floor", p.floor],
     ["Total floors", p.totalFloors],
@@ -534,8 +532,7 @@ export function HouseVillaSummary({
   const snapshot = [
     { label: "Built-up", value: builtUp },
     {
-      label:
-        apartment || rentHouse || rentVilla ? "Configuration" : "Bedrooms",
+      label: apartment || rentHouse || rentVilla ? "Configuration" : "Bedrooms",
       value: houseBedroomsLabel(p),
     },
     {
@@ -598,10 +595,7 @@ export function HouseVillaSummary({
       <DetailsList items={detailRows} />
       {typeof onReport === "function" ? (
         <div className="land-listing-meta">
-          <span>
-            Listed by {listedByRole(p)}
-            {p.freshness ? ` · ${p.freshness}` : ""}
-          </span>
+          <span>Listed by {listedByRole(p)}</span>
           <button type="button" className="text-button" onClick={onReport}>
             Report listing
           </button>

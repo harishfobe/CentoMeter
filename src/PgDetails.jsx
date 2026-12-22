@@ -281,10 +281,7 @@ export function PgSummary({ p, onReport = null, heading = "Rental details" }) {
       <DetailsList items={detailRows} />
       {typeof onReport === "function" ? (
         <div className="land-listing-meta">
-          <span>
-            Listed by {listedByRole(p)}
-            {p.freshness ? ` · ${p.freshness}` : ""}
-          </span>
+          <span>Listed by {listedByRole(p)}</span>
           <button type="button" className="text-button" onClick={onReport}>
             Report listing
           </button>

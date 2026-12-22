@@ -55,7 +55,9 @@ function availableLabel(value) {
 }
 
 export function commercialSubtypeLabel(p) {
-  const raw = String(p.subtype || p.commercialType || p.tag || "Building").trim();
+  const raw = String(
+    p.subtype || p.commercialType || p.tag || "Building",
+  ).trim();
   if (/office\s*space/i.test(raw) || /^office$/i.test(raw)) {
     return p.mode === "RENT" ? "Office Space" : "Office";
   }
@@ -230,18 +232,14 @@ export function buildRentCommercialDetailRows(p) {
     { label: "Property type", value: subtype },
     {
       label: isLand ? "Plot area" : "Carpet area",
-      value: isLand
-        ? commercialBuiltUpLabel(p)
-        : commercialCarpetLabel(p),
+      value: isLand ? commercialBuiltUpLabel(p) : commercialCarpetLabel(p),
     },
     !isLand ? { label: "Floor", value: commercialFloorsLabel(p) } : null,
     !isLand
       ? { label: "Frontage", value: commercialFrontageLabel(p) }
       : { label: "Road access", value: p.roadAccess || null },
     !isLand ? { label: "Furnishing", value: p.furnishing || null } : null,
-    !isLand
-      ? { label: "Washrooms", value: commercialWashroomsLabel(p) }
-      : null,
+    !isLand ? { label: "Washrooms", value: commercialWashroomsLabel(p) } : null,
     { label: "Parking", value: commercialParkingLabel(p) },
     { label: "Power backup", value: power },
     { label: "Suitable for", value: commercialSuitableForLabel(p) },
@@ -280,11 +278,7 @@ export function commercialHighlightPills(p) {
   if (commercialMonthlyRentLabel(p)) pills.push("Rental income");
   if (p.roadAccess) pills.push(`${p.roadAccess} access`);
   const pool = featurePool(p);
-  if (
-    p.parkingAvailable ||
-    p.carParking ||
-    pool.some((x) => /park/i.test(x))
-  ) {
+  if (p.parkingAvailable || p.carParking || pool.some((x) => /park/i.test(x))) {
     pills.push("Parking available");
   }
   return pills;
@@ -372,11 +366,7 @@ function DetailsList({ items }) {
   );
 }
 
-export function CommercialSummary({
-  p,
-  onReport = null,
-  heading,
-}) {
+export function CommercialSummary({ p, onReport = null, heading }) {
   const rent = isRentCommercial(p);
   const sectionHeading =
     heading || (rent ? "Rental details" : "Property details");
@@ -418,10 +408,7 @@ export function CommercialSummary({
       <DetailsList items={detailRows} />
       {typeof onReport === "function" ? (
         <div className="land-listing-meta">
-          <span>
-            Listed by {listedByRole(p)}
-            {p.freshness ? ` · ${p.freshness}` : ""}
-          </span>
+          <span>Listed by {listedByRole(p)}</span>
           <button type="button" className="text-button" onClick={onReport}>
             Report listing
           </button>
@@ -462,8 +449,7 @@ export function CommercialHighlights({ p }) {
 export function CommercialFacilities({ p }) {
   const items = commercialFacilities(p);
   if (!items.length) return null;
-  const heading =
-    p?.mode === "RENT" ? "Amenities & facilities" : "Facilities";
+  const heading = p?.mode === "RENT" ? "Amenities & facilities" : "Facilities";
   return (
     <section className="commercial-facilities" aria-label={heading}>
       <h2>{heading}</h2>

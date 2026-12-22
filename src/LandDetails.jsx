@@ -136,18 +136,15 @@ function ApprovalBanner({ p }) {
   if (!claims.length) return null;
   return (
     <div className="land-approval-banner" role="note">
-      {claims.map((claim) => (
-        <div key={claim} className="land-approval-banner-item">
-          <CheckCircle2 size={18} aria-hidden="true" />
-          <div>
-            <strong>{claim}</strong>
-            <p>
-              Approval information is provided by the seller and has not been
-              independently verified by CentoMeter.
-            </p>
-          </div>
-        </div>
-      ))}
+      <ul className="land-approval-chips">
+        {claims.map((claim) => (
+          <li key={claim} className="land-approval-banner-item">
+            <CheckCircle2 size={14} aria-hidden="true" />
+            {claim.replace(/\s*claimed$/i, "")}
+          </li>
+        ))}
+      </ul>
+      <p>Claimed by the seller · not verified by CentoMeter</p>
     </div>
   );
 }
@@ -188,17 +185,16 @@ export function LandSummary({
   const approvals = approvalLabels(p);
   const highlights = landHighlightPills(p, pool, water, electricity);
   const posted = formatLandDate(p.postedAt || p.createdAt);
-  const checked = formatLandDate(p.confirmedAt || p.postedAt || p.createdAt);
   const snapshot = [
     { label: "Plot area", value: plotArea },
-    { label: "Dimensions", value: dimensions },
+    { label: "Dimensions (W × L)", value: dimensions },
     { label: "Facing", value: p.facing || null },
     { label: "Road width", value: roadWidth },
   ];
   const detailRows = [
     { label: "Plot area", value: plotArea },
     { label: "Equivalent area", value: equivalentArea },
-    { label: "Dimensions", value: dimensions },
+    { label: "Dimensions (W × L)", value: dimensions },
     { label: "Facing", value: p.facing || null },
     { label: "Road width", value: roadWidth },
     { label: "Corner plot", value: isCornerPlot(pool) ? "Yes" : null },
@@ -242,8 +238,7 @@ export function LandSummary({
       <div className="land-listing-meta">
         <span>
           Listed by {listedByRole(p)}
-          {checked ? ` · Availability checked: ${checked}` : ""}
-          {posted && !checked ? ` · Posted: ${posted}` : ""}
+          {posted ? ` · Posted: ${posted}` : ""}
         </span>
         {typeof onReport === "function" ? (
           <button type="button" className="text-button" onClick={onReport}>

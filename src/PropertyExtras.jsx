@@ -10,11 +10,9 @@ const optionalFields = [
   ["postedAt", "Posted date", "date"],
 ];
 export function OptionalListingFields({ data, set, hideFields = [] }) {
-  const houseVilla =
-    data.type === "Villa" || data.type === "Independent House";
+  const houseVilla = data.type === "Villa" || data.type === "Independent House";
   const fields = optionalFields.filter(
-    ([key]) =>
-      !(houseVilla && key === "parking") && !hideFields.includes(key),
+    ([key]) => !(houseVilla && key === "parking") && !hideFields.includes(key),
   );
   return (
     <details className="advanced-filters">
@@ -44,8 +42,7 @@ export function OptionalListingFields({ data, set, hideFields = [] }) {
 }
 export function OptionalPropertyDetails({ p }) {
   const date = Date.parse(p.postedAt || "");
-  const houseVilla =
-    p.type === "Villa" || p.type === "Independent House";
+  const houseVilla = p.type === "Villa" || p.type === "Independent House";
   const fields = [
     ["RERA number", p.reraNumber],
     ["Possession", p.possessionStatus],
@@ -108,61 +105,105 @@ export function showsEmi(p) {
   return p?.mode === "BUY";
 }
 
-export function EmiCalculator({ p }) {
-  const [loan, setLoan] = useState(() => String(Math.round(p.price * 0.8))),
-    [rate, setRate] = useState("9"),
-    [tenure, setTenure] = useState("20");
-  const valid =
-    loan !== "" && rate !== "" && tenure !== "" && Number(loan) <= p.price;
-  const monthly = valid ? emiPayment(loan, rate, tenure) : null;
-  if (!showsEmi(p)) return null;
+function EmiSlider({ label, value, min, max, step, display, onChange }) {
+  const pct = ((value - min) / (max - min)) * 100;
   return (
-    <section className="cost-breakdown" aria-label="EMI calculator">
+    <label className="emi2-slider">
+      <span className="emi2-slider-top">
+        <span>{label}</span>
+        <b>{display}</b>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        style={{ "--emi-fill": pct + "%" }}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </label>
+  );
+}
+
+export function EmiCalculator({ p }) {
+  const price = Number(p?.price) || 0;
+  const [down, setDown] = useState(20),
+    [rate, setRate] = useState(9),
+    [years, setYears] = useState(20);
+  if (!showsEmi(p)) return null;
+  const loan = Math.round(price * (1 - down / 100));
+  const monthly = emiPayment(loan, rate, years) || 0;
+  const total = monthly * years * 12;
+  const interest = Math.max(0, total - loan);
+  const principalShare = total > 0 ? (loan / total) * 100 : 0;
+  return (
+    <section className="cost-breakdown emi2" aria-label="EMI calculator">
       <h2>EMI calculator</h2>
-      <div className="form-columns">
-        <label>
-          Loan amount (₹)
-          <input
-            type="number"
-            min="0"
-            max={p.price}
-            value={loan}
-            onChange={(e) => setLoan(e.target.value)}
-          />
-        </label>
-        <label>
-          Annual interest (%)
-          <input
-            type="number"
-            min="0"
-            max="30"
-            step="0.1"
-            value={rate}
-            onChange={(e) => setRate(e.target.value)}
-          />
-        </label>
-        <label>
-          Tenure (years)
-          <input
-            type="number"
-            min="1"
-            max="40"
-            value={tenure}
-            onChange={(e) => setTenure(e.target.value)}
-          />
-        </label>
+      <div className="emi2-result">
+        <small>Estimated monthly EMI</small>
+        <strong aria-live="polite">
+          {money(Math.round(monthly))}
+          <span> / month</span>
+        </strong>
+        <div
+          className="emi2-bar"
+          role="img"
+          aria-label={`Principal ${Math.round(principalShare)}%, interest ${Math.round(100 - principalShare)}%`}
+        >
+          <i style={{ width: principalShare + "%" }} />
+        </div>
+        <dl className="emi2-split">
+          <div>
+            <dt>
+              <i className="emi2-dot is-principal" aria-hidden="true" />
+              Loan amount
+            </dt>
+            <dd>{money(loan)}</dd>
+          </div>
+          <div>
+            <dt>
+              <i className="emi2-dot is-interest" aria-hidden="true" />
+              Total interest
+            </dt>
+            <dd>{money(Math.round(interest))}</dd>
+          </div>
+          <div>
+            <dt>Total payable</dt>
+            <dd>{money(Math.round(total))}</dd>
+          </div>
+        </dl>
       </div>
-      {monthly === null ? (
-        <p role="alert" className="form-error">
-          Enter a loan up to the asking price, a rate of 0–30%, and a tenure of
-          1–40 years.
-        </p>
-      ) : (
-        <p aria-live="polite">
-          <strong>{money(monthly)}</strong> / month
-        </p>
-      )}
-      <small>
+      <div className="emi2-controls">
+        <EmiSlider
+          label="Down payment"
+          value={down}
+          min={0}
+          max={90}
+          step={5}
+          display={`${down}% · ${money(Math.round((price * down) / 100))}`}
+          onChange={setDown}
+        />
+        <EmiSlider
+          label="Interest rate"
+          value={rate}
+          min={6}
+          max={15}
+          step={0.1}
+          display={`${rate.toFixed(1)}%`}
+          onChange={setRate}
+        />
+        <EmiSlider
+          label="Loan tenure"
+          value={years}
+          min={5}
+          max={30}
+          step={1}
+          display={`${years} years`}
+          onChange={setYears}
+        />
+      </div>
+      <small className="emi2-note">
         Illustrative estimate. Excludes fees and insurance; lender terms may
         differ.
       </small>

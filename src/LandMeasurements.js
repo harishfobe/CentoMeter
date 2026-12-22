@@ -13,5 +13,5 @@ export const landArea = (area) =>
     : "Not specified";
 export const landDimensions = (p) =>
   positive(p.length) && positive(p.width)
-    ? `${landNumber(p.length)} × ${landNumber(p.width)} ft`
+    ? `${landNumber(p.width)} × ${landNumber(p.length)} ft`
     : "Not specified";
