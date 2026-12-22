@@ -1,14 +1,14 @@
 /* Activity page: header, counter tabs, toolbars, compare, empty states. */
 .activity-page.ac2.ac2 {
-  --ac-ink: #17130f;
-  --ac-text: #2f2a26;
-  --ac-mut: #7a726b;
-  --ac-line: #eceef2;
-  --ac-o: #ea580c;
+  --ac-ink: var(--ink);
+  --ac-text: var(--text);
+  --ac-mut: var(--muted);
+  --ac-line: var(--line);
+  --ac-o: var(--brand);
   max-width: 720px;
   margin: 0 auto;
   padding: 16px 16px 120px;
-  background: #f4f4f5;
+  background: var(--canvas);
   color: var(--ac-ink);
 }
 .ac2 button,
@@ -41,7 +41,7 @@
   border: 0;
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(23, 19, 15, 0.05);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
 }
 .ac2.ac2 .ac-tabs button {
   display: grid;
@@ -80,11 +80,11 @@
   font-weight: 600;
 }
 .ac2.ac2 .ac-tabs button.active {
-  background: #fff4ec;
-  color: var(--ac-o);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 .ac2.ac2 .ac-tabs button.active strong {
-  color: var(--ac-o);
+  color: var(--brand-text);
 }
 
 /* Toolbar */
@@ -112,7 +112,7 @@
   border-radius: 999px;
   background: #fff;
   color: var(--ac-ink);
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .ac2.ac2 .ac-sort select {
   height: 34px;
@@ -139,7 +139,7 @@
   border-radius: 999px;
   background: #fff;
   color: var(--ac-ink);
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
   font-size: 13px;
   font-weight: 700;
 }
@@ -190,7 +190,7 @@
   border-radius: 999px;
   background: #fff;
   color: var(--ac-ink);
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
   font-size: 13px;
   font-weight: 700;
 }
@@ -200,11 +200,11 @@
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  box-shadow: inset 0 0 0 1.5px #c9c4bd;
+  box-shadow: inset 0 0 0 1.5px var(--line);
 }
 .ac2.ac2 .ac-pick.is-on {
-  background: #fff4ec;
-  color: var(--ac-o);
+  background: var(--brand-soft);
+  color: var(--brand-text);
   box-shadow: inset 0 0 0 1px var(--ac-o);
 }
 .ac2 .ac-pick.is-on > span {
@@ -230,9 +230,9 @@
   margin: 0 auto;
   padding: 10px 10px 10px 16px;
   border-radius: 18px;
-  background: #17130f;
+  background: var(--ink);
   color: #fff;
-  box-shadow: 0 10px 30px rgba(23, 19, 15, 0.25);
+  box-shadow: 0 10px 30px rgba(24, 24, 27, 0.25);
 }
 .ac-compare-bar > span {
   display: grid;
@@ -254,7 +254,7 @@
   font-weight: 800;
 }
 .ac-compare-bar .primary:disabled {
-  background: #4a4540;
+  background: var(--ink);
   color: rgba(255, 255, 255, 0.55);
 }
 
@@ -268,24 +268,24 @@
   grid-template-columns: 78px repeat(var(--cols), minmax(0, 1fr));
   gap: 8px;
   padding: 11px 0;
-  border-bottom: 1px solid #eceef2;
+  border-bottom: 1px solid var(--line);
   font-size: 13.5px;
 }
 .ac-compare-row:last-child {
   border-bottom: 0;
 }
 .ac-compare-row > [role="rowheader"] {
-  color: #7a726b;
+  color: var(--muted);
   font-size: 12.5px;
   font-weight: 600;
 }
 .ac-compare-row > [role="cell"] {
-  color: #17130f;
+  color: var(--ink);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 .ac-compare-row > .is-best {
-  color: #15803d;
+  color: var(--success-text);
 }
 .ac-compare-head {
   align-items: start;
@@ -299,7 +299,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #17130f;
+  color: var(--ink);
   text-align: left;
 }
 .ac-compare-prop img {
@@ -319,7 +319,7 @@
 }
 .ac-compare-note {
   margin: 12px 0 0;
-  color: #7a726b;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -341,7 +341,7 @@
   height: 58px;
   margin-bottom: 6px;
   border-radius: 18px;
-  background: #fff1e6;
+  background: var(--brand-soft);
   color: var(--ac-o);
 }
 .ac2.ac2 .ac-empty h2 {

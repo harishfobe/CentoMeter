@@ -1,12 +1,12 @@
 /* Map screen (route #map): Zillow-style map, results sheet and nearby cards. */
 .map-explorer {
-  --mx-o: #f26a1b;
-  --mx-od: #c84f0b;
-  --mx-os: #fff1e8;
-  --mx-ink: #17130f;
-  --mx-mut: #6b645e;
-  --mx-line: #e7e2dd;
-  --mx-soft: #f4f0ec;
+  --mx-o: var(--brand);
+  --mx-od: var(--brand-text);
+  --mx-os: var(--brand-soft);
+  --mx-ink: var(--ink);
+  --mx-mut: var(--muted);
+  --mx-line: var(--line);
+  --mx-soft: var(--canvas);
   --mx-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --mx-nav: 74px;
   --mx-top: calc(env(safe-area-inset-top) + 112px);
@@ -16,7 +16,7 @@
   margin: 0 auto;
   z-index: 800;
   overflow: hidden;
-  background: #ede7e0;
+  background: var(--canvas);
   color: var(--mx-ink);
   -webkit-user-select: none;
   user-select: none;
@@ -75,7 +75,7 @@
   padding: 0 6px 0 14px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 2px 12px rgba(24, 24, 27, 0.14);
 }
 .mx-pill-icon {
   color: var(--mx-o);
@@ -128,7 +128,7 @@
   align-items: center;
   justify-content: center;
   background: #fff !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 2px 12px rgba(24, 24, 27, 0.14);
 }
 .mx-round.small {
   width: 44px;
@@ -176,7 +176,7 @@
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 6px rgba(24, 24, 27, 0.12);
 }
 .map-explorer .mx-chip.on {
   background: var(--mx-os) !important;
@@ -234,7 +234,7 @@
   font-size: 12px;
   font-weight: 700;
   line-height: 18px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.3) !important;
   transform: translateX(-50%) !important;
   transform-origin: 50% 100%;
 }
@@ -267,7 +267,7 @@
   .leaflet-container
   .price-marker.seen:not(.selected)
   > span {
-  --pin: #a2948a;
+  --pin: var(--placeholder);
 }
 .price-cluster {
   display: flex;
@@ -281,11 +281,11 @@
   padding: 5px 10px;
   border-radius: 999px;
   background: #fff;
-  color: var(--mx-ink, #18181b);
+  color: var(--mx-ink, var(--ink));
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.22);
 }
 .price-cluster b {
   position: absolute;
@@ -296,7 +296,7 @@
   padding: 0 4px;
   border: 1.5px solid #fff;
   border-radius: 9px;
-  background: var(--brand-active, #f26a1b);
+  background: var(--brand-active, var(--brand));
   color: #fff;
   font-size: 10.5px;
   display: flex;
@@ -321,7 +321,7 @@
   bottom: 120px;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(23, 19, 15, 0.8);
+  background: rgba(24, 24, 27, 0.8);
   color: #fff;
   font-size: 11px;
 }
@@ -337,7 +337,7 @@
   align-items: center;
   gap: 6px;
   background: #fff !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 2px 10px rgba(24, 24, 27, 0.16);
   font-size: 13px;
   font-weight: 600;
 }
@@ -373,7 +373,7 @@
   flex-direction: column;
   border-radius: 22px 22px 0 0;
   background: #fff;
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 -6px 24px rgba(24, 24, 27, 0.12);
   transform: translateY(100%);
   transition: transform 0.34s var(--mx-ease);
   will-change: transform;
@@ -418,8 +418,8 @@
   overflow: hidden;
   background: #fff;
   box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.14),
-    0 4px 14px rgba(0, 0, 0, 0.06);
+    0 1px 3px rgba(24, 24, 27, 0.14),
+    0 4px 14px rgba(24, 24, 27, 0.06);
   cursor: pointer;
 }
 .mx-photo {
@@ -509,7 +509,7 @@
 .mx-empty button {
   display: block;
   margin: 6px auto 0;
-  color: var(--mx-o);
+  color: var(--brand-text);
   font-weight: 600;
 }
 .mx-note {
@@ -532,7 +532,7 @@
   color: #fff !important;
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 18px rgba(24, 24, 27, 0.25);
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 20px);
@@ -575,7 +575,7 @@
   overflow: hidden;
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.22);
   cursor: pointer;
 }
 .mx-card .mx-photo img {
@@ -612,7 +612,7 @@
 .mx-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(20, 10, 0, 0.35);
+  background: rgba(24, 24, 27, 0.35);
   animation: mx-fade 0.2s;
 }
 .mx-sheet {
@@ -794,7 +794,7 @@
 .map-explorer .mx-segb button.on {
   background: #fff;
   color: var(--mx-ink);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.12);
 }
 .mx-field {
   display: block;
@@ -822,7 +822,7 @@
 .mx-error {
   margin: 8px 0 0;
   font-size: 13px;
-  color: #b3261e;
+  color: var(--danger);
 }
 .map-explorer :focus-visible {
   outline: 2px solid var(--mx-o);
@@ -994,6 +994,6 @@
 
 /* Home map preview uses the same orange pins as the map page. */
 .home-discovery-layout .map-stage {
-  --mx-o: #f26a1b;
-  --mx-ink: #17130f;
+  --mx-o: var(--brand);
+  --mx-ink: var(--ink);
 }

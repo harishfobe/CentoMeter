@@ -1,16 +1,16 @@
 /* Agent dashboard: same calm look as Profile and Activity. */
 .agent-desk.ad2.ad2 {
-  --ad-ink: #17130f;
-  --ad-text: #2f2a26;
-  --ad-mut: #7a726b;
-  --ad-line: #eceef2;
-  --ad-o: #ea580c;
+  --ad-ink: var(--ink);
+  --ad-text: var(--text);
+  --ad-mut: var(--muted);
+  --ad-line: var(--line);
+  --ad-o: var(--brand);
   display: grid;
   gap: 12px;
   max-width: 720px;
   margin: 0 auto;
   padding: 12px 16px 120px;
-  background: #f4f4f5;
+  background: var(--canvas);
   color: var(--ad-ink);
 }
 .ad2.ad2 button {
@@ -45,7 +45,7 @@
   border-radius: 999px;
   background: #fff;
   color: var(--ad-ink);
-  box-shadow: 0 1px 2px rgba(23, 19, 15, 0.06);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
 }
 .ad2.ad2 .ad2-pill {
   display: inline-flex;
@@ -60,7 +60,7 @@
   color: var(--ad-ink);
   font-size: 13px;
   font-weight: 700;
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* Identity */
@@ -78,7 +78,7 @@
   height: 56px;
   border-radius: 999px;
   object-fit: cover;
-  background: #fff1e6;
+  background: var(--brand-soft);
 }
 .ad2 .ad2-name {
   display: flex;
@@ -128,7 +128,7 @@
 .ad2.ad2 .ad2-ghost {
   background: #fff;
   color: var(--ad-ink);
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .ad2.ad2 .ad2-solid {
   background: var(--ad-o);
@@ -164,12 +164,12 @@
   font-weight: 600;
 }
 .ad2 .ad2-metrics > .is-hot {
-  background: #fff4ec;
-  box-shadow: inset 0 0 0 1px #fbd9c2;
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand-line);
 }
 .ad2 .ad2-metrics > .is-hot svg,
 .ad2 .ad2-metrics > .is-hot strong {
-  color: var(--ad-o);
+  color: var(--brand-text);
 }
 
 /* Tabs */
@@ -179,7 +179,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
-  background: #e9e9ec;
+  background: var(--line);
 }
 .ad2.ad2 .ad2-tabs button {
   height: 38px;
@@ -197,7 +197,7 @@
 .ad2.ad2 .ad2-tabs button[aria-selected="true"] {
   background: #fff;
   color: var(--ad-ink);
-  box-shadow: 0 1px 3px rgba(23, 19, 15, 0.1);
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.1);
 }
 
 .ad2 .ad2-panel {
@@ -232,13 +232,13 @@
   color: var(--ad-text);
   font-size: 13px;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .ad2 .ad2-chips b {
   min-width: 18px;
   padding: 1px 5px;
   border-radius: 999px;
-  background: #f1f1f3;
+  background: var(--canvas);
   font-size: 11.5px;
   text-align: center;
 }
@@ -264,7 +264,7 @@
   border-radius: 12px;
   background: #fff;
   color: var(--ad-mut);
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .ad2 .ad2-search {
   flex: 1;
@@ -299,20 +299,20 @@
   padding: 14px;
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(23, 19, 15, 0.04);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
 }
 .ad2 .ad2-card-type {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--ad-o);
+  color: var(--brand-text);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .ad2 .ad2-card-type.is-visit {
-  color: #2563eb;
+  color: var(--brand-text);
 }
 .ad2.ad2 .ad2-card-type .request-status {
   margin-left: auto;
@@ -350,7 +350,7 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: #f1f1f3;
+  background: var(--canvas);
   color: var(--ad-text);
   font-size: 12.5px;
   font-style: normal;
@@ -370,7 +370,7 @@
   gap: 4px;
   padding: 4px 9px;
   border-radius: 999px;
-  background: #f6f6f7;
+  background: var(--canvas);
   color: var(--ad-text);
   font-size: 12.5px;
 }
@@ -420,9 +420,9 @@
   min-height: 0;
   margin: 0;
   padding: 14px;
-  border: 1.5px dashed #f4b48a;
+  border: 1.5px dashed var(--brand-line);
   border-radius: 18px;
-  background: #fff8f3;
+  background: var(--brand-soft);
   color: var(--ad-ink);
   text-align: left;
 }
@@ -473,7 +473,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
-  background: #f4f4f5;
+  background: var(--canvas);
 }
 .ad2.ad2 .ad2-status button {
   height: 32px;
@@ -491,10 +491,10 @@
 .ad2.ad2 .ad2-status button[aria-checked="true"] {
   background: #fff;
   color: var(--ad-ink);
-  box-shadow: 0 1px 3px rgba(23, 19, 15, 0.1);
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.1);
 }
 .ad2.ad2 .ad2-status .is-available[aria-checked="true"] {
-  color: #15803d;
+  color: var(--success-text);
 }
 .ad2.ad2 .ad2-status .is-under-offer[aria-checked="true"] {
   color: #b45309;
@@ -519,7 +519,7 @@
   color: var(--ad-ink);
   font-size: 13px;
   font-weight: 700;
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
   white-space: nowrap;
 }
 
@@ -535,7 +535,7 @@
   padding: 6px;
   border-radius: 14px;
   background: #fff;
-  box-shadow: inset 0 0 0 1px #e1e4ea;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .ad2 .ad2-qr svg,
 .ad2 .ad2-qr canvas,
@@ -559,7 +559,7 @@
   padding: 10px 12px;
   overflow-wrap: anywhere;
   border-radius: 12px;
-  background: #f6f6f7;
+  background: var(--canvas);
   color: var(--ad-text);
   font-size: 12.5px;
 }
@@ -593,7 +593,7 @@
   height: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: #f1f1f3;
+  background: var(--canvas);
 }
 .ad2 .ad2-funnel b,
 .ad2 .ad2-sources b {
@@ -619,7 +619,7 @@
   gap: 2px;
   padding: 12px;
   border-radius: 14px;
-  background: #f6f6f7;
+  background: var(--canvas);
 }
 .ad2 .ad2-kpis strong {
   font-size: 18px;

@@ -2,12 +2,12 @@
    card, tag badge, heart + share, location eyebrow, headline, big price with
    rates, outlined fact chips, ticked highlights, and owner contact buttons. */
 .pf-card.pf-card {
-  --pf-ink: #17130f;
-  --pf-text: #2f2a26;
-  --pf-mut: #7a726b;
-  --pf-line: #e6e8ee;
-  --pf-o: #ea580c;
-  --pf-green: #16a34a;
+  --pf-ink: var(--ink);
+  --pf-text: var(--text);
+  --pf-mut: var(--muted);
+  --pf-line: var(--line);
+  --pf-o: var(--brand);
+  --pf-green: var(--success);
   position: relative;
   display: block;
   margin: 0;
@@ -18,8 +18,8 @@
   background: #fff;
   color: var(--pf-ink);
   box-shadow:
-    0 1px 2px rgba(23, 19, 15, 0.05),
-    0 12px 30px rgba(23, 19, 15, 0.08);
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    0 12px 30px rgba(24, 24, 27, 0.08);
 }
 .pf-card.pf-card button,
 .pf-card.pf-card a {
@@ -31,7 +31,7 @@
 .pf-card .pf-media {
   position: relative;
   aspect-ratio: 1 / 0.92;
-  background: #eef0f3;
+  background: var(--canvas);
 }
 /* Pinned to fill the photo area: the button also carries the old
    "property-image" class, whose rules would otherwise reshape it. */
@@ -116,8 +116,8 @@
   background: #fff;
   color: var(--pf-ink);
   box-shadow:
-    0 1px 2px rgba(23, 19, 15, 0.08),
-    0 4px 12px rgba(23, 19, 15, 0.14);
+    0 1px 2px rgba(24, 24, 27, 0.08),
+    0 4px 12px rgba(24, 24, 27, 0.14);
 }
 .pf-card .pf-count {
   position: absolute;
@@ -132,7 +132,7 @@
   padding: 0 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 2px 8px rgba(23, 19, 15, 0.1);
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.1);
   color: var(--pf-text);
   font-size: 13px;
   font-weight: 600;
@@ -146,7 +146,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #cfd3da;
+  background: var(--line);
 }
 .pf-card .pf-dots i.on {
   background: var(--pf-ink);
@@ -170,7 +170,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--pf-o);
+  color: var(--brand-text);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -199,7 +199,7 @@
   font-variant-numeric: tabular-nums;
 }
 .pf-card .pf-price small {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 13.5px;
   font-weight: 500;
 }
@@ -225,7 +225,7 @@
   white-space: nowrap;
 }
 .pf-card .pf-chips svg {
-  color: #4b5563;
+  color: var(--muted);
 }
 /* Highlights stay on one line; anything that doesn't fit is clipped
    (no scroller, so no extra graphics layer per card on iPhone). */
@@ -273,7 +273,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #eef0f3;
+  background: var(--canvas);
   color: var(--pf-text);
   font-size: 13px;
   font-weight: 700;
@@ -296,7 +296,7 @@
 }
 .pf-card .pf-meta small {
   margin-top: 2px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -326,7 +326,7 @@
   cursor: pointer;
 }
 .pf-card.pf-card .pf-wa {
-  background: #22c55e;
+  background: var(--whatsapp);
 }
 .pf-card.pf-card .pf-call {
   background: var(--pf-o);

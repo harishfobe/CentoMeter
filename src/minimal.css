@@ -6,31 +6,43 @@
   font-display: swap;
 }
 :root {
-  --brand: #f96b13;
+  /* ---- One palette for the whole app. Use these names, never raw hex. ---- */
+  --brand: #f96b13; /* buttons, icons, accents */
   --brand-hover: #dc5605;
-  --brand-soft: #fff3eb;
+  --brand-text: #ea580c; /* orange words, links and labels */
+  --brand-soft: #fff1e8; /* selected tabs, bars and tiles; icon tiles */
+  --brand-line: #fbd9c2; /* outline around brand-soft panels */
   --brand-on: #ffffff;
+  --ink: #18181b; /* headings, dark buttons, selected chips */
+  --text: #3f3f46; /* body text */
+  --muted: #71717a; /* captions, quiet icons */
+  --placeholder: #a1a1aa;
+  --paper: #ffffff; /* cards, bars, sheets, chips */
+  --canvas: #f4f4f5; /* page background, quiet fills */
+  --switch: #f4f0ec; /* track of the Buy / Rent switches */
+  --line: #e4e4e7; /* every border, outline and divider */
+  --success: #16a34a;
+  --success-text: #15803d;
+  --success-soft: #ecfdf3;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --danger-line: #fecaca;
+  --whatsapp: #22c55e;
+  /* Older names, kept as aliases */
   --orange: var(--brand);
   --orange-hover: var(--brand-hover);
   --brand-action: var(--brand);
   --brand-action-hover: var(--brand-hover);
-  --brand-deep: #9d3c04;
+  --brand-deep: var(--brand-text);
   --brand-active: var(--brand);
-  --ink: #18181b;
-  --ink-alt: #18181b;
+  --ink-alt: var(--ink);
   --charcoal: var(--ink);
   --navy: var(--ink);
   --navy-deep: var(--ink);
-  --muted: #71717a;
-  --placeholder: #a1a1aa;
-  --paper: #ffffff;
-  --canvas: #f4f4f5;
-  --line: #e4e4e7;
   --accent-border: var(--line);
   --focus-ring: var(--ink);
-  --success: #10b981;
   --reserved: #f59e0b;
-  --sold: #ef4444;
+  --sold: var(--danger);
   --radius: 12px;
   --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   --space-1: 4px;
@@ -457,7 +469,7 @@ textarea:focus-visible {
 }
 .save-button.is-saved,
 .saved-outline {
-  color: var(--brand);
+  color: var(--brand-text);
   background: var(--brand-soft);
   border-color: var(--line);
 }
@@ -474,7 +486,7 @@ textarea:focus-visible {
 }
 .bottom-nav button.active > span {
   background: var(--canvas);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .bottom-nav .post-nav > span {
   background: var(--ink);

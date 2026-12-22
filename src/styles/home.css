@@ -248,7 +248,7 @@
 }
 .home-popular-rank {
   flex-shrink: 0;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 13px;
   font-weight: 650;
 }
@@ -286,7 +286,7 @@
   color: var(--muted);
 }
 .home-popular-save[aria-pressed="true"] {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .home-discovery button {

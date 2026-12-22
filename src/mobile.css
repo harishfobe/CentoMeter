@@ -233,7 +233,7 @@
   .property-type-toolbar .property-type-option.selected {
     background: var(--brand-soft);
     border-color: var(--line);
-    color: var(--brand-active);
+    color: var(--brand-text);
   }
   .property-type-toolbar .property-type-option svg {
     width: 18px;
@@ -1485,7 +1485,7 @@
     padding: 2px 4px 2px 10px;
     border: 0;
     background: var(--paper);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 14px rgba(24, 24, 27, 0.05);
   }
   .app-shell .search-controls .mobile-search-trigger {
     height: 44px;
@@ -1816,7 +1816,7 @@
   margin: 8px 0;
   padding: 10px 12px;
   border-left: 3px solid var(--line);
-  color: #52525b;
+  color: var(--muted);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -1980,7 +1980,7 @@ a:focus-visible {
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 7%, transparent);
 }
 .app-shell .selection-card .selection-save[aria-pressed="true"] {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .app-shell .selection-card .sheet-close {
   right: 8px;
@@ -2023,7 +2023,7 @@ a:focus-visible {
   list-style: none;
   padding: 0;
   margin: 9px 0;
-  color: #3f3f46;
+  color: var(--text);
   font-size: 12px;
 }
 .app-shell .selection-card .selection-specs li + li:before {
@@ -2187,7 +2187,7 @@ a:focus-visible {
   background: var(--brand-soft);
   border: 1px solid var(--brand);
   border-radius: 12px;
-  color: #a83c02;
+  color: var(--brand-text);
   font-size: 13px;
   font-weight: 750;
   white-space: nowrap;
@@ -2195,13 +2195,13 @@ a:focus-visible {
 }
 @media (hover: hover) and (pointer: fine) {
   .app-shell .header-end .header-post:hover {
-    background: #ffe6d5;
+    background: var(--brand-soft);
     border-color: var(--brand-hover);
   }
 }
 .app-shell .header-end .header-post strong {
   background: var(--paper);
-  color: #a83c02;
+  color: var(--brand-text);
 }
 .agent-city {
   display: flex;
@@ -2319,7 +2319,7 @@ a:focus-visible {
 }
 @media (hover: hover) and (pointer: fine) {
   .app-shell .header-end .header-post:hover {
-    background: #29292e;
+    background: var(--ink);
     border-color: var(--brand);
     box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 15%, transparent);
   }
@@ -2460,7 +2460,7 @@ a:focus-visible {
   border: 1px solid var(--line);
   border-radius: 16px;
   margin-top: 20px;
-  background: #fafafa;
+  background: var(--canvas);
 }
 .agent-dashboard label,
 .agent-inbox label {
@@ -2505,10 +2505,10 @@ a:focus-visible {
 }
 .request-card p {
   margin: 0;
-  color: #52525b;
+  color: var(--muted);
 }
 .request-card small {
-  color: #52525b;
+  color: var(--muted);
 }
 .request-actions {
   display: flex;
@@ -2525,13 +2525,13 @@ a:focus-visible {
   padding: 5px 10px;
   border-radius: 999px;
   background: var(--canvas);
-  color: #52525b;
+  color: var(--muted);
   align-self: flex-start;
   text-transform: capitalize;
 }
 .status-approved {
-  background: #ecfdf5;
-  color: #065f46;
+  background: var(--success-soft);
+  color: var(--success-text);
 }
 .status-requested {
   background: var(--brand-soft);
@@ -2539,8 +2539,8 @@ a:focus-visible {
 }
 .status-declined,
 .status-expired {
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 .location-gate {
   padding: 22px;
@@ -2558,7 +2558,7 @@ a:focus-visible {
   margin: 0;
 }
 .location-gate p {
-  color: #52525b;
+  color: var(--muted);
   line-height: 1.6;
 }
 .location-gate .primary,
@@ -2713,7 +2713,7 @@ a:focus-visible {
 .location-request-form > .primary:hover,
 .agent-inbox .primary:hover,
 .selection-location-gate .primary:hover {
-  background: #3f3f46;
+  background: var(--ink);
 }
 
 /* Sticky dual-action contact bar — uses theme tokens only. */
@@ -2759,7 +2759,7 @@ a:focus-visible {
   flex-shrink: 0;
   object-fit: cover;
   background: var(--brand-soft);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .sticky-contact-initials {
   display: grid;
@@ -2881,18 +2881,18 @@ a:focus-visible {
   border: 1.5px solid var(--brand);
   border-radius: 50%;
   background: var(--paper);
-  color: var(--brand);
+  color: var(--brand-text);
   text-decoration: none;
   flex-shrink: 0;
 }
 .sticky-contact-call:active {
   background: var(--brand-soft);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 @media (hover: hover) and (pointer: fine) {
   .sticky-contact-call:hover {
     background: var(--brand-soft);
-    color: var(--brand);
+    color: var(--brand-text);
   }
 }
 .sticky-contact-call:disabled {

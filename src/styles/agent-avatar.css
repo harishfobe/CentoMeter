@@ -4,7 +4,7 @@
   place-items: center;
   flex: none;
   border-radius: 999px;
-  background: #f96b13;
+  background: var(--brand);
   color: #fff;
   font-weight: 800;
   letter-spacing: 0.01em;

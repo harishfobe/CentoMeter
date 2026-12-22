@@ -55,7 +55,7 @@
 
 .property-card.listing-row .save-button.is-saved,
 .property-card.listing-row .save-button[aria-pressed="true"] {
-  color: var(--brand);
+  color: var(--brand-text);
   background: transparent;
   border: 0;
 }
@@ -105,7 +105,7 @@
 }
 
 .property-card.listing-row .listing-row-price strong {
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 800;
 }
 

@@ -17,6 +17,7 @@ import "./styles/craft.css";
 import "./styles/land-listing.css";
 import "./styles/agent-dashboard.css";
 import "./styles/polish.css";
+import "./styles/colour-system.css";
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
     <MotionConfig reducedMotion="user">

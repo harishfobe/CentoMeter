@@ -1,0 +1,301 @@
+/* One colour system for every screen.
+   The palette lives in :root (minimal.css). This file sets the shared rules:
+     1. Page background   2. Cards      3. Chips      4. Tabs, bars and tiles
+     5. Bottom menu       6. Contact    7. Avatars
+   ":not(#_)" only raises priority, so these win over older per-page rules. */
+
+/* 1. Page background: grey behind cards, white for search, forms and sign-in */
+.app-shell:is(
+    .view-saved,
+    .view-profile,
+    .view-agents,
+    .view-agent,
+    .view-agent-dashboard,
+    .view-packages
+  ):not(#_) {
+  background: var(--canvas);
+}
+.packages-page:not(#_) {
+  background: var(--canvas);
+}
+
+/* 2. Cards: white with one border colour */
+:is(
+  .pf-card,
+  .listing-row.pc2,
+  .av-card,
+  .ha-card,
+  .sc-card,
+  .agent-listing,
+  .ad2-card,
+  .ad2-id,
+  .ad2-metrics > div,
+  .ad2-empty,
+  .pf2-head,
+  .pf2-stats button,
+  .pf2-promo.is-agent,
+  .pf2 .profile-links,
+  .pf2-signout,
+  .ac-tabs,
+  .ac-empty,
+  .pd-lister,
+  .pd-directions,
+  .lg2,
+  .package-card,
+  .library-item
+):not(#_) {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+}
+/* A card inside another card needs no second frame */
+.home-project .listing-row.pc2:not(#_) {
+  border: 0;
+  box-shadow: none;
+}
+:is(.ad2-add, .ml-add, .emi2-result):not(#_) {
+  background: var(--brand-soft);
+  border-color: var(--brand-line);
+}
+
+/* 3. Chips: white with a grey outline; black when selected */
+:is(
+  .mx-chip,
+  .mx-fopt,
+  .mx-opt,
+  .sp-chip,
+  .sp-area,
+  .adx-chips button,
+  .ad2-chips button,
+  .post-flow .chip,
+  .finder-quick .chip,
+  .finder-sheet .chip,
+  .av-near-chip,
+  .av-filters > .chips .chip,
+  .av-chip,
+  .av-select,
+  .saved-collection-pills button
+):not(#_) {
+  background: var(--paper) !important;
+  border-color: transparent;
+  color: var(--ink) !important;
+  box-shadow: inset 0 0 0 1px var(--line) !important;
+}
+:is(
+  .mx-chip.on,
+  .mx-fopt.on,
+  .mx-opt.on,
+  .sp-chip.on,
+  .sp-area.on,
+  .adx-chips button[aria-pressed="true"],
+  .ad2-chips button[aria-pressed="true"],
+  .post-flow .chip.selected,
+  .finder-quick .chip[aria-pressed="true"],
+  .finder-sheet .chip:is([aria-pressed="true"], [aria-checked="true"]),
+  .av-near-chip.on,
+  .av-filters > .chips .chip[aria-pressed="true"],
+  .saved-collection-pills button[aria-pressed="true"]
+):not(#_) {
+  background: var(--ink) !important;
+  border-color: transparent !important;
+  color: var(--paper) !important;
+  box-shadow: none !important;
+}
+:is(
+    .mx-chip.on,
+    .mx-fopt.on,
+    .sp-chip.on,
+    .sp-area.on,
+    .post-flow .chip.selected,
+    .finder-quick .chip[aria-pressed="true"],
+    .av-near-chip.on
+  ):not(#_)
+  :is(svg, small) {
+  color: inherit !important;
+}
+/* Over the map, chips keep a shadow so they stand off the tiles */
+.map-explorer:not(.mx-inline) .mx-chip:not(.on):not(#_) {
+  box-shadow: 0 1px 6px rgba(24, 24, 27, 0.12) !important;
+}
+/* Labels that can't be tapped: quiet grey */
+:is(.ss-tags li, .ad2-tags li, .av-tags span, .av-tag):not(#_) {
+  background: var(--canvas);
+  color: var(--text);
+}
+
+/* 4. Tabs, switches and tiles: soft orange when selected */
+:is(.mx-segb, .segment, .ad2-status):not(#_) {
+  background: var(--canvas);
+  border-color: transparent;
+}
+/* On the grey page the bar itself is white */
+:is(.av-seg, .ad2-tabs, .ac-tabs):not(#_) {
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+:is(
+  .mx-segb button.on,
+  .av-seg button[aria-pressed="true"],
+  .ad2-tabs button[aria-selected="true"],
+  .ad2-status button[aria-checked="true"],
+  .ac-tabs button.active,
+  .login-role button[aria-selected="true"]
+):not(#_) {
+  background: var(--brand-soft) !important;
+  color: var(--brand-text) !important;
+  box-shadow: none !important;
+}
+.ac-tabs button.active:not(#_) :is(svg, strong) {
+  color: inherit;
+}
+.browse-tabs button.active:not(#_) {
+  color: var(--brand-text);
+}
+:is(
+  .sp-type.on,
+  .mx-tile.on,
+  .post-flow .intent .selected,
+  .post-flow .type-grid .selected,
+  .sv-slots button[aria-checked="true"],
+  .sv-methods button[aria-checked="true"]
+):not(#_) {
+  background: var(--brand-soft) !important;
+  border-color: var(--brand) !important;
+  color: var(--brand-text) !important;
+  box-shadow: inset 0 0 0 1px var(--brand) !important;
+}
+:is(.sp-type, .mx-tile):not(.on):not(#_) {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* Filter tiles already have a border of their own */
+.mx-tile:not(.on):not(#_) {
+  border-color: var(--line);
+  box-shadow: none;
+}
+.sp-type:not(.on):not(#_) i {
+  background: var(--canvas);
+}
+.sp-details:not(#_) {
+  background: var(--canvas);
+  border-color: var(--line);
+}
+
+/* Buy / Rent switches. Home: white pill. Search and map: solid orange. */
+:is(.hs-seg, .sp-seg, .mx-seg):not(#_) {
+  background: var(--switch);
+}
+.hs-seg button.on:not(#_) {
+  background: var(--paper);
+  color: var(--ink);
+}
+.hs-seg button.on:not(#_) svg {
+  color: var(--brand-text);
+}
+:is(.sp-seg, .mx-seg) button.on:not(#_) {
+  background: var(--brand);
+  color: var(--paper);
+}
+/* Chosen visit day: solid orange */
+:is(.sv-days > button[aria-pressed="true"], .sv-more.is-on):not(#_) {
+  border-color: var(--brand-text);
+  background: var(--brand-text);
+  color: var(--paper);
+}
+.pf2-promo:not(.is-agent):not(#_) {
+  border-color: var(--brand-line);
+  background: linear-gradient(135deg, var(--brand-soft) 0%, var(--paper) 80%);
+}
+.pf2-promo:not(.is-agent) .pf2-promo-icon:not(#_) {
+  background: var(--brand-text);
+}
+.package-price strong:not(#_) {
+  color: var(--brand);
+}
+
+/* 5. Bottom menu */
+.bottom-nav button:not(#_) {
+  color: var(--muted);
+}
+.bottom-nav button:not(#_) small {
+  color: inherit;
+}
+.bottom-nav button:is(.active, [aria-current="page"]):not(#_) {
+  color: var(--brand-text);
+}
+.bottom-nav .nav-active-bg:not(#_) {
+  background: var(--brand-soft);
+}
+
+/* 6. Contact: WhatsApp is always green, Call is always orange */
+:is(
+  .pf-wa,
+  .sticky-contact-whatsapp,
+  .av-actions .primary.agent-reach,
+  .av-actions a.primary
+):not(#_) {
+  background: var(--whatsapp) !important;
+  border-color: var(--whatsapp) !important;
+  color: var(--paper) !important;
+}
+.pf-call:not(#_) {
+  background: var(--brand);
+}
+
+/* 7. Initials: soft orange circle with orange letters */
+:is(
+  .agent-initials,
+  .sticky-contact-initials,
+  .pf-avatar,
+  span.pd-lister-avatar,
+  .pf2 .large-avatar
+):not(#_) {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+
+/* 8. Status: green = available / approved, orange = waiting, grey = closed */
+:is(
+  .pill.is-available,
+  .status-approved,
+  .status-accepted,
+  .ml-status:not(.is-off),
+  .land-approval-banner-item
+):not(#_) {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+.land-approval-banner-item:not(#_) svg {
+  color: inherit;
+}
+.status-requested:not(#_) {
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+:is(
+  .status-declined,
+  .status-expired,
+  .status-revoked,
+  .status-unrequested,
+  .ml-status.is-off
+):not(#_) {
+  background: var(--canvas);
+  color: var(--muted);
+}
+
+/* 9. Small leftovers */
+.home-spotlight-tag:not(#_) {
+  background: rgba(24, 24, 27, 0.8);
+  color: var(--paper);
+}
+.home-spotlight-tag:not(#_) svg {
+  color: var(--paper);
+}
+.sticky-contact-bar:not(#_) {
+  background: var(--paper);
+}
+.login-role button:not(#_) {
+  border-bottom-color: transparent;
+}
+.rent-home-deposit:not(#_) {
+  color: var(--muted);
+}

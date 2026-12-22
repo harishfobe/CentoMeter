@@ -228,7 +228,7 @@ img {
 }
 .explore-heading em {
   font-style: normal;
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 .search-controls {
   display: flex;
@@ -294,13 +294,13 @@ img {
 .filter-button.has-filter {
   background: var(--brand-soft);
   border-color: var(--brand-active);
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 @media (hover: hover) and (pointer: fine) {
   .filter-button:hover {
     background: var(--brand-soft);
     border-color: var(--brand-active);
-    color: var(--brand-active);
+    color: var(--brand-text);
   }
 }
 .explore-toolbar {
@@ -380,7 +380,7 @@ img {
   color: var(--muted);
 }
 .intent-tabs button.active {
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 @media (hover: hover) and (pointer: fine) {
   .intent-tabs button:hover {
@@ -651,12 +651,12 @@ img {
   z-index: 1;
 }
 .save-button.is-saved {
-  color: var(--brand-active);
+  color: var(--brand-text);
   background: var(--paper);
 }
 @media (hover: hover) and (pointer: fine) {
   .save-button:hover {
-    color: var(--brand-active);
+    color: var(--brand-text);
     background: var(--paper);
   }
 }
@@ -862,7 +862,7 @@ img {
   border-radius: 10px;
 }
 .bottom-nav button.active {
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 .bottom-nav button.active > span {
   background: var(--brand-soft);
@@ -927,7 +927,7 @@ img {
 }
 @media (hover: hover) and (pointer: fine) {
   .back-button:hover {
-    color: var(--brand-active);
+    color: var(--brand-text);
   }
 }
 .primary,
@@ -963,7 +963,7 @@ img {
   }
 }
 .text-button {
-  color: var(--brand-active);
+  color: var(--brand-text);
   font-size: 13px;
   font-weight: 600;
   padding: 10px 0;
@@ -1019,7 +1019,7 @@ img {
   margin-bottom: 20px;
 }
 .saved-outline {
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 .detail-gallery {
   height: 360px;
@@ -1065,7 +1065,7 @@ img {
 }
 .pill {
   display: inline-flex;
-  color: var(--brand-active);
+  color: var(--brand-text);
   background: var(--brand-soft);
   border-radius: 5px;
   padding: 6px 9px;
@@ -1291,7 +1291,7 @@ img {
   font-size: 12px;
 }
 .stepper .active {
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 .stepper .active span {
   background: var(--brand-active);
@@ -1560,7 +1560,7 @@ textarea {
 .login-role button[aria-selected="true"] {
   background: var(--brand-soft);
   border-bottom-color: var(--brand);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .login-input {
   display: flex;
@@ -1614,7 +1614,7 @@ textarea {
 .login-alt {
   min-height: 44px;
   padding: 0 2px;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -1696,7 +1696,7 @@ textarea {
   font-size: 15px;
 }
 .login-switch button {
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 700;
   min-height: 44px;
 }
@@ -1762,7 +1762,7 @@ textarea {
 .package-price strong {
   font-size: 22px;
   letter-spacing: -0.03em;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .package-price span,
 .package-card ul {
@@ -1815,7 +1815,7 @@ textarea {
   font-weight: 700;
 }
 .profile-photo-label {
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .profile-card h2 {
   font-size: 23px;
@@ -1866,7 +1866,7 @@ textarea {
 }
 @media (hover: hover) and (pointer: fine) {
   .profile-links button:hover {
-    color: var(--brand-active);
+    color: var(--brand-text);
   }
 }
 .profile-card > .primary {
@@ -3062,7 +3062,7 @@ textarea {
 .property-type-option.selected {
   background: var(--brand-soft);
   border-color: var(--brand-active);
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 .property-type-toolbar .property-type-options {
   overflow-x: auto;
@@ -3138,7 +3138,7 @@ textarea {
   }
 }
 .chip.active {
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 .header-post strong {
   background: var(--brand-soft);
@@ -3188,7 +3188,7 @@ textarea {
 .quick-filter-chips button[aria-pressed="true"] {
   border-color: var(--brand);
   background: var(--brand-soft);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .discovery-actions .chip {
   display: flex;
@@ -3287,7 +3287,7 @@ textarea {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #d4d4d8;
+  background: var(--line);
   flex: 0 0 auto;
   transform-origin: center;
   transition: scale 160ms var(--ease-out);
@@ -3674,8 +3674,7 @@ textarea {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
+  background: linear-gradient(
       135deg,
       color-mix(in srgb, var(--line) 80%, transparent) 25%,
       transparent 25% 50%,
@@ -3773,12 +3772,12 @@ textarea {
 }
 @media (hover: hover) and (pointer: fine) {
   .activity-tabs button:hover {
-    color: var(--brand-active);
+    color: var(--brand-text);
     border-color: var(--line);
   }
 }
 .activity-tabs button.active {
-  color: var(--brand-active);
+  color: var(--brand-text);
   background: linear-gradient(145deg, var(--paper) 20%, var(--brand-soft));
   border-color: var(--line);
   box-shadow: 0 7px 22px color-mix(in srgb, var(--ink) 10%, transparent);
@@ -3829,7 +3828,7 @@ textarea {
 }
 .activity-tabs button.active .activity-tab-count {
   background: var(--canvas);
-  color: var(--brand-active);
+  color: var(--brand-text);
 }
 .activity-tabs button:focus-visible {
   outline-offset: 2px;
@@ -3891,7 +3890,7 @@ textarea {
   line-height: 1.45;
 }
 .land-price-equivalent {
-  color: var(--placeholder, #a1a1aa) !important;
+  color: var(--placeholder, var(--placeholder)) !important;
   font-size: 12px !important;
 }
 .land-summary {
@@ -4043,7 +4042,7 @@ textarea {
   font-weight: 500;
 }
 .rent-home-deposit {
-  color: var(--placeholder, #a1a1aa) !important;
+  color: var(--placeholder, var(--placeholder)) !important;
   font-size: 13px !important;
   font-weight: 500;
 }
@@ -4056,7 +4055,7 @@ textarea {
   font-weight: 500;
 }
 .rent-pg-deposit {
-  color: var(--placeholder, #a1a1aa) !important;
+  color: var(--placeholder, var(--placeholder)) !important;
   font-size: 13px !important;
   font-weight: 500;
 }
@@ -4069,7 +4068,7 @@ textarea {
   font-weight: 500;
 }
 .rent-commercial-deposit {
-  color: var(--placeholder, #a1a1aa) !important;
+  color: var(--placeholder, var(--placeholder)) !important;
   font-size: 13px !important;
   font-weight: 500;
 }
@@ -4498,7 +4497,7 @@ textarea {
 .results-bar .rb-title p {
   margin: 3px 0 0;
   font-size: 13px;
-  color: #71717a;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

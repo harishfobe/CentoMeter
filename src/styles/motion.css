@@ -51,12 +51,12 @@
   overflow: visible;
 }
 .agent-photo-strip {
-  background: #ebe5dc;
+  background: var(--canvas);
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
 }
 .agent-photo-strip img {
-  background: #ebe5dc;
+  background: var(--canvas);
   aspect-ratio: 8/5;
   animation: none;
 }
@@ -110,7 +110,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #f0f0f2;
+  background: var(--canvas);
   min-height: 220px;
   animation: none;
 }
@@ -352,7 +352,7 @@
 }
 .agent-success-check {
   fill: none;
-  stroke: #15803d;
+  stroke: var(--success-text);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;

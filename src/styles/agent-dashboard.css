@@ -65,7 +65,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .agent-desk h1 {
@@ -162,7 +162,7 @@
 
 .agent-desk .desk-tabs [aria-selected="true"] {
   background: var(--brand-soft);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .agent-desk .desk-panel {

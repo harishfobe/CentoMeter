@@ -159,7 +159,7 @@ function ListingCard({
         ) : null}
       </button>
       <div className="agent-listing-chips">
-        <span className="pill">{statusLabel(p.status)}</span>
+        <span className={"pill is-" + (p.status || "available")}>{statusLabel(p.status)}</span>
         {recent ? (
           <span className="pill agent-confirmed">Recently confirmed</span>
         ) : (

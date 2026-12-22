@@ -2,12 +2,12 @@
    and a sticky bar with the chosen slot and the submit button. */
 .sv-form,
 .sv-sent {
-  --sv-ink: #17130f;
-  --sv-text: #2f2a26;
-  --sv-mut: #7a726b;
-  --sv-line: #e6e8ee;
-  --sv-o: #ea580c;
-  --sv-soft: #fff4ec;
+  --sv-ink: var(--ink);
+  --sv-text: var(--text);
+  --sv-mut: var(--muted);
+  --sv-line: var(--line);
+  --sv-o: var(--brand);
+  --sv-soft: var(--brand-soft);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
@@ -125,7 +125,7 @@
   line-height: 1.1;
 }
 .sv-form .sv-days > button.is-weekend small:first-child {
-  color: var(--sv-o);
+  color: var(--brand-text);
 }
 .sv-form .sv-days > button[aria-pressed="true"],
 .sv-days .sv-more.is-on {
@@ -139,7 +139,7 @@
 }
 .sv-days .sv-more {
   border-style: dashed;
-  color: var(--sv-o);
+  color: var(--brand-text);
 }
 .sv-days .sv-more input {
   position: absolute;
@@ -179,7 +179,7 @@
 .sv-form .sv-methods button[aria-checked="true"] {
   border-color: var(--sv-o);
   background: var(--sv-soft);
-  color: var(--sv-o);
+  color: var(--brand-text);
   box-shadow: inset 0 0 0 1px var(--sv-o);
 }
 
@@ -221,7 +221,7 @@
 .sv-form .sv-fields input:focus {
   border-color: var(--sv-o);
   outline: 0;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+  box-shadow: 0 0 0 3px rgba(249, 107, 19, 0.14);
 }
 .sv-phone {
   display: flex;
@@ -236,7 +236,7 @@
   border: 1px solid var(--sv-line);
   border-right: 0;
   border-radius: 12px 0 0 12px;
-  background: #f6f6f7;
+  background: var(--canvas);
   color: var(--sv-text);
   font-size: 15px;
   font-weight: 700;
@@ -322,8 +322,8 @@
   width: 64px;
   height: 64px;
   border-radius: 999px;
-  background: #ecfdf3;
-  color: #16a34a;
+  background: var(--success-soft);
+  color: var(--success);
 }
 .sv-sent h3 {
   margin: 6px 0 0;
@@ -349,7 +349,7 @@
 .sv-ticket dl > div {
   padding: 10px 12px;
   border-radius: 12px;
-  background: #f6f6f7;
+  background: var(--canvas);
 }
 .sv-ticket dt {
   color: var(--sv-mut);

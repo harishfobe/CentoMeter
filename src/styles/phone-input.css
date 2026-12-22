@@ -9,13 +9,13 @@
   min-width: 0;
   min-height: 48px;
   overflow: hidden;
-  border: 1px solid #e1e4ea;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
 }
 .phone91:focus-within {
-  border-color: #ea580c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(249, 107, 19, 0.14);
 }
 .phone91 .phone91-code {
   display: grid;
@@ -23,9 +23,9 @@
   flex: none;
   min-width: 52px;
   padding: 0 12px;
-  border-right: 1px solid #e1e4ea;
-  background: #f6f6f7;
-  color: #2f2a26;
+  border-right: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--text);
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
@@ -50,9 +50,9 @@
   outline: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: #17130f;
+  color: var(--ink);
   font-size: 16px;
 }
 .phone91:has(> input[aria-invalid="true"]) {
-  border-color: #dc2626;
+  border-color: var(--danger);
 }

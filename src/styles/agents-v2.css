@@ -5,14 +5,14 @@
   padding-right: 0;
 }
 .av2 {
-  --av-o: #e8590c;
-  --av-os: #fff1e8;
-  --av-ink: #17130f;
-  --av-mut: #7a726b;
-  --av-line: #ece6df;
-  --av-soft: #f4f0ec;
-  --av-bg: #f4f4f5;
-  --av-green: #15803d;
+  --av-o: var(--brand);
+  --av-os: var(--brand-soft);
+  --av-ink: var(--ink);
+  --av-mut: var(--muted);
+  --av-line: var(--line);
+  --av-soft: var(--canvas);
+  --av-bg: var(--canvas);
+  --av-green: var(--success-text);
   background: var(--av-bg);
   color: var(--av-ink);
 }
@@ -31,7 +31,7 @@
   font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--av-o);
+  color: var(--brand-text);
 }
 .av2.av2.av2 .av-intro h1 {
   margin: 0;
@@ -66,8 +66,8 @@
   background: #fff;
   border: 0;
   box-shadow:
-    0 1px 2px rgba(23, 19, 15, 0.05),
-    0 8px 22px rgba(23, 19, 15, 0.06);
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    0 8px 22px rgba(24, 24, 27, 0.06);
 }
 .av2.av2.av2 .finder-search > svg {
   color: var(--av-o);
@@ -86,8 +86,8 @@
   background: #fff;
   color: var(--av-ink);
   box-shadow:
-    0 1px 2px rgba(23, 19, 15, 0.05),
-    0 8px 22px rgba(23, 19, 15, 0.06);
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    0 8px 22px rgba(24, 24, 27, 0.06);
 }
 .av2.av2.av2 .finder-filter-trigger > span {
   position: absolute;
@@ -147,7 +147,7 @@
 }
 .av2.av2.av2 .finder-quick .chip[aria-pressed="true"] {
   background: var(--av-os);
-  color: #c84f0b;
+  color: var(--brand-text);
   box-shadow: inset 0 0 0 1.5px var(--av-o);
   font-weight: 650;
 }
@@ -207,8 +207,8 @@
   border-radius: 20px;
   background: #fff;
   box-shadow:
-    0 1px 2px rgba(23, 19, 15, 0.05),
-    0 10px 28px rgba(23, 19, 15, 0.06);
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    0 10px 28px rgba(24, 24, 27, 0.06);
 }
 .av2 .av-top {
   display: flex;
@@ -265,7 +265,7 @@
   border-radius: 999px;
   border: 0;
   background: var(--av-os);
-  color: #c84f0b;
+  color: var(--brand-text);
   font-size: 13px;
   font-weight: 650;
 }
@@ -288,7 +288,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22c55e;
+  background: var(--whatsapp);
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
 }
 .av2 .av-stats {
@@ -350,7 +350,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(23, 19, 15, 0.5);
+  background: rgba(24, 24, 27, 0.5);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
@@ -376,7 +376,7 @@
   padding: 0 10px;
   border-radius: 999px;
   background: var(--av-soft);
-  color: #4a443f;
+  color: var(--text);
   font-size: 12px;
   font-weight: 550;
 }
@@ -438,15 +438,19 @@
   background: #fff;
   overflow: hidden;
   box-shadow:
-    0 1px 2px rgba(23, 19, 15, 0.05),
-    0 12px 30px rgba(23, 19, 15, 0.07);
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    0 12px 30px rgba(24, 24, 27, 0.07);
 }
 .av2 .av-cover {
   height: 92px;
   background:
-    radial-gradient(120% 140% at 0% 0%, #ffd9c2 0%, transparent 55%),
-    radial-gradient(120% 140% at 100% 0%, #f6e7d8 0%, transparent 60%),
-    linear-gradient(135deg, #fff1e8, #f4f0ec);
+    radial-gradient(120% 140% at 0% 0%, var(--brand-line) 0%, transparent 55%),
+    radial-gradient(
+      120% 140% at 100% 0%,
+      var(--brand-soft) 0%,
+      transparent 60%
+    ),
+    linear-gradient(135deg, var(--brand-soft), var(--canvas));
 }
 .av2 .av-hero-body {
   padding: 0 18px 18px;
@@ -473,7 +477,7 @@
 }
 .av2.av2.av2 .av-hero h1 abbr {
   display: inline-flex;
-  color: var(--av-o);
+  color: var(--brand-text);
   text-decoration: none;
   border: 0;
 }
@@ -495,13 +499,13 @@
   gap: 5px;
   margin: 8px 0 0;
   font-size: 13.5px;
-  color: #4a443f;
+  color: var(--text);
 }
 .av2.av2.av2 .av-bio {
   margin: 12px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #3a342f;
+  color: var(--text);
 }
 .av2.av2.av2 .av-hero .agent-stats {
   display: grid;
@@ -656,7 +660,7 @@
 .av2.av2.av2 .av-seg button[aria-pressed="true"] {
   background: #fff;
   color: var(--av-ink);
-  box-shadow: 0 1px 4px rgba(23, 19, 15, 0.12);
+  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.12);
 }
 .av2 .av-chiprow,
 .av2.av2.av2 .av-filters > .chips {
@@ -693,7 +697,7 @@
 }
 .av2.av2.av2 .av-filters > .chips .chip[aria-pressed="true"] {
   background: var(--av-os);
-  color: #c84f0b;
+  color: var(--brand-text);
   box-shadow: inset 0 0 0 1.5px var(--av-o);
   font-weight: 650;
 }
@@ -743,8 +747,8 @@
   background: #fff;
   overflow: hidden;
   box-shadow:
-    0 1px 2px rgba(23, 19, 15, 0.05),
-    0 10px 28px rgba(23, 19, 15, 0.06);
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    0 10px 28px rgba(24, 24, 27, 0.06);
 }
 /* On an agent's own page every listing is theirs, so "Posted by agent" adds nothing. */
 .av2.av2.av2 .agent-listing .property-card-poster {
@@ -764,7 +768,7 @@
   padding: 0 10px;
   border-radius: 999px;
   background: var(--av-soft);
-  color: #4a443f;
+  color: var(--text);
   font-size: 12px;
   font-weight: 600;
   display: inline-flex;
@@ -876,8 +880,8 @@
   border-radius: 18px;
   background: #fff;
   box-shadow:
-    0 1px 2px rgba(23, 19, 15, 0.05),
-    0 10px 26px rgba(23, 19, 15, 0.07);
+    0 1px 2px rgba(24, 24, 27, 0.05),
+    0 10px 26px rgba(24, 24, 27, 0.07);
 }
 .av2.av2.av2 .finder-search {
   height: 48px;
@@ -901,7 +905,7 @@
 }
 .av2.av2.av2 .finder-filter-trigger.has-filter {
   background: var(--av-os);
-  color: #c84f0b;
+  color: var(--brand-text);
 }
 .av2.av2.av2 .finder-filter-trigger .filter-count {
   top: -4px;
@@ -954,7 +958,7 @@
   width: 40px;
   height: 4px;
   border-radius: 2px;
-  background: #e4ded8;
+  background: var(--line);
 }
 .av2 .finder-sheet.av-sheet .finder-sheet-body {
   padding: 4px 20px 8px;
@@ -1085,7 +1089,7 @@
   margin: 0;
   border: 0;
   border-radius: 999px;
-  background: #ddd6cf;
+  background: var(--line);
   cursor: pointer;
 }
 .av2 .finder-sheet.av-sheet .av-switch input::after {
@@ -1097,7 +1101,7 @@
   height: 22px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.2);
   transition: transform 0.18s ease;
 }
 .av2 .finder-sheet.av-sheet .av-switch input:checked {
@@ -1140,7 +1144,7 @@
   font-weight: 700;
 }
 .av2.av2 .finder-sheet.av-sheet footer .primary:disabled {
-  background: #e4ded8;
+  background: var(--line);
   color: var(--av-mut);
 }
 
@@ -1165,7 +1169,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #e4ded8;
+  background: var(--line);
   color: var(--av-ink);
 }
 .av2.av2 .finder-sheet.av-sheet .av-locate {
@@ -1179,7 +1183,7 @@
   border: 0;
   border-radius: 12px;
   background: var(--av-os);
-  color: #c84f0b;
+  color: var(--brand-text);
   font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
@@ -1276,6 +1280,6 @@
 .av2.av2.av2 .finder-active .av-clear-all {
   background: transparent;
   box-shadow: none;
-  color: var(--av-o);
+  color: var(--brand-text);
   font-weight: 650;
 }

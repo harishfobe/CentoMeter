@@ -49,7 +49,7 @@
   flex: none;
   overflow: hidden;
   border-radius: 8px;
-  background: #1c1a18;
+  background: var(--ink);
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -94,7 +94,7 @@
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    #f97316 0 var(--fill),
+    var(--brand) 0 var(--fill),
     rgba(255, 255, 255, 0.25) var(--fill) 100%
   );
   -webkit-appearance: none;
@@ -105,7 +105,7 @@
   height: 24px;
   border: 3px solid #fff;
   border-radius: 999px;
-  background: #f97316;
+  background: var(--brand);
   -webkit-appearance: none;
   appearance: none;
 }
@@ -114,7 +114,7 @@
   height: 20px;
   border: 3px solid #fff;
   border-radius: 999px;
-  background: #f97316;
+  background: var(--brand);
 }
 .crop-actions {
   display: grid;
@@ -137,7 +137,7 @@
   color: #fff;
 }
 .crop .crop-save {
-  background: #ea580c;
+  background: var(--brand);
   color: #fff;
 }
 .crop .crop-save:disabled {

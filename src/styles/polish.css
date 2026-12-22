@@ -3,7 +3,7 @@
 
 :root {
   --hairline: color-mix(in srgb, var(--ink) 8%, transparent);
-  --caption: #52525b;
+  --caption: var(--muted);
 }
 
 .price,

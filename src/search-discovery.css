@@ -85,7 +85,7 @@
   border: 0;
   border-radius: 9999px;
   background: var(--paper);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 14px rgba(24, 24, 27, 0.05);
 }
 .search-discovery-form:focus-within {
   outline: 2px solid var(--ink);
@@ -100,7 +100,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--brand);
+  color: var(--brand-text);
   padding: 0;
 }
 .search-discovery-form .search-locate img {
@@ -463,7 +463,7 @@
 .refine-shortcut-row button[aria-pressed="true"] {
   border-color: var(--brand);
   background: var(--brand-soft);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 .refine-search-page .area-suggestions {
   padding-left: 0;

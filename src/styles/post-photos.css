@@ -1,13 +1,13 @@
 /* Post property · photo step */
 .post-photos {
-  --pp-o: #f26a1b;
-  --pp-od: #c84f0b;
-  --pp-os: #fff1e8;
-  --pp-ink: #17130f;
-  --pp-mut: #6b645e;
-  --pp-line: #e7e2dd;
-  --pp-soft: #f4f0ec;
-  --pp-red: #d93025;
+  --pp-o: var(--brand);
+  --pp-od: var(--brand-text);
+  --pp-os: var(--brand-soft);
+  --pp-ink: var(--ink);
+  --pp-mut: var(--muted);
+  --pp-line: var(--line);
+  --pp-soft: var(--canvas);
+  --pp-red: var(--danger);
   --pp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   margin-top: 20px;
   color: var(--pp-ink);
@@ -125,7 +125,7 @@
   color: #fff;
   font-size: 12px;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.18);
   pointer-events: none;
 }
 .pp-count,
@@ -135,7 +135,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: rgba(23, 19, 15, 0.62);
+  background: rgba(24, 24, 27, 0.62);
   color: #fff;
   font-weight: 700;
   pointer-events: none;
@@ -176,7 +176,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(23, 19, 15, 0.66);
+  background: rgba(24, 24, 27, 0.66);
   color: #fff;
 }
 .pp-cover .pp-delete span {
@@ -194,9 +194,9 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border: 1.5px dashed #cfc7c0;
+  border: 1.5px dashed var(--line);
   border-radius: 14px;
-  background: #fcfaf8;
+  background: var(--canvas);
   color: var(--pp-mut);
   font-size: 12px;
   font-weight: 600;
@@ -214,7 +214,7 @@
 .pp-add small {
   font-size: 11px;
   font-weight: 500;
-  color: #9a928b;
+  color: var(--placeholder);
 }
 .pp-full {
   margin: 10px 0 0;
@@ -228,9 +228,9 @@
 /* Empty state */
 .pp-empty {
   padding: 28px 18px 18px;
-  border: 1.5px dashed #cfc7c0;
+  border: 1.5px dashed var(--line);
   border-radius: 20px;
-  background: #fcfaf8;
+  background: var(--canvas);
   text-align: center;
 }
 .pp-empty-icon {
@@ -341,7 +341,7 @@
   position: fixed;
   inset: 0;
   z-index: 2990;
-  background: rgba(23, 19, 15, 0.4);
+  background: rgba(24, 24, 27, 0.4);
   animation: pp-fade 0.2s ease;
 }
 @keyframes pp-fade {
@@ -422,7 +422,7 @@
   color: var(--pp-red);
 }
 .pp-danger i {
-  background: #fdecea;
+  background: var(--danger-soft);
 }
 
 /* Undo bar */

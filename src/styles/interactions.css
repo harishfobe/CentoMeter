@@ -131,7 +131,7 @@ a[href],
 .loading-photo {
   position: relative;
   overflow: hidden;
-  background: #f0f0f2;
+  background: var(--canvas);
   border-radius: 12px;
 }
 .loading-heading {
@@ -274,7 +274,7 @@ a[href],
   height: 52px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #f0f0f2;
+  background: var(--canvas);
 }
 .loading-identity .loading-line {
   flex: 1;
@@ -459,7 +459,8 @@ a[href],
 }
 @media (max-width: 760px), (max-width: 1024px) and (pointer: coarse) {
   .map-list-mode .listing-panel {
-    animation: map-sheet-rise var(--t-sheet, 240ms) var(--ease-drawer, var(--ease-out));
+    animation: map-sheet-rise var(--t-sheet, 240ms)
+      var(--ease-drawer, var(--ease-out));
   }
 }
 @media (prefers-reduced-motion: reduce) {
