@@ -135,6 +135,7 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
     p.photos?.length ? p.photos : [`/${p.image || "apartment"}.jpg`]
   ).slice(0, 8);
   const [index, setIndex] = useState(0);
+  const swipe = useRef(null);
   const role = posterRole(p);
   const posted = postedShort(p);
   const postedFull = landCardUpdated(p) || "";
@@ -172,36 +173,48 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
       }}
     >
       <div className="pf-media">
-        <div
-          className="pf-photos"
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+        {/* One photo at a time; swipe sideways to change it. A strip of every
+            photo in a scroller made iPhone Safari run out of memory on the map. */}
+        <button
+          type="button"
+          className="pf-photo property-image"
+          aria-label={"View " + p.title}
+          style={{ touchAction: "pan-y" }}
+          onPointerDown={(e) => {
+            swipe.current = { x: e.clientX, y: e.clientY, moved: false };
+          }}
+          onPointerUp={(e) => {
+            const start = swipe.current;
+            if (!start || photos.length < 2) return;
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+              start.moved = true;
+              setIndex(
+                (i) => (i + (dx < 0 ? 1 : -1) + photos.length) % photos.length,
+              );
+            }
+          }}
+          onClick={(e) => {
+            if (swipe.current?.moved) {
+              e.stopPropagation();
+              swipe.current = null;
+              return;
+            }
+            onOpen(p);
           }}
         >
-          {photos.map((src, i) => (
-            <button
-              type="button"
-              key={src + i}
-              className={"pf-photo" + (i === 0 ? " property-image" : "")}
-              aria-label={
-                i === 0 ? "View " + p.title : `Photo ${i + 1} of ${title}`
-              }
-              tabIndex={i === 0 ? 0 : -1}
-              onClick={() => onOpen(p)}
-            >
-              <img
-                src={publicAsset(src)}
-                alt=""
-                width="600"
-                height="600"
-                loading={i === 0 ? "lazy" : "lazy"}
-                decoding="async"
-                draggable="false"
-              />
-            </button>
-          ))}
-        </div>
+          <img
+            key={photos[index]}
+            src={publicAsset(photos[index])}
+            alt=""
+            width="600"
+            height="552"
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+          />
+        </button>
         <div className="pf-tools">
           <button
             type="button"
@@ -229,7 +242,17 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
               {photos.slice(0, 3).map((src, i) => (
                 <i
                   key={src + i}
-                  className={i === Math.min(index, 2) ? "on" : ""}
+                  className={
+                    i ===
+                    (photos.length <= 3
+                      ? index
+                      : Math.min(
+                          2,
+                          Math.round((index / (photos.length - 1)) * 2),
+                        ))
+                      ? "on"
+                      : ""
+                  }
                 />
               ))}
             </span>
