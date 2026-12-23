@@ -14,7 +14,6 @@ export default function LegalNotice({ kind, onBack }) {
         <ArrowLeft size={22} />
       </button>
       <div className="page-intro">
-        <p className="eyebrow">{privacy ? "PRIVACY" : "TERMS"}</p>
         <h1>{privacy ? "Privacy policy" : "Terms of use"}</h1>
       </div>
       {privacy ? (

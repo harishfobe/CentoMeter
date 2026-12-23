@@ -19,6 +19,9 @@ export function money(value) {
   if (Math.abs(n) >= 100000) return "₹" + Number((n / 100000).toFixed(2)) + "L";
   return "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }
+/** Cards, pins and lists show lakhs with one decimal: ₹74.6L. */
+export const shortMoney = (value) =>
+  money(value >= 1e5 && value < 1e7 ? Math.round(value / 1e4) * 1e4 : value);
 export function indianMobile(value) {
   let n = String(value ?? "")
     .trim()

@@ -3,7 +3,7 @@ import React, { useRef, useState, useEffect, memo } from "react";
 import { motion } from "motion/react";
 import { FadeSwap, tapTransition } from "../../lib/motionUi";
 import { Heart } from "lucide-react";
-import { money } from "../../PropertyModel";
+import { money, shortMoney } from "../../PropertyModel";
 import { statusLabel } from "../../lib/agents";
 import { accessStatus } from "../../lib/locationAccess";
 import {
@@ -42,7 +42,7 @@ function ListingCard({
   const [index, setIndex] = useState(0);
   const rentCosts = p.mode === "RENT";
   const recent = recentlyConfirmedSafe(p);
-  const priceText = priceWithBasis(p, { unit, formatMoney: money });
+  const priceText = priceWithBasis(p, { unit, formatMoney: shortMoney });
   return (
     <motion.article
       ref={entrance}
@@ -159,7 +159,9 @@ function ListingCard({
         ) : null}
       </button>
       <div className="agent-listing-chips">
-        <span className={"pill is-" + (p.status || "available")}>{statusLabel(p.status)}</span>
+        <span className={"pill is-" + (p.status || "available")}>
+          {statusLabel(p.status)}
+        </span>
         {recent ? (
           <span className="pill agent-confirmed">Recently confirmed</span>
         ) : (

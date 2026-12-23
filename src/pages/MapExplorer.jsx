@@ -840,9 +840,6 @@ export default function MapExplorer({
           <Focus size={20} aria-hidden="true" />
         </button>
       </div>
-      <span className="mx-label" aria-hidden="true">
-        {satellite ? "Satellite" : "Map"}
-      </span>
       <button
         type="button"
         className={"mx-save" + (searchSaved ? " on" : "")}
@@ -880,12 +877,16 @@ export default function MapExplorer({
           <span className="mx-grab" aria-hidden="true" />
           <span className="mx-list-row">
             <b aria-live="polite">{resultsLabel}</b>
-            <small>
-              {sheet === "full"
-                ? SORTS.find(([v]) => v === sort)?.[1] || "Recommended"
-                : "Swipe up for list"}
-            </small>
+            {sheet !== "full" && <small>Swipe up for list</small>}
           </span>
+        </button>
+        <button
+          type="button"
+          className={"mx-mapbtn" + (sheet === "full" ? " show" : "")}
+          onClick={() => setSheet("peek")}
+          tabIndex={sheet === "full" ? 0 : -1}
+        >
+          <MapIcon size={17} aria-hidden="true" /> Map view
         </button>
         <div
           className="mx-list-body"
@@ -918,14 +919,6 @@ export default function MapExplorer({
           <p className="mx-note">Sample listings and prices.</p>
         </div>
       </section>
-      <button
-        type="button"
-        className={"mx-mapbtn" + (sheet === "full" ? " show" : "")}
-        onClick={() => setSheet("peek")}
-        tabIndex={sheet === "full" ? 0 : -1}
-      >
-        <MapIcon size={17} aria-hidden="true" /> Map
-      </button>
 
       <div
         className={"mx-cards" + (cardOpen ? " show" : "")}

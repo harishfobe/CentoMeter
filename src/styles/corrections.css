@@ -1,0 +1,231 @@
+/* Design corrections: one chip size, even spacing, nothing covering content.
+   Loaded last; :not(#_) keeps these above the older page styles. */
+
+/* ---------- Chips: 36px high, 12px text everywhere ---------- */
+:is(
+    .mx-chip,
+    .mx-fopt,
+    .sp-chip,
+    .sp-even .sp-chip,
+    .chip,
+    .adx-chips button,
+    .adx-suggest button,
+    .ad2-chips button,
+    .agent-more-button
+  ):not(#_):not(#_) {
+  height: 36px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.av-select:not(#_) select:not(#_) {
+  font-size: 12px;
+  font-weight: 400;
+}
+:is(.ha-follow, .av-follow):not(#_) {
+  height: 34px;
+  min-height: 34px;
+}
+
+/* ---------- Map: the list's Map button sits in its header ---------- */
+.mx-list .mx-mapbtn:not(#_) {
+  z-index: 2;
+  top: 20px;
+  right: 16px;
+  bottom: auto;
+  left: auto;
+  height: 36px;
+  padding: 0 14px !important;
+  font-size: 12px;
+  box-shadow: none;
+  transform: none;
+}
+.map-explorer[data-mode="list"] .mx-list-row:not(#_) {
+  align-items: center;
+  min-height: 30px;
+}
+
+/* ---------- Pop-ups ---------- */
+.modal:not(#_) .modal-heading .icon-button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 999px;
+  background: var(--canvas);
+}
+.modal:not(#_) .modal-heading .icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+.modal:not(#_) :is(.primary, .secondary):not(.icon-button) {
+  font-size: 14px;
+}
+.modal:not(#_) .form-stack label > .phone91 {
+  margin-top: 8px;
+}
+.av2 .finder-sheet.av-sheet:not(#_) .finder-sheet-body {
+  gap: 0;
+}
+
+/* ---------- Home ---------- */
+.home-popular-rank:not(#_) {
+  width: 10px;
+  text-align: center;
+}
+
+/* ---------- Agent cards: photo dots stay visible on the white pill ---------- */
+.photo-swipe-dots:not(#_) span:not([data-active="true"]) {
+  background: #c4c4cc;
+}
+
+/* ---------- Property page ---------- */
+.pd2:not(#_) .pd-agents .ha-row {
+  margin-inline: 0;
+  padding-inline: 16px;
+  scroll-padding: 0 16px;
+}
+.pd2:not(#_) .commercial-income-badge {
+  gap: 4px;
+  margin-bottom: 0;
+}
+.pd2:not(#_):not(#_) .pd-price-rent .land-property-price > span {
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 1;
+}
+/* Highlights, amenities, facilities and services share one green-tick list */
+.pd2:not(#_)
+  :is(
+    .commercial-highlight-pills,
+    .commercial-facilities-grid,
+    .owner-listing-highlights
+  ) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  margin: 0;
+}
+.pd2:not(#_) .owner-listing-highlights {
+  grid-template-columns: 1fr;
+}
+.pd2:not(#_)
+  :is(
+    .commercial-highlight-pills .pill,
+    .commercial-facilities-grid > span,
+    .owner-listing-highlights li
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.pd2:not(#_) .commercial-facilities-grid svg {
+  color: var(--success);
+}
+.pd2:not(#_)
+  :is(.commercial-highlight-pills .pill, .owner-listing-highlights li)::before {
+  content: "";
+  position: static;
+  flex: none;
+  width: 12px;
+  height: 7px;
+  margin: -3px 2px 0;
+  border: 0 solid var(--success);
+  border-width: 0 0 2px 2px;
+  border-radius: 0;
+  background: none;
+  transform: rotate(-45deg);
+}
+
+/* ---------- Activity ---------- */
+.ac2:not(#_) .ac-tabs button {
+  grid-template-columns: 1fr 1fr;
+}
+.ac2:not(#_) .ac-tabs button svg {
+  justify-self: end;
+}
+.ac2:not(#_) .ac-tabs button strong {
+  justify-self: start;
+}
+.visit-request:not(#_) {
+  gap: 8px;
+  border-radius: 16px;
+}
+.vr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.visit-request .vr-head h3 {
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.vr-status {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+.vr-status.is-confirmed {
+  background: var(--success-soft, #e9f9ef);
+  color: var(--success);
+}
+.vr-status.is-cancelled {
+  background: var(--canvas);
+  color: var(--muted);
+}
+.visit-request .vr-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.vr-line svg {
+  flex: none;
+}
+.vr-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.vr-actions button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.vr-actions .is-danger {
+  color: var(--danger);
+}
+.vr-actions button:only-child,
+.vr-actions button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.visit-request:not(#_) .fine-print {
+  margin: 4px 0 0;
+}
+.adx-picked:not(#_):not(#_) :is(li, span) {
+  font-size: 12px;
+}

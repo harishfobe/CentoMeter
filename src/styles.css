@@ -3890,7 +3890,7 @@ textarea {
   line-height: 1.45;
 }
 .land-price-equivalent {
-  color: var(--placeholder, var(--placeholder)) !important;
+  color: var(--muted) !important;
   font-size: 12px !important;
 }
 .land-summary {
@@ -4042,7 +4042,7 @@ textarea {
   font-weight: 400;
 }
 .rent-home-deposit {
-  color: var(--placeholder, var(--placeholder)) !important;
+  color: var(--muted) !important;
   font-size: 12px !important;
   font-weight: 400;
 }
@@ -4055,7 +4055,7 @@ textarea {
   font-weight: 400;
 }
 .rent-pg-deposit {
-  color: var(--placeholder, var(--placeholder)) !important;
+  color: var(--muted) !important;
   font-size: 12px !important;
   font-weight: 400;
 }
@@ -4068,7 +4068,7 @@ textarea {
   font-weight: 400;
 }
 .rent-commercial-deposit {
-  color: var(--placeholder, var(--placeholder)) !important;
+  color: var(--muted) !important;
   font-size: 12px !important;
   font-weight: 400;
 }

@@ -13,6 +13,7 @@ import {
   BedDouble,
   User,
   Camera,
+  Store,
   Info,
   LocateFixed,
 } from "lucide-react";
@@ -55,6 +56,7 @@ import {
   pinAddress,
   postingSteps,
 } from "./lib/postingContext";
+import VillaIcon from "./components/VillaIcon";
 import "./styles/post-flow.css";
 
 const PostLocationMap = lazy(() => import("./components/PostLocationMap"));
@@ -67,7 +69,8 @@ const typeLabel = (type) =>
 const typeIcon = (type) =>
   ({
     Land: LandPlot,
-    Commercial: Building2,
+    Commercial: Store,
+    Villa: VillaIcon,
     Apartment: Building2,
     PG: BedDouble,
   })[type] || House;

@@ -830,6 +830,9 @@ export default function App() {
     // catalog.version: re-read the live catalog after Supabase reloads it.
     [drafts, profile.name, agentState.overrides, catalog.version],
   );
+  const requestCount =
+    locationRequests.length +
+    agentState.visits.filter((v) => v.viewerId === viewerId).length;
   // Saved ids whose listing still exists, so counts match the cards shown.
   const savedProperties = useMemo(
     () => allProperties.filter((p) => saved.includes(p.id)),
@@ -2301,9 +2304,7 @@ export default function App() {
                   "Requests",
                   "Requests & visits",
                   MapPin,
-                  locationRequests.length +
-                    agentState.visits.filter((v) => v.viewerId === viewerId)
-                      .length,
+                  requestCount,
                 ],
               ].map(([key, short, label, Icon, count]) => (
                 <button
@@ -2501,7 +2502,16 @@ export default function App() {
                   )}
                 </>
               )}
-              {activityTab === "locations" && (
+              {activityTab === "locations" && !requestCount && (
+                <ActivityEmpty
+                  icon={MapPin}
+                  title="No requests yet"
+                  text="Ask an agent for an exact location or a visit, and the reply shows here."
+                  onBrowse={() => navigate("results")}
+                  onMap={openMap}
+                />
+              )}
+              {activityTab === "locations" && requestCount > 0 && (
                 <>
                   <AgentRequests onNavigate={navigate} />
                   <LocationRequests
@@ -2513,25 +2523,35 @@ export default function App() {
                   />
                 </>
               )}
-              {activityTab === "contacted" && (
-                <Visits
-                  items={contactedProperties.map(({ entry }) => entry)}
-                  onChange={(items) =>
-                    setActivity((all) =>
-                      all.map(
-                        (entry) =>
-                          items.find((x) => x.id === entry.id) || entry,
-                      ),
-                    )
-                  }
-                  onOpen={(entry) => {
-                    const property = contactedProperties.find(
-                      (x) => x.entry.id === entry.id,
-                    )?.property;
-                    if (property) open(property);
-                  }}
+              {activityTab === "contacted" && !contactedProperties.length && (
+                <ActivityEmpty
+                  icon={Phone}
+                  title="No contacted properties yet"
+                  text="Book a visit from any property page to keep track of it here."
+                  onBrowse={() => navigate("results")}
+                  onMap={openMap}
                 />
               )}
+              {activityTab === "contacted" &&
+                contactedProperties.length > 0 && (
+                  <Visits
+                    items={contactedProperties.map(({ entry }) => entry)}
+                    onChange={(items) =>
+                      setActivity((all) =>
+                        all.map(
+                          (entry) =>
+                            items.find((x) => x.id === entry.id) || entry,
+                        ),
+                      )
+                    }
+                    onOpen={(entry) => {
+                      const property = contactedProperties.find(
+                        (x) => x.entry.id === entry.id,
+                      )?.property;
+                      if (property) open(property);
+                    }}
+                  />
+                )}
             </div>
           </section>
         )}

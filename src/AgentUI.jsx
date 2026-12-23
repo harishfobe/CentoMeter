@@ -144,9 +144,6 @@ export function LocationRequestForm({ p, profile, onSubmit }) {
 export function LocationRequests({ requests, items, onOpen }) {
   return (
     <div className="location-requests">
-      {!requests.length && (
-        <p>No location requests yet. Request access from an agent listing.</p>
-      )}
       {requests.map((r) => {
         const p = items.find((p) => p.id === r.propertyId);
         return (

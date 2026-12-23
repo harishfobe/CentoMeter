@@ -2,7 +2,14 @@ import { visitDates } from "./JourneyUX";
 import { typeLabel } from "./PropertyTypes";
 import { SLOTS } from "./components/SiteVisit";
 import React, { useState } from "react";
-import { ArrowRight, Pencil, Search, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  Pencil,
+  Search,
+  Trash2,
+  User,
+} from "lucide-react";
 import "./styles/sheets.css";
 
 /** Suffix-only price basis for legacy call sites ("/month"). Prefer listingPresentation.priceWithBasis. */
@@ -175,58 +182,71 @@ export function Visits({ items, onChange, onOpen }) {
     <div className="form-stack">
       {items.length ? (
         items.map((a) => (
-          <article className="library-item" key={a.id}>
-            <h3>{a.title}</h3>
-            {onOpen && (
-              <button className="secondary" onClick={() => onOpen(a)}>
-                View property
-              </button>
+          <article className="library-item visit-request" key={a.id}>
+            <div className="vr-head">
+              <h3>{a.title}</h3>
+              <span className={"vr-status is-" + a.status.toLowerCase()}>
+                {a.status}
+              </span>
+            </div>
+            {a.date ? (
+              <p className="vr-line">
+                <CalendarDays size={16} aria-hidden="true" />
+                {visitDay(a.date)} · {a.slot}
+              </p>
+            ) : (
+              <p className="vr-line">{a.kind}</p>
             )}
-            <p>
-              {a.kind} · {a.status}
-            </p>
-            {a.date && (
-              <p>
-                {visitDay(a.date)} · {a.slot} IST
+            {(a.person || a.method) && (
+              <p className="vr-line">
+                <User size={16} aria-hidden="true" />
+                {[a.person, a.method && "Contact by " + a.method]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             )}
-            <small>
-              {a.person} · Preferred contact: {a.method}
-            </small>
-            {a.status !== "Cancelled" && a.date && (
-              <div className="action-row">
-                <button className="secondary" onClick={() => setEditing(a.id)}>
-                  Reschedule
+            <div className="vr-actions">
+              {onOpen && (
+                <button type="button" onClick={() => onOpen(a)}>
+                  View property
                 </button>
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    setEditing(null);
-                    onChange(
-                      items.map((x) =>
-                        x.id === a.id ? { ...x, status: "Cancelled" } : x,
-                      ),
-                    );
-                  }}
-                >
-                  Cancel request
-                </button>
-                {a.status !== "Confirmed" && (
+              )}
+              {a.status !== "Cancelled" && a.date && (
+                <>
+                  <button type="button" onClick={() => setEditing(a.id)}>
+                    Reschedule
+                  </button>
+                  {a.status !== "Confirmed" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange(
+                          items.map((x) =>
+                            x.id === a.id ? { ...x, status: "Confirmed" } : x,
+                          ),
+                        )
+                      }
+                    >
+                      Mark as confirmed
+                    </button>
+                  )}
                   <button
-                    className="text-button"
-                    onClick={() =>
+                    type="button"
+                    className="is-danger"
+                    onClick={() => {
+                      setEditing(null);
                       onChange(
                         items.map((x) =>
-                          x.id === a.id ? { ...x, status: "Confirmed" } : x,
+                          x.id === a.id ? { ...x, status: "Cancelled" } : x,
                         ),
-                      )
-                    }
+                      );
+                    }}
                   >
-                    Mark as confirmed
+                    Cancel request
                   </button>
-                )}
-              </div>
-            )}
+                </>
+              )}
+            </div>
             {editing === a.id && (
               <form
                 className="form-stack"

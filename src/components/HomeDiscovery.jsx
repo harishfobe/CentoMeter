@@ -7,7 +7,7 @@ import "../styles/home-agents.css";
 import PropertyCard from "./PropertyCard";
 import CarouselCard from "./CarouselCard";
 import Empty from "./Empty";
-import { money } from "../PropertyModel";
+import { shortMoney } from "../PropertyModel";
 import { landPrice } from "../JourneyUX";
 import { priceBasis } from "../Journeys";
 import { pinPrice } from "../PlotUI";
@@ -104,10 +104,10 @@ export default function HomeDiscovery({
     </section>
   );
   const price = (p) => {
-    if (p.type === "Land" && p.mode !== "BUY") return pinPrice(p, money);
+    if (p.type === "Land" && p.mode !== "BUY") return pinPrice(p, shortMoney);
     const amount = landPrice(p, priceUnit);
     return (
-      money(amount.amount) +
+      shortMoney(amount.amount) +
       (p.type === "Land" && p.mode === "BUY"
         ? amount.suffix || ""
         : priceBasis(p))

@@ -12,7 +12,7 @@ import {
   mapPoint,
   publicBoundary,
 } from "./lib/locationAccess";
-import { centers, money } from "./PropertyModel";
+import { centers, shortMoney } from "./PropertyModel";
 import { publicAsset } from "./lib/publicAsset";
 import { landPrice } from "./JourneyUX";
 import { pinPrice, plotBoundary, plotStyle } from "./PlotUI";
@@ -21,6 +21,7 @@ import "leaflet.markercluster";
 import { reducedMotion } from "./lib/agentMotion";
 const NO_ITEMS = Object.freeze([]),
   NO_HOTSPOTS = Object.freeze([]);
+
 export default function MapView({
   city,
   items = NO_ITEMS,
@@ -122,7 +123,7 @@ export default function MapView({
                   null,
                 );
                 const label = cheapest
-                  ? money(cheapest.price).replace(/\s/g, "")
+                  ? shortMoney(cheapest.price).replace(/\s/g, "")
                   : "";
                 return L.divIcon({
                   className: "price-cluster",
@@ -242,9 +243,9 @@ export default function MapView({
       }
       const label =
         p.type === "Land" && p.mode === "BUY"
-          ? money(landPrice(p, priceUnit).amount).replace(/\s/g, "") +
+          ? shortMoney(landPrice(p, priceUnit).amount).replace(/\s/g, "") +
             { total: "", cent: "/c", sqft: "/sqft" }[priceUnit]
-          : pinPrice(p, money);
+          : pinPrice(p, shortMoney);
       if (locked) {
         L.circle(point, {
           radius: Math.max(100, Number(p.privacy?.radiusM) || 800),

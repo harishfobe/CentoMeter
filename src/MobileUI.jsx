@@ -1,3 +1,4 @@
+import { priceBasis } from "./Journeys";
 import React from "react";
 import { Phone } from "lucide-react";
 import { PriceCaption } from "./MinimalUI";
@@ -153,7 +154,7 @@ export function MobilePropertyPrice({ property: p, money }) {
         <div className="mobile-property-price land-property-price">
           <strong>
             {money(p.price)}
-            <span className="pg-price-period">/month</span>
+            <span className="pg-price-period">{priceBasis(p)}</span>
           </strong>
           {meals ? <span className="rent-pg-meals">{meals}</span> : null}
           {deposit ? <span className="rent-pg-deposit">{deposit}</span> : null}

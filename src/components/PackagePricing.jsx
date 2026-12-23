@@ -43,7 +43,6 @@ export default function PackagePricing({ onBack }) {
         <ArrowLeft size={22} aria-hidden="true" />
       </button>
       <div className="page-intro">
-        <p className="eyebrow">PROFILE</p>
         <h1>Packages and pricing</h1>
         <p>Sample prices. Nothing is charged and no plan is activated.</p>
       </div>
