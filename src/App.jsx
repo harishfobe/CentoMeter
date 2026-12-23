@@ -72,13 +72,17 @@ import {
   useAgentStore,
   viewerId,
   requestVisit as recordVisitRequest,
+  takeLegacySaved,
 } from "./lib/agentStore";
 import { backendEnabled } from "./lib/supabase";
 import useBackendBridge from "./lib/useBackendBridge";
 import { reportListing, updateEmail } from "./lib/backend";
 import { openExternal } from "./lib/externalLink";
 import { publicAsset } from "./lib/publicAsset";
-import { AgentRequests, AgentSaved } from "./components/agent/AgentActivity";
+import {
+  AgentRequests,
+  AgentShortlist,
+} from "./components/agent/AgentActivity";
 import { parseAgentRoute, mergeListings } from "./lib/agents";
 import { LocationGate, LocationRequestForm, LocationRequests } from "./AgentUI";
 import {
@@ -220,7 +224,12 @@ const RequestLocationSheet = lazy(
 const initialFilters = filterDefaults;
 const readSaved = () => {
   const value = readLocal("centometer-saved", []);
-  return Array.isArray(value) ? value : [];
+  const own = Array.isArray(value) ? value : [];
+  const legacy = takeLegacySaved();
+  if (!legacy.length) return own;
+  const all = [...new Set([...own, ...legacy])];
+  writeLocal("centometer-saved", all);
+  return all;
 };
 function PropertySearch({ city, value, onChange, onSearch, inputRef }) {
   const { version: catalogVersion } = useCatalog();
@@ -820,6 +829,11 @@ export default function App() {
       ).map((p) => (p.agentId ? { ...p, ...agentState.overrides[p.id] } : p)),
     // catalog.version: re-read the live catalog after Supabase reloads it.
     [drafts, profile.name, agentState.overrides, catalog.version],
+  );
+  // Saved ids whose listing still exists, so counts match the cards shown.
+  const savedProperties = useMemo(
+    () => allProperties.filter((p) => saved.includes(p.id)),
+    [allProperties, saved],
   );
   const candidates = useMemo(
     () =>
@@ -2267,7 +2281,13 @@ export default function App() {
               aria-label="Property activity"
             >
               {[
-                ["saved", "Saved", "Saved properties", Heart, saved.length],
+                [
+                  "saved",
+                  "Saved",
+                  "Saved properties",
+                  Heart,
+                  savedProperties.length,
+                ],
                 ["seen", "Viewed", "Seen properties", Eye, recent.length],
                 [
                   "contacted",
@@ -2330,8 +2350,7 @@ export default function App() {
             >
               {activityTab === "saved" && (
                 <>
-                  <AgentSaved onNavigate={navigate} />
-                  {saved.length ? (
+                  {savedProperties.length ? (
                     <>
                       {Object.values(collections).some(Boolean) && (
                         <div
@@ -2359,7 +2378,7 @@ export default function App() {
                         sort={savedSort}
                         onSort={setSavedSort}
                         comparing={comparing}
-                        count={saved.length}
+                        count={savedProperties.length}
                         onCompare={() => {
                           setComparing((on) => !on);
                           setCompareIds([]);
@@ -2368,11 +2387,10 @@ export default function App() {
                       />
                       <div className="saved-grid ac-list">
                         {sortSaved(
-                          allProperties.filter(
+                          savedProperties.filter(
                             (p) =>
-                              saved.includes(p.id) &&
-                              (collection === "All saved" ||
-                                collections[p.id] === collection),
+                              collection === "All saved" ||
+                              collections[p.id] === collection,
                           ),
                           saved,
                           savedSort,
@@ -2426,6 +2444,7 @@ export default function App() {
                             No saved properties in this list.
                           </p>
                         )}
+                      {!comparing && <AgentShortlist items={savedProperties} />}
                       {comparing && (
                         <CompareBar
                           count={compareIds.length}
@@ -2534,6 +2553,8 @@ export default function App() {
         )}
         {agentHandle && (
           <AgentProfile
+            saved={saved}
+            onSave={save}
             key={agentHandle}
             route={route}
             onNavigate={navigate}
@@ -2671,7 +2692,12 @@ export default function App() {
 
             <div className="pf2-stats">
               {[
-                [Heart, saved.length, "Saved", () => navigate("saved")],
+                [
+                  Heart,
+                  savedProperties.length,
+                  "Saved",
+                  () => navigate("saved"),
+                ],
                 [House, drafts.length, "Listings", () => setModal("drafts")],
                 [
                   Search,

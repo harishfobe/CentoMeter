@@ -1,3 +1,4 @@
+import { mergeSaved } from "../src/lib/useBackendBridge";
 import { describe, expect, it } from "vitest";
 import { parseQuickSearch } from "../src/SearchDiscovery";
 import { closedLabel, isSampleListing } from "../src/listingPresentation";
@@ -67,4 +68,17 @@ it("never shows example places on a listing someone posted", () => {
   expect(isSampleListing({ id: 1797969904440 })).toBe(false);
   expect(propertyHotspots({ id: 1797969904440, ...at })).toEqual([]);
   expect(propertyHotspots({ id: "p1", ...at }).length).toBeGreaterThan(0);
+});
+
+describe("saved properties", () => {
+  it("keeps a removed property removed after signing in again", () => {
+    // Removed here since the last sync, although the server still has it.
+    expect(mergeSaved(["a", "b"], ["a"], ["a", "b"])).toEqual(["a"]);
+    // Removed on another device.
+    expect(mergeSaved(["a"], ["a", "b"], ["a", "b"])).toEqual(["a"]);
+    // Saved here, and saved on another device.
+    expect(mergeSaved(["a", "c"], ["a", "d"], ["a"])).toEqual(["a", "c", "d"]);
+    // First sign-in: nothing is lost.
+    expect(mergeSaved(["a"], ["b"])).toEqual(["a", "b"]);
+  });
 });

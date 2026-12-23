@@ -1,13 +1,13 @@
 // Connects App state to Supabase: session, account, saved data and leads.
 // Does nothing when the backend is not configured, so demo/test builds behave as before.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { backendEnabled, supabase } from "./supabase";
+import { readLocal, writeLocal } from "../Discovery";
 import * as api from "./backend";
 import { reloadCatalog, upsertCatalogAgent, agentListings } from "./catalog";
 import {
   hydrateFollows,
   hydrateLeads,
-  hydrateSaved,
   setViewer,
   snapshot as agentSnapshot,
 } from "./agentStore";
@@ -46,6 +46,22 @@ function useServerSync(active, value, sync, onError) {
 
 const union = (a = [], b = []) => [...new Set([...a, ...b])];
 
+// What the server had for this person last time, kept on this device. It tells a
+// property removed on one device apart from one newly saved on the other.
+const SAVED_BASE = "centometer-saved-base";
+const writeSavedBase = (user, ids) => writeLocal(SAVED_BASE, { user, ids });
+const readSavedBase = (user) => {
+  const base = readLocal(SAVED_BASE, null);
+  return base?.user === user && Array.isArray(base.ids) ? base.ids : [];
+};
+/** Server list, plus what was saved here since, minus what was removed here since. */
+export function mergeSaved(server = [], local = [], base = []) {
+  return union(
+    server.filter((id) => local.includes(id) || !base.includes(id)),
+    local.filter((id) => !base.includes(id)),
+  );
+}
+
 export default function useBackendBridge({
   saved,
   setSaved,
@@ -73,11 +89,11 @@ export default function useBackendBridge({
 
   const baseSaved = useServerSync(
     active,
-    useMemo(
-      () => union(saved, agentState.saved).sort(),
-      [saved, agentState.saved],
-    ),
-    api.syncSaved,
+    saved,
+    useCallback(async (prev, next) => {
+      await api.syncSaved(prev, next);
+      writeSavedBase(api.sessionUser()?.id, next);
+    }, []),
     report,
   );
   const baseNotes = useServerSync(active, notes, api.syncNotes, report);
@@ -171,12 +187,14 @@ export default function useBackendBridge({
       setSignedIn(true);
       if (data) {
         // Server data wins; anything saved on this device before sign-in is added to it.
-        baseSaved([...data.saved].sort());
+        baseSaved(data.saved);
+        const base = readSavedBase(user.id);
         baseNotes(data.notes);
         baseCollections(data.collections);
         baseSearches(data.savedSearches);
         baseFollows(data.followed);
-        setSaved((local) => union(data.saved, local));
+        setSaved((local) => mergeSaved(data.saved, local, base));
+        writeSavedBase(user.id, data.saved);
         setNotes((local) =>
           local && Object.keys(local).length
             ? { ...local, ...data.notes }
@@ -197,8 +215,6 @@ export default function useBackendBridge({
           ];
         });
         setRecent((local) => union(data.recent, local).slice(0, 30));
-        const agentIds = new Set(agentListings.map((p) => String(p.id)));
-        hydrateSaved(data.saved.filter((id) => agentIds.has(String(id))));
         hydrateFollows(data.followed);
       }
       setHydrated(true);
@@ -232,6 +248,7 @@ export default function useBackendBridge({
     setAccountRole("user");
     setProfile(EMPTY_PROFILE);
     setSaved([]);
+    writeLocal(SAVED_BASE, null);
     setNotes({});
     setCollections({});
     setSavedSearches([]);

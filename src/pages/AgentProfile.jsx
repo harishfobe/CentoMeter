@@ -33,7 +33,6 @@ import { readLocal, writeLocal } from "../Discovery";
 import {
   useAgentStore,
   viewerId,
-  toggleStore,
   recordEvent,
   updateStore,
   notifyAgent,
@@ -52,6 +51,8 @@ export default function AgentProfile({
   onOpenListing,
   Modal,
   photo,
+  saved = [],
+  onSave: saveListing,
 }) {
   const { query, replace } = useAgentNavigation(route);
   // Agent listings open the same full property page as every other listing.
@@ -173,10 +174,10 @@ export default function AgentProfile({
   }, []);
   const onSave = useCallback(
     (id) => {
-      toggleStore("saved", id);
+      saveListing?.(id);
       recordEvent("saves", a.id);
     },
-    [a?.id],
+    [a?.id, saveListing],
   );
   const onCompare = useCallback((id) => {
     compareChanged.current = true;
@@ -215,7 +216,7 @@ export default function AgentProfile({
       key={p.id}
       p={p}
       unit={JSON.parse(deferredFilters).unit}
-      saved={store.saved.includes(p.id)}
+      saved={saved.includes(p.id)}
       request={requestMap.get(p.id)}
       unlocked={unlocked.has(p.id)}
       onSave={onSave}
@@ -285,7 +286,7 @@ export default function AgentProfile({
             <ListingGrid
               rows={rows}
               unit={JSON.parse(deferredFilters).unit}
-              saved={store.saved}
+              saved={saved}
               requests={requestMap}
               unlocked={unlocked}
               compared={compare}

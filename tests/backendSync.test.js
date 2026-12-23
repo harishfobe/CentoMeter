@@ -22,6 +22,8 @@ function query(table) {
     },
     upsert(row) {
       writes.push({ table, op: "upsert", row });
+      if (table === "saved_listings" && row.some((r) => r.listing_id === "gone"))
+        return Promise.resolve({ data: null, error: { code: "23503" } });
       return Promise.resolve({ data: null, error: null });
     },
     delete() {
@@ -89,6 +91,14 @@ beforeEach(() => {
 });
 
 describe("Supabase data layer", () => {
+  it("removes a saved property even when another one no longer exists", async () => {
+    writes.length = 0;
+    const api = await import("../src/lib/backend");
+    await api.syncSaved(["a"], ["gone", "b"]);
+    expect(writes[0]).toMatchObject({ op: "delete", vals: ["a"] });
+    expect(writes.at(-1).row).toEqual([{ listing_id: "b" }]);
+  });
+
   it("saves an owner listing with uploaded photos and keeps the phone private", async () => {
     const [saved] = await api.saveMyListings([draft], [], "Asha");
     const row = writes.find((w) => w.table === "listings").row;

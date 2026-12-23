@@ -72,26 +72,15 @@ export function AgentRequests({ onNavigate }) {
     </>
   );
 }
-export function AgentSaved({ onNavigate }) {
-  const s = useAgentStore();
+/** Send the saved listings of each agent to that agent on WhatsApp. */
+export function AgentShortlist({ items }) {
   return (
     <section>
       {agents.map((a) => {
-        const rows = mergeListings(listings, s.customListings || []).filter(
-          (p) => p.agentId === a.id && s.saved.includes(p.id),
-        );
+        const rows = items.filter((p) => p.agentId === a.id);
         return rows.length ? (
           <article className="request-card" key={a.id}>
             <h3>{a.name}</h3>
-            {rows.map((p) => (
-              <button
-                className="secondary"
-                key={p.id}
-                onClick={() => onNavigate("agent/" + a.handle + "?l=" + p.id)}
-              >
-                {p.title}
-              </button>
-            ))}
             <WhatsAppLink
               className="secondary"
               number={a.whatsapp}

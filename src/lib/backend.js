@@ -559,21 +559,29 @@ const diffIds = (prev = [], next = []) => ({
 
 export async function syncSaved(prev, next) {
   const { added, removed } = diffIds(prev, next);
-  if (added.length)
-    must(
-      await supabase.from("saved_listings").upsert(
-        added.map((listing_id) => ({ listing_id })),
-        {
-          ignoreDuplicates: true,
-        },
-      ),
-      "Saved properties could not be updated.",
-    );
+  const fallback = "Saved properties could not be updated.";
+  // Removals first, so a listing that cannot be added never blocks them.
   if (removed.length)
     must(
       await supabase.from("saved_listings").delete().in("listing_id", removed),
-      "Saved properties could not be updated.",
+      fallback,
     );
+  const add = (ids) =>
+    supabase.from("saved_listings").upsert(
+      ids.map((listing_id) => ({ listing_id })),
+      { ignoreDuplicates: true },
+    );
+  if (!added.length) return;
+  const all = await add(added);
+  if (all.error?.code !== "23503") {
+    must(all, fallback);
+    return;
+  }
+  // One of the listings no longer exists on the server: skip only that one.
+  for (const id of added) {
+    const one = await add([id]);
+    if (one.error?.code !== "23503") must(one, fallback);
+  }
 }
 
 export async function syncFollows(prev, next) {

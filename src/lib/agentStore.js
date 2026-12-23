@@ -40,9 +40,14 @@ export function hydrateFollows(followed) {
   };
   listeners.forEach((fn) => fn());
 }
-export function hydrateSaved(ids) {
-  state = { ...state, saved: [...new Set([...state.saved, ...ids])] };
-  listeners.forEach((fn) => fn());
+/** Older versions kept agent listings in a second saved list; hand them over once. */
+export function takeLegacySaved() {
+  const ids = state.saved;
+  if (ids.length) {
+    state = { ...state, saved: [] };
+    writeLocal(key, state);
+  }
+  return ids;
 }
 const upsertBy = (rows, row) => [row, ...rows.filter((r) => r.id !== row.id)];
 const key = "centometer-agents-v2";

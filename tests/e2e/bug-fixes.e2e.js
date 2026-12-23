@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import agents from "../../src/data/agents.json" with { type: "json" };
 
 const signIn = (page, role = "user", name = "Test User") =>
   page.addInitScript(
@@ -91,4 +92,35 @@ test("a visit fills in the saved phone and cannot be booked twice", async ({
       await expect(dialog).toContainText("already have a visit at this time");
     else await dialog.getByRole("button", { name: "Done" }).click();
   }
+});
+
+test("a property saved from an agent page can be removed", async ({ page }) => {
+  // al4 was left in the second saved list by an older version.
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem(
+      "centometer-agents-v2",
+      JSON.stringify({ saved: ["al4"] }),
+    );
+  });
+  await page.goto("/#agents");
+  await page.goto("/#agent/" + agents[0].handle);
+  await page
+    .locator(".agent-results")
+    .getByRole("button", { name: /^Save / })
+    .first()
+    .click();
+  await page.goto("/#saved");
+  const unsave = page
+    .locator(".saved-grid")
+    .getByRole("button", { name: /^Unsave / });
+  await expect(unsave).toHaveCount(2);
+  await unsave.first().click();
+  await expect(unsave).toHaveCount(1);
+  await unsave.first().click();
+  const empty = page.getByRole("heading", { name: "No saved properties yet" });
+  await expect(empty).toBeVisible();
+  await page.reload();
+  await expect(empty).toBeVisible();
 });
