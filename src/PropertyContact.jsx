@@ -1,3 +1,4 @@
+import { isSampleListing } from "./listingPresentation";
 import WhatsAppLink from "./components/WhatsAppLink";
 import React from "react";
 import { exactLocation } from "./lib/locationAccess";
@@ -176,7 +177,8 @@ export function ContactButtons({ p, onReveal, revealHint }) {
 }
 export function propertyHotspots(p, requests = []) {
   const point = exactLocation(p, requests);
-  if (!point) return [];
+  // We only have example places; never show them on a real listing.
+  if (!point || !isSampleListing(p)) return [];
   const [lat, lng] = point;
   const east = 111.32 * Math.cos((lat * Math.PI) / 180);
   return [

@@ -91,6 +91,7 @@ const ownership = () =>
   s("ownershipType", "Ownership", ["Freehold", "Leasehold"]);
 const age = () =>
   n("propertyAge", "Property age (years)", {
+    max: 200,
     integer: true,
     min: 0,
     hint: "Enter 0 for a new property.",
@@ -98,6 +99,7 @@ const age = () =>
 const condition = () => s("condition", "Property condition", CONDITION_OPTIONS);
 const parking = () =>
   n("carParking", "Car parking spaces", {
+    max: 50,
     integer: true,
     min: 0,
     hint: "Enter 0 if no car space is provided.",
@@ -112,9 +114,9 @@ const access = (d) =>
   g(
     "Dimensions & access",
     [
-      n("width", "Plot width (ft)", { min: 0.01 }),
-      n("length", "Plot length (ft)", { min: 0.01 }),
-      n("roadWidth", "Road width (ft)", { min: 0.01 }),
+      n("width", "Plot width (ft)", { max: 20000, min: 0.01 }),
+      n("length", "Plot length (ft)", { max: 20000, min: 0.01 }),
+      n("roadWidth", "Road width (ft)", { max: 500, min: 0.01 }),
       facing(),
       ...(d.type === "Land"
         ? [
@@ -135,12 +137,24 @@ export function priceExtras(d) {
   const fields = [];
   if (d.intent === "RENT")
     fields.push(
-      n("deposit", "Security deposit (₹)", { min: 0, money: true }),
-      n("maintenance", "Monthly maintenance (₹)", { min: 0, money: true }),
+      n("deposit", "Security deposit (₹)", {
+        max: 1000000000,
+        min: 0,
+        money: true,
+      }),
+      n("maintenance", "Monthly maintenance (₹)", {
+        max: 10000000,
+        min: 0,
+        money: true,
+      }),
     );
   else if (d.type === "Apartment")
     fields.push(
-      n("maintenance", "Monthly maintenance (₹)", { min: 0, money: true }),
+      n("maintenance", "Monthly maintenance (₹)", {
+        max: 10000000,
+        min: 0,
+        money: true,
+      }),
     );
   if (d.seller === "Agent")
     fields.push(
@@ -218,18 +232,20 @@ export function detailGroups(d) {
         "Layout & configuration",
         [
           n("beds", "Bedrooms / BHK", {
+            max: 20,
             optional: false,
             integer: true,
             min: 0,
             hint: "Enter 0 for Studio / 1 RK. Enter an exact count for 5 or more bedrooms.",
           }),
-          n("baths", "Bathrooms", { integer: true, min: 0 }),
+          n("baths", "Bathrooms", { max: 20, integer: true, min: 0 }),
           ...(apartment || villa
-            ? [n("balconies", "Balconies", { integer: true, min: 0 })]
+            ? [n("balconies", "Balconies", { max: 20, integer: true, min: 0 })]
             : []),
           ...(!villa || !rent
             ? [
                 n("carpetArea", "Carpet area (sq ft)", {
+                  max: 10000000,
                   min: 0.01,
                   hint: "Optional usable internal area. Never estimate this from built-up area.",
                 }),
@@ -238,6 +254,7 @@ export function detailGroups(d) {
           ...(!apartment && (!villa || !rent)
             ? [
                 n("plotArea", "Land / plot area (sq ft)", {
+                  max: 50000000,
                   min: 0.01,
                   hint: "Separate from the built-up area you entered earlier.",
                 }),
@@ -254,6 +271,7 @@ export function detailGroups(d) {
           [
             t("floor", "Property floor", { placeholder: "e.g. Ground or 5" }),
             n("totalFloors", "Total building floors", {
+              max: 150,
               integer: true,
               min: 1,
             }),
@@ -407,8 +425,8 @@ export function detailGroups(d) {
           "Space & access",
           [
             t("floor", "Floor", { placeholder: "e.g. Ground or 2" }),
-            n("frontage", "Frontage (ft)", { min: 0.01 }),
-            n("washrooms", "Washrooms", { integer: true, min: 0 }),
+            n("frontage", "Frontage (ft)", { max: 5000, min: 0.01 }),
+            n("washrooms", "Washrooms", { max: 200, integer: true, min: 0 }),
             s("parking", "Parking", [
               "Common",
               "Dedicated",
@@ -452,8 +470,13 @@ export function detailGroups(d) {
           t("floorsLabel", "Number of floors", { placeholder: "e.g. G+2" }),
           ...(d.subtype === "Building"
             ? [
-                n("shopCount", "Number of shops", { integer: true, min: 0 }),
+                n("shopCount", "Number of shops", {
+                  max: 2000,
+                  integer: true,
+                  min: 0,
+                }),
                 n("monthlyRent", "Existing monthly rental income (₹)", {
+                  max: 1000000000,
                   min: 0,
                   money: true,
                   hint: "This is existing income, not the asking sale price.",
@@ -586,6 +609,40 @@ export function buildPayload(d) {
   return result;
 }
 
+/** Floors are typed, so check they look like one: "Ground", "5" or "G+2". */
+const FLOOR_RULES = {
+  floor: [
+    /^((lower |upper )?ground|g|basement|stilt|top|\d{1,3}(st|nd|rd|th)?)( floor)?$/i,
+    'Enter a floor such as "Ground" or "5".',
+  ],
+  floorsLabel: [
+    /^((g|ground|b|basement|s|stilt|\d{1,3})( ?\+ ?\d{1,3})*)( floors?)?$/i,
+    'Enter floors such as "G", "G+1" or "2".',
+  ],
+};
+
+/** Catch typing slips: prices and sizes no real property would have. */
+export function priceProblem(d) {
+  const price = Number(d.price);
+  if (d.intent === "RENT") {
+    if (price < 500) return "Enter the full monthly rent, ₹500 or more.";
+    if (price > 10000000) return "Enter a monthly rent of ₹1Cr or less.";
+  } else {
+    if (price < 10000) return "Enter the full price, ₹10,000 or more.";
+    if (price > 10000000000) return "Enter a price of ₹1,000Cr or less.";
+  }
+  return "";
+}
+export function areaProblem(d) {
+  const area = toSqft(d);
+  if (area < 20) return "Enter an area of 20 sq ft or more.";
+  if (area > (openLand(d) ? 100 * 10 * 43560 : 10000000))
+    return openLand(d)
+      ? "Enter an area of 1,000 acres or less."
+      : "Enter an area of 1,00,00,000 sq ft or less.";
+  return "";
+}
+
 export function validateDetails(d) {
   const errors = {};
   for (const f of applicableFields(d)) {
@@ -607,7 +664,11 @@ export function validateDetails(d) {
       Number.isFinite(Number(value)) &&
       Number(value) > f.max
     )
-      errors[f.key] = `Enter ${f.max} or less.`;
+      errors[f.key] = `Enter ${f.max.toLocaleString("en-IN")} or less.`;
+    if (f.type === "text" && FLOOR_RULES[f.key] && present(value)) {
+      const [rule, message] = FLOOR_RULES[f.key];
+      if (!rule.test(String(value).trim())) errors[f.key] = message;
+    }
     if (f.type === "select" && present(value) && !f.values.includes(value))
       errors[f.key] = "Choose one of the available options.";
   }

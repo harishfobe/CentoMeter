@@ -113,25 +113,37 @@ function areaCentres(listings) {
   );
 }
 
-/** "Villa in RS Puram under 3 Cr" → type, areas and budget. */
-function parseQuickSearch(text, areaNames, types) {
+/** "2 BHK in RS Puram under 3 Cr" or "rent PG" → mode, type, BHK, areas, budget. */
+export function parseQuickSearch(text, areaNames, intent) {
   const s = text.toLowerCase();
-  const found = { areas: [], type: null, min: 0, max: 0, parts: [] };
+  const found = {
+    areas: [],
+    type: null,
+    beds: "",
+    intent: null,
+    min: 0,
+    max: 0,
+    parts: [],
+  };
   for (const name of areaNames)
     if (s.includes(name.toLowerCase())) found.areas.push(name);
   const typeWords = [
-    [/plot|land/, "Land"],
-    [/villa/, "Villa"],
-    [/independent|house/, "Independent House"],
-    [/apartment|flat/, "Apartment"],
-    [/commercial|shop|office/, "Commercial"],
-    [/\bpg\b|hostel/, "PG"],
+    [/\b(plots?|lands?)\b/, "Land"],
+    [/\bvillas?\b/, "Villa"],
+    [/\b(independent|houses?)\b/, "Independent House"],
+    [/\b(apartments?|flats?)\b/, "Apartment"],
+    [/\b(commercial|shops?|offices?)\b/, "Commercial"],
+    [/\b(pgs?|hostels?)\b/, "PG"],
   ];
-  for (const [re, type] of typeWords)
-    if (re.test(s) && types.includes(type)) {
-      found.type = type;
-      break;
-    }
+  found.type = typeWords.find(([re]) => re.test(s))?.[1] || null;
+  const beds = s.match(/\b(\d{1,2})\s*(?:bhk|bed(?:room)?s?|bh)\b/);
+  if (beds && !["Land", "Commercial", "PG"].includes(found.type))
+    found.beds = String(Number(beds[1]));
+  if (found.type === "PG" || /\b(rent|rental|rented|lease|to let)\b/.test(s))
+    found.intent = "RENT";
+  else if (/\b(buy|sale|purchase)\b/.test(s)) found.intent = "BUY";
+  // Plots are sold, not rented, in this app.
+  if (found.type === "Land") found.intent = "BUY";
   const amount = (n, unit = "") => {
     const value = parseFloat(n);
     const u = unit.toLowerCase();
@@ -148,11 +160,16 @@ function parseQuickSearch(text, areaNames, types) {
   );
   if (max) found.max = Math.round(amount(max[1], max[2]));
   if (min) found.min = Math.round(amount(min[1], min[2]));
+  const switches = found.intent && found.intent !== intent;
+  if (switches) found.parts.push(found.intent === "RENT" ? "Rent" : "Buy");
+  if (found.beds) found.parts.push(found.beds + " BHK");
   if (found.type) found.parts.push(typeLabel(found.type));
   if (found.areas.length) found.parts.push(found.areas.join(", "));
   if (found.max) found.parts.push("Under " + money(found.max));
   if (found.min) found.parts.push("Above " + money(found.min));
-  return found.parts.length >= 2 ? found : null;
+  // A lone area or type word is handled by the normal suggestions.
+  const clear = found.beds || found.max || found.min || switches;
+  return found.parts.length >= 2 || clear ? found : null;
 }
 
 const photo = (p) =>
@@ -218,6 +235,10 @@ export default function SearchDiscovery({
     );
   }, [modeListings, city]);
   const areaNames = useMemo(() => areaList.map((a) => a.name), [areaList]);
+  const cityAreaNames = useMemo(
+    () => [...new Set(cityListings.map((p) => p.locality).filter(Boolean))],
+    [cityListings],
+  );
   const centres = useMemo(() => areaCentres(cityListings), [cityListings]);
   const types = propertyTypesFor(intent);
   const areas = splitAreas(f.localities);
@@ -351,8 +372,8 @@ export default function SearchDiscovery({
 
   const term = text.trim();
   const quick = useMemo(
-    () => (term ? parseQuickSearch(term, areaNames, types) : null),
-    [term, areaNames, types],
+    () => (term ? parseQuickSearch(term, cityAreaNames, intent) : null),
+    [term, cityAreaNames, intent],
   );
   const suggestions = useMemo(() => {
     if (!term) return { areas: [], landmarks: [], projects: [] };
@@ -370,42 +391,64 @@ export default function SearchDiscovery({
   }, [term, areaList, areaNames, city, modeListings]);
   const showSuggestions = Boolean(term) && focused;
 
+  // The filters a typed search such as "rent 2 bhk under 30k" stands for.
+  const quickIntent = quick?.intent || intent;
+  const quickFilters = (cur) => {
+    const base =
+      quickIntent === intent
+        ? cur
+        : { ...filterDefaults, localities: cur.localities };
+    const next =
+      quick.type && quick.type !== base.type
+        ? retainFilters(base, quick.type)
+        : { ...base };
+    if (quick.type && quick.type !== base.type)
+      for (const key of DETAIL_KEYS) next[key] = filterDefaults[key];
+    if (quick.beds) {
+      if (["Land", "Commercial", "PG"].includes(next.type)) next.type = "All";
+      next.beds = quick.beds;
+    }
+    const picked = [
+      ...new Set([...splitAreas(base.localities), ...quick.areas]),
+    ].slice(0, MAX_AREAS);
+    next.localities = picked.join("|");
+    next.nearAreas = nearAreasFor(picked, Number(base.areaRadius) || 0).join(
+      "|",
+    );
+    if (quick.min || quick.max) {
+      next.min = quick.min;
+      next.max = quick.max;
+      next.pricePer = "";
+    }
+    return next;
+  };
   const applyQuick = () => {
     if (!quick) return;
-    setF((cur) => {
-      const next =
-        quick.type && quick.type !== cur.type
-          ? retainFilters(cur, quick.type)
-          : { ...cur };
-      if (quick.type && quick.type !== cur.type)
-        for (const key of DETAIL_KEYS) next[key] = filterDefaults[key];
-      const picked = [
-        ...new Set([...splitAreas(cur.localities), ...quick.areas]),
-      ].slice(0, MAX_AREAS);
-      next.localities = picked.join("|");
-      next.nearAreas = nearAreasFor(picked, Number(cur.areaRadius) || 0).join(
-        "|",
-      );
-      if (quick.min || quick.max) {
-        next.min = quick.min;
-        next.max = quick.max;
-        next.pricePer = "";
-      }
-      return next;
-    });
+    const next = quickFilters(f);
+    setIntent(quickIntent);
+    setF(next);
     setText("");
     inputRef.current?.blur();
     setNotice("Filters applied.");
   };
 
-  const draft = { ...f };
+  const draft = quick ? quickFilters(f) : { ...f };
   const results = useMemo(
     () =>
-      modeListings.filter(
+      cityListings.filter(
         (p) =>
-          matches(p, draft) && matchesSearchTerm(p, areas.length ? "" : term),
+          p.mode === quickIntent &&
+          matches(p, draft) &&
+          matchesSearchTerm(p, quick || areas.length ? "" : term),
       ),
-    [modeListings, JSON.stringify(draft), term, areas.length],
+    [
+      cityListings,
+      quickIntent,
+      quick,
+      JSON.stringify(draft),
+      term,
+      areas.length,
+    ],
   );
 
   const widen = useMemo(() => {
@@ -499,7 +542,8 @@ export default function SearchDiscovery({
 
   const apply = () => {
     rememberSearch();
-    onApply({ ...f }, areas.length ? "" : term, intent);
+    if (quick) onApply(quickFilters(f), "", quickIntent);
+    else onApply({ ...f }, areas.length ? "" : term, intent);
   };
   const reset = () => {
     setF({ ...filterDefaults });

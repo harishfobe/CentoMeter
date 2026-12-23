@@ -97,19 +97,15 @@ it("adds SELL between BUY and RENT and opens the existing posting route", async 
   ).toBeTruthy();
   expect(location.hash).toBe("#post");
 });
-it("opens the search page from the Home BUY and RENT tabs", async () => {
+it("opens the results page from the Home BUY and RENT tabs", async () => {
   render(<App />);
   expect(document.querySelector(".property-types-reveal")).toBeNull();
   expect(screen.queryByRole("group", { name: "Budget" })).toBeNull();
   const tabs = screen.getByRole("group", { name: "Property intent" });
   fireEvent.click(within(tabs).getByRole("button", { name: "Rent" }));
-  await waitFor(() => expect(location.hash).toBe("#search"));
-  const intent = await screen.findByRole("tablist", { name: "Buy or rent" });
-  expect(
-    within(intent)
-      .getByRole("tab", { name: "Rent" })
-      .getAttribute("aria-selected"),
-  ).toBe("true");
+  await waitFor(() => expect(location.hash).toBe("#results"));
+  expect(document.querySelector("#property-results")).toBeTruthy();
+  expect(document.body.textContent).toMatch(/\/month/);
 });
 
 it("opens the Map results list and returns to the map without changing route or tab", async () => {

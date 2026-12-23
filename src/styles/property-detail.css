@@ -1423,3 +1423,24 @@
 .pd2.pd2 .pd-head .pd-price-rent .mobile-price-block {
   margin: 0;
 }
+
+.pd2 .property-hotspots[hidden] {
+  display: none;
+}
+.pd2 .pd-closed {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  max-width: none;
+  margin: 12px 0;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--canvas);
+  color: var(--text);
+  font-size: 14px;
+}
+.pd2 .pd-closed b {
+  color: var(--ink);
+  font-size: 16px;
+}

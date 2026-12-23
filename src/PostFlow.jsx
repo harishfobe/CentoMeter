@@ -45,6 +45,8 @@ import {
   toSqft,
   factors,
   validateDetails,
+  priceProblem,
+  areaProblem,
   changeContext,
 } from "./lib/postingFields";
 import {
@@ -246,7 +248,7 @@ export default function PostFlow({
           setLookup({
             busy: false,
             message:
-              "Could not look up this pin. Enter its locality/village below, or move the pin to retry.",
+              "Could not look up this pin. Enter its locality/village below, or move the pin to try again.",
           });
       } finally {
         clearTimeout(timeout);
@@ -313,7 +315,7 @@ export default function PostFlow({
     } catch {
       if (mounted.current)
         setError(
-          "Draft could not be saved. Keep this page open and retry before leaving.",
+          "Draft could not be saved. Keep this page open and try again before leaving.",
         );
     } finally {
       if (mounted.current) setLeaving(false);
@@ -355,8 +357,10 @@ export default function PostFlow({
     if (target === 1) {
       if (!(Number(data.price) > 0) || !Number.isFinite(Number(data.price)))
         found.price = "Enter a positive price in rupees.";
+      else if (priceProblem(data)) found.price = priceProblem(data);
       if (!(toSqft(data) > 0) || !Number.isFinite(toSqft(data)))
         found.area = "Enter a positive property area.";
+      else if (areaProblem(data)) found.area = areaProblem(data);
       if (data.type === "PG" && !data.occupancy)
         found.occupancy = "Choose sharing to confirm per-bed or per-room rent.";
       if (data.type === "PG" && !data.gender)
@@ -1230,16 +1234,18 @@ export default function PostFlow({
               )}
             </>
           )}
-          <div className="draft-tools">
-            <button
-              type="button"
-              className="discard-draft"
-              onClick={() => setDiscardOpen(true)}
-              disabled={busy || done}
-            >
-              Discard draft
-            </button>
-          </div>
+          {!done && (
+            <div className="draft-tools">
+              <button
+                type="button"
+                className="discard-draft"
+                onClick={() => setDiscardOpen(true)}
+                disabled={busy}
+              >
+                Discard draft
+              </button>
+            </div>
+          )}
         </div>
         {!done && (
           <footer>
@@ -1300,7 +1306,7 @@ export default function PostFlow({
                     resumeDraft();
                     setDiscardOpen(false);
                     setError(
-                      "Draft could not be discarded. Device storage is unavailable; Please try again.",
+                      "Draft could not be discarded. Device storage is unavailable. Please try again.",
                     );
                     return;
                   }

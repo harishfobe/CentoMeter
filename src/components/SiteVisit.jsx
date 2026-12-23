@@ -13,7 +13,7 @@ import { galleryPhotos } from "../Discovery";
 import { bigPrice, headline } from "../lib/listingSummary";
 import "../styles/site-visit.css";
 
-const SLOTS = [
+export const SLOTS = [
   "10:00 AM",
   "11:30 AM",
   "1:00 PM",
@@ -175,7 +175,12 @@ export function SiteVisitForm({
           </label>
           <label>
             Phone / WhatsApp
-            <PhoneInput name="phone" required onChange={onClearError} />
+            <PhoneInput
+              name="phone"
+              required
+              defaultValue={profile?.phone}
+              onChange={onClearError}
+            />
           </label>
           <label>
             <span className="sv-label-text">

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { addPhoto, dropPin, fillPrice, goOn } from "./posting-helpers.js";
 import fs from "node:fs/promises";
 const shots = "artifacts/repo-audit";
 async function openAgentDashboard(page) {
@@ -211,9 +212,21 @@ test("a sample listing can be posted, reopened, and edited without losing data",
       );
   });
   await page.goto("/#post");
-  await page.getByRole("button", { name: "Autofill details" }).click();
-  for (let step = 0; step < 4; step++)
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const flow = page.locator(".post-flow");
+  await flow
+    .getByRole("button", { name: "Apartment / Flat", exact: true })
+    .click();
+  await goOn(flow);
+  await fillPrice(flow, { price: 7500000, area: 1200 });
+  await goOn(flow);
+  await flow.getByLabel("Bedrooms / BHK").fill("3");
+  await goOn(flow);
+  await addPhoto(flow);
+  await goOn(flow);
+  await dropPin(page, flow);
+  await expect(
+    flow.getByLabel("Locality / village", { exact: true }),
+  ).toHaveValue("Kovilpalayam");
   await page
     .getByRole("button", { name: "Review listing", exact: true })
     .click();
@@ -273,8 +286,8 @@ test("location request, approval, buyer activity and site-visit decision reach b
 }, info) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/#agent/ananya.rao?l=al1");
-  await expect(page).toHaveURL(/#property\/al1$/);
+  await page.goto("/#agent/ananya.rao?l=al4");
+  await expect(page).toHaveURL(/#property\/al4$/);
   await expect(page.locator(".detail-page")).toBeVisible();
   await page
     .getByRole("button", { name: "Request location", exact: true })
@@ -318,7 +331,7 @@ test("location request, approval, buyer activity and site-visit decision reach b
     page.getByRole("status").filter({ hasText: "accepted" }).first(),
   ).toBeVisible();
   await shot(page, info, "activity");
-  await page.goto("/#property/al1");
+  await page.goto("/#property/al4");
   await expect(
     page.getByRole("link", { name: /Get directions/ }).first(),
   ).toBeVisible();
@@ -333,31 +346,22 @@ test("editing an agent sample replaces the existing card instead of creating a d
   await openAgentDashboard(page);
   await page.getByRole("tab", { name: "Listings", exact: true }).click();
   const listing = page
-    .locator(".agent-listing, .request-card")
+    .locator(".ad2-listing")
     .filter({
       has: page.getByRole("heading", {
-        name: "Kovai Palm Residences",
+        name: "Kovai Courtyard Villa",
         exact: true,
       }),
     })
     .first();
-  await listing
-    .getByRole("button", { name: "Edit listing · place pin again" })
-    .click();
+  await listing.getByRole("button", { name: /^Edit/ }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page
     .getByLabel("Listing title", { exact: true })
     .fill("Audit agent edit");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.route(/nominatim.*\/reverse/, (r) =>
-    r.fulfill({
-      json: { address: { village: "Kovilpalayam", city: "Coimbatore" } },
-    }),
-  );
-  await page
-    .getByRole("button", { name: "Place pin at map centre", exact: true })
-    .click();
+  await dropPin(page, page.locator(".post-flow"));
   await expect(
     page.getByLabel("Locality / village", { exact: true }),
   ).toHaveValue("Kovilpalayam");
@@ -372,7 +376,7 @@ test("editing an agent sample replaces the existing card instead of creating a d
   ).toBeVisible();
   await page.goto("/#agent/ananya.rao?mode=BUY");
   await expect(
-    page.locator('.agent-motion-grid [data-listing-id="al1"]'),
+    page.locator('.agent-motion-grid [data-listing-id="al4"]'),
   ).toHaveCount(1);
   await expect(
     page

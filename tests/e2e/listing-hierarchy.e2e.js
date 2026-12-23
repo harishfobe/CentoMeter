@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { fillPrice, goOn } from "./posting-helpers.js";
 
 const rentApartmentId = "p9";
 
@@ -33,7 +34,7 @@ test("rental results cards expose type, price basis and costs", async ({
   await page.goto("/#home");
   const tabs = page.getByRole("group", { name: "Property intent" });
   await tabs.getByRole("button", { name: "Rent", exact: true }).click();
-  await expect(page).toHaveURL(/#search$/);
+  await expect(page).toHaveURL(/#results$/);
   await page.goBack();
   const popular = page.getByRole("region", { name: "Popular properties" });
   await popular.scrollIntoViewIfNeeded();
@@ -56,11 +57,10 @@ test("residential land post details expose declarations", async ({ page }) => {
   await page.goto("/#post");
   await page.getByRole("button", { name: "Sell", exact: true }).click();
   await page.getByRole("button", { name: /Plot \/ Land|^Land$/i }).click();
-  await page
-    .getByRole("button", { name: "Autofill details", exact: true })
-    .click();
-  await page.getByRole("button", { name: /^Continue$|^Next$/i }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const flow = page.locator(".post-flow");
+  await goOn(flow);
+  await fillPrice(flow, { price: 7500000, area: 5 });
+  await goOn(flow);
   await expect(
     page.getByRole("heading", { name: "Describe the land" }),
   ).toBeVisible();
@@ -73,8 +73,6 @@ test("residential land post details expose declarations", async ({ page }) => {
   await expect(page.getByText("Patta available")).toBeVisible();
   await expect(page.getByText("Road access", { exact: true })).toBeVisible();
   await expect(
-    page.getByText(
-      /seller-provided declarations and have not been independently verified/i,
-    ),
+    page.getByText(/details come from you and are not verified by CentoMeter/i),
   ).toBeVisible();
 });

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { addPhoto, dropPin, fillPrice, goOn } from "./posting-helpers.js";
 const cases = [
   [
     "Residential plot",
@@ -309,16 +310,22 @@ test("posting mobile colours, keyboard chips and profile autofill match the app"
   await page.keyboard.press("Enter");
   await expect(villa).toHaveAttribute("aria-pressed", "true");
   await expect(villa).toBeFocused();
-  await expect(villa).toHaveCSS("background-color", "rgb(255, 243, 235)");
-  await expect(villa).toHaveCSS("color", "rgb(24, 24, 27)");
+  await expect(villa).toHaveCSS("background-color", "rgb(255, 241, 232)");
+  await expect(villa).toHaveCSS("color", "rgb(234, 88, 12)");
   await expect(
     flow.getByRole("button", { name: "Continue", exact: true }),
   ).toHaveCSS("color", "rgb(255, 255, 255)");
-  await flow
-    .getByRole("button", { name: "Autofill details", exact: true })
-    .click();
-  for (let i = 0; i < 4; i++)
-    await flow.getByRole("button", { name: "Continue", exact: true }).click();
+  await goOn(flow);
+  await fillPrice(flow, { price: 15000000, area: 2400 });
+  await goOn(flow);
+  await flow.getByLabel("Bedrooms / BHK").fill("4");
+  await goOn(flow);
+  await addPhoto(flow);
+  await goOn(flow);
+  await dropPin(page, flow);
+  await expect(
+    flow.getByLabel("Locality / village", { exact: true }),
+  ).toHaveValue("Kovilpalayam");
   await expect(
     flow.getByRole("heading", { name: "Location privacy" }),
   ).toHaveCount(0);

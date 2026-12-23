@@ -343,3 +343,34 @@
   outline: 0;
   box-shadow: 0 0 0 3px rgba(249, 107, 19, 0.14);
 }
+
+.ml-actions[hidden] {
+  display: none;
+}
+.ml-confirm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ml-confirm p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+.ml-list .ml-confirm button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ml-list .ml-confirm .ml-confirm-delete {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--paper);
+}

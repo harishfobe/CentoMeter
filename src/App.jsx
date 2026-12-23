@@ -118,6 +118,7 @@ import SearchDiscovery from "./SearchDiscovery";
 import { developerFor } from "./SearchSuggestions";
 import WhatYouWillPay from "./components/WhatYouWillPay";
 import {
+  closedLabel,
   isSampleListing,
   realHighlights,
   typeTransactionLine,
@@ -479,6 +480,10 @@ export default function App() {
   const [compareIds, setCompareIds] = useState([]);
   const returnTo = useRef({ route: "home", scroll: 0 });
   const restoreScroll = useRef(null);
+  // Where each page was scrolled to when a property was opened from it, so the
+  // phone or browser Back button returns to the same place.
+  const scrollByRoute = useRef(new Map());
+  const appNavigation = useRef(false);
   const mapViewport = useRef(null);
   const profileNameRef = useRef("");
   const {
@@ -519,6 +524,8 @@ export default function App() {
   const [bounds, setBounds] = useState(null);
   const [saved, setSaved] = useState(readSaved);
   const [modal, setModal] = useState(null);
+  const [removingId, setRemovingId] = useState(null);
+  useEffect(() => setRemovingId(null), [modal]);
   const [toast, setToast] = useState("");
   const [savedToastId, setSavedToastId] = useState(null);
   const priceUnit = "total";
@@ -621,11 +628,14 @@ export default function App() {
     let previous = location.hash.slice(1) || "home";
     const fn = () => {
       const next = location.hash.slice(1) || "home";
+      const byApp = appNavigation.current;
+      appNavigation.current = false;
       if (sameAgentPage(previous, next)) {
         previous = next;
         setRoute(next);
         return;
       }
+      const fromProperty = previous.startsWith("property/");
       previous = next;
       routeMotion(() =>
         flushSync(() => {
@@ -635,7 +645,10 @@ export default function App() {
       );
       // Pages that load in pieces (the agent profile) may still be short on
       // the first frame, so keep trying briefly until the position sticks.
-      const target = restoreScroll.current ?? 0;
+      const target =
+        restoreScroll.current ??
+        (!byApp && fromProperty ? scrollByRoute.current.get(next) : 0) ??
+        0;
       restoreScroll.current = null;
       let tries = 0;
       const settle = () => {
@@ -703,6 +716,7 @@ export default function App() {
   }, [route, accountRole, signedIn, backend.authReady]);
   const navigate = useCallback(
     (r) => {
+      if (route !== r) appNavigation.current = true;
       if (route === r) window.scrollTo(0, 0);
       else if (history.state?.centometerOverlay) location.replace("#" + r);
       else location.hash = r;
@@ -813,6 +827,7 @@ export default function App() {
         (p) =>
           p.city === city &&
           p.mode === mode &&
+          !closedLabel(p) &&
           (!agentPicks || p.agentId) &&
           (!nearPlace ||
             (!isLocationLocked(p, locationRequests) &&
@@ -831,6 +846,18 @@ export default function App() {
             )),
       ),
     [allProperties, city, mode, query, nearPlace, agentPicks, locationRequests],
+  );
+  const openProperties = useMemo(
+    () => allProperties.filter((p) => !closedLabel(p)),
+    [allProperties],
+  );
+  // Home shows everything open in the city; result filters stay on the results.
+  const homeItems = useMemo(
+    () =>
+      allProperties.filter(
+        (p) => p.city === city && p.mode === mode && !closedLabel(p),
+      ),
+    [allProperties, city, mode],
   );
   const contactedProperties = useMemo(
     () =>
@@ -893,19 +920,22 @@ export default function App() {
       ),
     };
     setSavedSearches((xs) => [entry, ...xs].slice(0, 20));
-    setToast(
-      alerts === "Never"
-        ? "Search saved"
-        : "Search saved · " +
-            (alerts === "Instantly" ? "instant" : "daily") +
-            " alerts on",
-    );
+    setToast("Search saved");
   };
   const detail = backend.withContact(
     allProperties.find((p) => route === "property/" + p.id),
   );
   // Owner/builder numbers are private on the server; fetch them for signed-in viewers.
   const detailId = detail?.id;
+  // Count shared links and other direct visits as viewed too.
+  useEffect(() => {
+    if (detailId === undefined) return;
+    setRecent((r) =>
+      r[0] === detailId
+        ? r
+        : [detailId, ...r.filter((id) => id !== detailId)].slice(0, 8),
+    );
+  }, [detailId]);
   const detailNeedsContact =
     backendEnabled &&
     !!detail &&
@@ -952,7 +982,10 @@ export default function App() {
     if (!detail) return [];
     const pool = allProperties.filter(
       (p) =>
-        p.id !== detail.id && p.city === detail.city && p.mode === detail.mode,
+        p.id !== detail.id &&
+        p.city === detail.city &&
+        p.mode === detail.mode &&
+        !closedLabel(p),
     );
     const near = (p) =>
       p.price >= detail.price * 0.7 && p.price <= detail.price * 1.3;
@@ -1093,6 +1126,7 @@ export default function App() {
   const open = useCallback(
     (p) => {
       returnTo.current = { route, scroll: window.scrollY };
+      scrollByRoute.current.set(route, window.scrollY);
       setRecent((r) => [p.id, ...r.filter((id) => id !== p.id)].slice(0, 8));
       navigate("property/" + p.id);
     },
@@ -1307,7 +1341,7 @@ export default function App() {
             query={query}
             filters={filters}
             items={candidates}
-            catalog={allProperties}
+            catalog={openProperties}
             onBack={() => navigate(searchReturn.current || "home")}
             onOpen={open}
             onOpenAgents={() => navigate("agents")}
@@ -1405,7 +1439,11 @@ export default function App() {
                 mode={mode}
                 onIntent={(m) => {
                   if (m !== mode) setIntent(m);
-                  openSearch();
+                  setFilters(filterDefaults);
+                  setQuery("");
+                  setNearPlace(null);
+                  setAreaOnly(false);
+                  navigate("results");
                 }}
                 onType={(t) => {
                   const nextMode =
@@ -1635,7 +1673,7 @@ export default function App() {
               {view === "home" && <ExploreMapCard onOpen={openMap} />}
               {view === "home" && (
                 <HomeDiscovery
-                  items={filtered}
+                  items={homeItems}
                   city={city}
                   agents={agents}
                   agentItems={allProperties}
@@ -1646,6 +1684,9 @@ export default function App() {
                   onOpen={open}
                   priceUnit={priceUnit}
                   onBrowse={() => {
+                    setFilters(initialFilters);
+                    setQuery("");
+                    setNearPlace(null);
                     setAreaOnly(false);
                     navigate("results");
                   }}
@@ -1848,6 +1889,12 @@ export default function App() {
                     {detail.locality}, {detail.city}
                   </p>
                   <DetailPrice property={detail} money={money} />
+                  {closedLabel(detail) ? (
+                    <p className="pd-closed" role="status">
+                      <b>{closedLabel(detail)}</b>
+                      This property is no longer available.
+                    </p>
+                  ) : null}
                   {usesCommercialDetailLayout(detail) &&
                   detail.mode === "BUY" ? (
                     <CommercialIncomeBadge p={detail} />
@@ -1969,13 +2016,15 @@ export default function App() {
                       : "View sample layout"}
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="primary contact-visit detail-mobile-visit"
-                  onClick={() => requestVisit(detail)}
-                >
-                  Book a site visit
-                </button>
+                {closedLabel(detail) ? null : (
+                  <button
+                    type="button"
+                    className="primary contact-visit detail-mobile-visit"
+                    onClick={() => requestVisit(detail)}
+                  >
+                    Book a site visit
+                  </button>
+                )}
                 {detail.type !== "Land" &&
                   !usesHomeDetailLayout(detail) &&
                   !usesCommercialDetailLayout(detail) &&
@@ -2016,23 +2065,34 @@ export default function App() {
                   !usesPgDetailLayout(detail) && (
                     <OptionalPropertyDetails p={detail} />
                   )}
-                {detailLocked && (
+                {detailLocked && !closedLabel(detail) && (
                   <div className="surroundings-heading">
                     <h2>Location</h2>
                   </div>
                 )}
-                <LocationGate
-                  p={detail}
-                  requests={locationRequests}
-                  onRequest={startLocationRequest}
-                />
+                {closedLabel(detail) ? null : (
+                  <LocationGate
+                    p={detail}
+                    requests={locationRequests}
+                    onRequest={startLocationRequest}
+                  />
+                )}
                 {!detailLocked && detailPoint && (
                   <>
                     <div className="surroundings-heading">
-                      <h2>Around this property</h2>
-                      <small>Sample places · straight-line distances</small>
+                      <h2>
+                        {detailHotspots.length
+                          ? "Around this property"
+                          : "Location"}
+                      </h2>
+                      {detailHotspots.length ? (
+                        <small>Sample places · straight-line distances</small>
+                      ) : null}
                     </div>
-                    <div className="nearby-grid property-hotspots">
+                    <div
+                      className="nearby-grid property-hotspots"
+                      hidden={!detailHotspots.length}
+                    >
                       {detailHotspots.map((spot) => (
                         <div key={spot.id}>
                           <span
@@ -2105,18 +2165,22 @@ export default function App() {
                 <Costs p={detail} money={money} />
                 <hr />
                 <SellerProfile p={detail} />
-                <ContactButtons
-                  p={detail}
-                  onReveal={onRevealContact}
-                  revealHint={signedIn ? "" : "Log in to see the number"}
-                />
-                <button
-                  type="button"
-                  className="primary contact-visit"
-                  onClick={() => requestVisit(detail)}
-                >
-                  Book a site visit
-                </button>
+                {!closedLabel(detail) && (
+                  <>
+                    <ContactButtons
+                      p={detail}
+                      onReveal={onRevealContact}
+                      revealHint={signedIn ? "" : "Log in to see the number"}
+                    />
+                    <button
+                      type="button"
+                      className="primary contact-visit"
+                      onClick={() => requestVisit(detail)}
+                    >
+                      Book a site visit
+                    </button>
+                  </>
+                )}
               </aside>
             </div>
             <SimilarProperties
@@ -2145,15 +2209,17 @@ export default function App() {
                 />
               </Suspense>
             )}
-            <StickyContactBar
-              property={detail}
-              onReveal={onRevealContact}
-              agent={
-                detail.agentId
-                  ? agents.find((a) => a.id === detail.agentId)
-                  : null
-              }
-            />
+            {!closedLabel(detail) && (
+              <StickyContactBar
+                property={detail}
+                onReveal={onRevealContact}
+                agent={
+                  detail.agentId
+                    ? agents.find((a) => a.id === detail.agentId)
+                    : null
+                }
+              />
+            )}
           </section>
         )}
         {route === "post" && !listingsReady && <LoadingSkeleton kind="form" />}
@@ -2900,6 +2966,21 @@ export default function App() {
                   );
                   return;
                 }
+                if (
+                  activity.some(
+                    (a) =>
+                      a.kind === "Visit request" &&
+                      a.status !== "Cancelled" &&
+                      String(a.propertyId) === String(contactProperty?.id) &&
+                      a.date === f.get("date") &&
+                      a.slot === f.get("slot"),
+                  )
+                ) {
+                  setContactError(
+                    "You already have a visit at this time. Pick another day or time.",
+                  );
+                  return;
+                }
                 contactLock.current = true;
                 setContactSending(true);
                 setContactError("");
@@ -2966,11 +3047,11 @@ export default function App() {
                 email: String(f.get("email") || "").trim(),
                 phone: String(f.get("phone") || "").trim(),
               };
+              if (next.phone && !indianMobile(next.phone)) {
+                notify("Enter a valid 10-digit phone number.");
+                return;
+              }
               if (backendEnabled) {
-                if (next.phone && !indianMobile(next.phone)) {
-                  notify("Enter a valid 10-digit phone number.");
-                  return;
-                }
                 try {
                   await backend.saveProfile({
                     name: next.name,
@@ -2994,7 +3075,7 @@ export default function App() {
               }
               setProfile((current) => ({ ...current, ...next }));
               setModal(null);
-              notify("Profile updated for this session");
+              notify("Profile saved");
             }}
           >
             <label>
@@ -3019,9 +3100,6 @@ export default function App() {
               Phone number
               <PhoneInput name="phone" defaultValue={profile.phone} />
             </label>
-            {!backendEnabled && (
-              <p className="fine-print">No account is created.</p>
-            )}
             <button className="primary">Save changes</button>
             <button
               className="secondary full profile-delete"
@@ -3193,7 +3271,35 @@ export default function App() {
                         {d.unavailable ? "Unavailable" : "Available"}
                       </span>
                     </div>
-                    <div className="ml-actions">
+                    {removingId === d.id ? (
+                      <div
+                        className="ml-confirm"
+                        role="alertdialog"
+                        aria-label={"Delete " + d.title}
+                      >
+                        <p>Delete this listing? This can’t be undone.</p>
+                        <button
+                          type="button"
+                          onClick={() => setRemovingId(null)}
+                        >
+                          Keep
+                        </button>
+                        <button
+                          type="button"
+                          className="ml-confirm-delete"
+                          onClick={() => {
+                            setRemovingId(null);
+                            setDrafts((ds) =>
+                              ds.filter((x) => String(x.id) !== String(d.id)),
+                            );
+                            notify("Listing deleted");
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ) : null}
+                    <div className="ml-actions" hidden={removingId === d.id}>
                       <button
                         type="button"
                         onClick={() => {
@@ -3227,11 +3333,7 @@ export default function App() {
                         type="button"
                         className="ml-delete"
                         aria-label={"Remove " + d.title}
-                        onClick={() =>
-                          setDrafts((ds) =>
-                            ds.filter((x) => String(x.id) !== String(d.id)),
-                          )
-                        }
+                        onClick={() => setRemovingId(d.id)}
                       >
                         <Trash2 size={16} aria-hidden="true" />
                       </button>

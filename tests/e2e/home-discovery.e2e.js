@@ -153,16 +153,13 @@ test("Spotlight, Projects, popular rows and BUY/RENT use existing listing action
   await expect(page.locator(".property-types-reveal")).toHaveCount(0);
   await expect(page.getByRole("group", { name: "Budget" })).toHaveCount(0);
   await tabs.getByRole("button", { name: "Rent", exact: true }).click();
-  await expect(page).toHaveURL(/#search$/);
-  await expect(
-    page
-      .getByRole("tablist", { name: "Buy or rent" })
-      .getByRole("tab", { name: "Rent" }),
-  ).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/#results$/);
+  await expect(page.locator("#property-results")).toContainText("/month");
   await page.goBack();
   await expect(page.locator(".home-discovery")).toBeVisible();
   await tabs.getByRole("button", { name: "Buy", exact: true }).click();
-  await expect(page).toHaveURL(/#search$/);
+  await expect(page).toHaveURL(/#results$/);
+  await expect(page.locator("#property-results")).not.toContainText("/month");
   await page.goBack();
   await expect(page.locator(".home-discovery")).toBeVisible();
   const spotlight = page.getByRole("region", { name: "Spotlight property" });

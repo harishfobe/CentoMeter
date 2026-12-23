@@ -388,7 +388,7 @@ export function landCardUpdated(p, now = Date.now()) {
 }
 
 export function landCardFooter(p, now = Date.now()) {
-  const role = posterRole(p);
+  const role = closedLabel(p) || posterRole(p);
   return [role, landCardUpdated(p, now)].filter(Boolean).join(" • ") || null;
 }
 
@@ -538,3 +538,7 @@ export function realHighlights(p) {
 /** True for the built-in example listings. */
 export const isSampleListing = (p) =>
   /^((p|al)\d+|[A-Z][a-z]+-(BUY|RENT)-\w+)$/.test(String(p?.id ?? ""));
+
+/** "Sold" or "Rented" once a listing is closed, otherwise "". */
+export const closedLabel = (p) =>
+  p?.status === "sold" ? "Sold" : p?.status === "rented" ? "Rented" : "";

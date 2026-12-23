@@ -1,5 +1,6 @@
 import { visitDates } from "./JourneyUX";
 import { typeLabel } from "./PropertyTypes";
+import { SLOTS } from "./components/SiteVisit";
 import React, { useState } from "react";
 import { ArrowRight, Pencil, Search, Trash2 } from "lucide-react";
 import "./styles/sheets.css";
@@ -260,9 +261,11 @@ export function Visits({ items, onChange, onOpen }) {
                 <label>
                   New time
                   <select name="slot" defaultValue={a.slot}>
-                    {["10:00 AM", "12:00 PM", "4:00 PM"].map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
+                    {[...new Set([...SLOTS, a.slot].filter(Boolean))].map(
+                      (x) => (
+                        <option key={x}>{x}</option>
+                      ),
+                    )}
                   </select>
                 </label>
                 <button className="primary">Save new time</button>
