@@ -37,7 +37,8 @@
 .pf2.pf2 .profile-photo-pick {
   position: relative;
   display: block;
-  margin: 0;
+  width: 68px;
+  margin: 0 auto;
   cursor: pointer;
 }
 .pf2.pf2 .profile-photo .large-avatar {
@@ -78,9 +79,13 @@
   font-size: 0;
   gap: 0;
 }
+/* Out of the flow, so the hidden label text cannot push it off centre */
 .pf2.pf2 .profile-photo-label svg {
-  width: 13px;
-  height: 13px;
+  position: absolute;
+  inset: 0;
+  width: 14px;
+  height: 14px;
+  margin: auto;
 }
 .pf2.pf2 .profile-photo .text-button {
   display: block;
