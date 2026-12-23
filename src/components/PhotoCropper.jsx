@@ -1,3 +1,4 @@
+import useOverlayBack from "../OverlayHistory";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Minus, Plus, X } from "lucide-react";
@@ -17,6 +18,7 @@ export default function PhotoCropper({ file, onCancel, onDone }) {
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [busy, setBusy] = useState(false);
+  useOverlayBack(true, onCancel);
   const box = useRef(null);
   const img = useRef(null);
   const pointers = useRef(new Map());

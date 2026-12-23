@@ -11,6 +11,7 @@ import { shortMoney } from "../PropertyModel";
 import { landPrice } from "../JourneyUX";
 import { priceBasis } from "../Journeys";
 import { pinPrice } from "../PlotUI";
+import { usePageState } from "../lib/backStack";
 import { developerFor } from "../SearchSuggestions";
 import { builderMayList } from "../listingFit";
 import { publicAsset } from "../lib/publicAsset";
@@ -31,11 +32,13 @@ export default function HomeDiscovery({
   onBrowse,
   priceUnit,
 }) {
+  // Keep the order of this visit, so a card is still in its place on return.
+  const [basis] = usePageState("basis", { saved, recent });
   const { suggested, spotlight, projects, popular, hasActivity } =
     useMemo(() => {
-      const seen = new Set(recent),
-        kept = new Set(saved);
-      const last = items.find((p) => p.id === recent[0]);
+      const seen = new Set(basis.recent),
+        kept = new Set(basis.saved);
+      const last = items.find((p) => p.id === basis.recent[0]);
       const suggested = [...items]
         .sort((a, b) => {
           const score = (p) =>
@@ -63,9 +66,11 @@ export default function HomeDiscovery({
         spotlight,
         projects,
         popular,
-        hasActivity: items.some((p) => kept.has(p.id) || seen.has(p.id)),
+        hasActivity: items.some(
+          (p) => saved.includes(p.id) || recent.includes(p.id),
+        ),
       };
-    }, [items, recent, saved]);
+    }, [items, basis, saved, recent]);
   const localAgents = useMemo(
     () =>
       agents

@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import { phoneDigits } from "./PhoneInput";
-import { Eye, EyeOff, Lock, Mail, Smartphone, User } from "lucide-react";
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  Smartphone,
+  User,
+} from "lucide-react";
 import { indianMobile } from "../PropertyModel";
 import { publicAsset } from "../lib/publicAsset";
 import { backendEnabled } from "../lib/supabase";
@@ -91,7 +99,12 @@ function TextField({
   );
 }
 
-export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
+export default function LoginPage({
+  onBack,
+  onSignIn,
+  recovery = false,
+  onRecovered,
+}) {
   const [mode, setMode] = useState("sign-in");
   const [signInWith, setSignInWith] = useState("email");
   const [name, setName] = useState("");
@@ -356,6 +369,16 @@ export default function LoginPage({ onSignIn, recovery = false, onRecovered }) {
       <h1 className="sr-only">
         {step === "otp" ? "Verify phone" : creating ? "Sign up" : "Log in"}
       </h1>
+      {onBack && (
+        <button
+          type="button"
+          className="login-back"
+          aria-label="Back"
+          onClick={onBack}
+        >
+          <ArrowLeft size={22} aria-hidden="true" />
+        </button>
+      )}
       <img
         className="login-logo"
         src={publicAsset("/centometer-header-logo.png")}

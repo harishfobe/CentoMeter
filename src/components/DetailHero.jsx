@@ -1,3 +1,4 @@
+import useOverlayBack from "../OverlayHistory";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, Heart, Share2, X } from "lucide-react";
@@ -137,6 +138,7 @@ export default function DetailHero({
 
 /** Full-screen photos: swipe between them, X or Escape to close. */
 function PhotoViewer({ photos, title, start, onClose }) {
+  useOverlayBack(true, () => onClose(last.current));
   const strip = useRef(null);
   const [index, setIndex] = useState(start);
   const last = useRef(start);

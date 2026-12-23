@@ -1,3 +1,4 @@
+import useOverlayBack from "./OverlayHistory";
 import React, { useEffect, useRef, useState, lazy, Suspense } from "react";
 import PhoneInput from "./components/PhoneInput";
 import {
@@ -308,6 +309,16 @@ export default function PostFlow({
       window.scrollTo({ top: 0, behavior: "instant" });
     });
   };
+  // Phone Back steps through the form like the arrow, then leaves it.
+  const [backKey, setBackKey] = useState(1);
+  useOverlayBack(step > 0 ? backKey : 0, () => {
+    if (done) {
+      onExit();
+      return;
+    }
+    move(step - 1);
+    setBackKey((k) => k + 1);
+  });
   const exit = async () => {
     if (leaving || finishing) return;
     setLeaving(true);

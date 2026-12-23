@@ -29,10 +29,9 @@ export function AgentRequests({ onNavigate }) {
       {s.requests
         .filter((r) => r.viewerId === viewerId)
         .map((r) => {
-          const a = agents.find((a) => a.id === r.agentId),
-            p = mergeListings(listings, s.customListings || []).find(
-              (p) => p.id === r.propertyId,
-            );
+          const p = mergeListings(listings, s.customListings || []).find(
+            (p) => p.id === r.propertyId,
+          );
           const status = accessStatus(r);
           return (
             <article className="request-card" key={r.id}>
@@ -57,9 +56,7 @@ export function AgentRequests({ onNavigate }) {
                     ? "primary"
                     : "secondary"
                 }
-                onClick={() =>
-                  onNavigate("agent/" + a.handle + "?l=" + r.propertyId)
-                }
+                onClick={() => onNavigate("property/" + r.propertyId)}
               >
                 {["expired", "declined", "revoked"].includes(status) &&
                 !canRequest(s.requests, r.propertyId)

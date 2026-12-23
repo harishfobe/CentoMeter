@@ -12,6 +12,18 @@ import { ExitGate, SlidingIndicator, TapButton } from "./lib/motionUi";
 export { Modal } from "./Modal";
 import LoadingSkeleton from "./components/LoadingSkeleton";
 import AgentToasts from "./components/agent/AgentToasts";
+import {
+  arriveAt,
+  hashRoute,
+  pageBack,
+  previousPage,
+  readPage,
+  replacePage,
+  restorePage,
+  savePage,
+  startPages,
+  trackPages,
+} from "./lib/backStack";
 import { sameAgentPage } from "./lib/agentNavigation";
 import { flushSync } from "react-dom";
 import { routeMotion } from "./lib/routeMotion";
@@ -487,12 +499,9 @@ export default function App() {
   const [savedSort, setSavedSort] = useState("recent");
   const [comparing, setComparing] = useState(false);
   const [compareIds, setCompareIds] = useState([]);
-  const returnTo = useRef({ route: "home", scroll: 0 });
-  const restoreScroll = useRef(null);
-  // Where each page was scrolled to when a property was opened from it, so the
-  // phone or browser Back button returns to the same place.
-  const scrollByRoute = useRef(new Map());
-  const appNavigation = useRef(false);
+  // True between leaving a page and the next one showing, so a tap that also
+  // changes a filter does not overwrite what the page being left looked like.
+  const leaving = useRef(0);
   const mapViewport = useRef(null);
   const profileNameRef = useRef("");
   const {
@@ -515,12 +524,14 @@ export default function App() {
   const [editing, setEditing] = useState(null);
   const listingRef = useRef(null);
   const [mapList, setMapList] = useState(false);
-  const searchReturn = useRef("home");
   const loginReturn = useRef("home");
   const searchRef = useRef(null);
   const feedEntered = useRef(false);
   const [focusSearch, setFocusSearch] = useState(false);
-  const [route, setRoute] = useState(location.hash.slice(1) || "home");
+  const [route, setRoute] = useState(() => {
+    startPages();
+    return hashRoute();
+  });
   const [city, setCity] = useState(() => {
     const last = readLocal("centometer-city", DEFAULT_CITY);
     return Object.hasOwn(centers, last) ? last : DEFAULT_CITY;
@@ -634,41 +645,33 @@ export default function App() {
     }
   }, [focusSearch, route]);
   useEffect(() => {
-    let previous = location.hash.slice(1) || "home";
+    let previous = hashRoute();
+    const untrack = trackPages();
+    restorePage(true);
     const fn = () => {
-      const next = location.hash.slice(1) || "home";
-      const byApp = appNavigation.current;
-      appNavigation.current = false;
+      const next = hashRoute();
+      const returning = arriveAt(previous);
+      leaving.current = 0;
       if (sameAgentPage(previous, next)) {
         previous = next;
         setRoute(next);
         return;
       }
-      const fromProperty = previous.startsWith("property/");
       previous = next;
       routeMotion(() =>
         flushSync(() => {
-          setRoute(location.hash.slice(1) || "home");
+          if (returning) restoreView.current(next);
+          setRoute(next);
           setModal(null);
         }),
       );
-      // Pages that load in pieces (the agent profile) may still be short on
-      // the first frame, so keep trying briefly until the position sticks.
-      const target =
-        restoreScroll.current ??
-        (!byApp && fromProperty ? scrollByRoute.current.get(next) : 0) ??
-        0;
-      restoreScroll.current = null;
-      let tries = 0;
-      const settle = () => {
-        window.scrollTo(0, target);
-        if (Math.abs(window.scrollY - target) > 2 && ++tries < 40)
-          requestAnimationFrame(settle);
-      };
-      requestAnimationFrame(settle);
+      restorePage(returning);
     };
     window.addEventListener("hashchange", fn);
-    return () => window.removeEventListener("hashchange", fn);
+    return () => {
+      untrack();
+      window.removeEventListener("hashchange", fn);
+    };
   }, []);
   useEffect(() => {
     if (!writeLocal("centometer-saved", saved))
@@ -710,22 +713,21 @@ export default function App() {
     if (!backend.authReady) return;
     if (backendEnabled && route === "post" && !signedIn) {
       loginReturn.current = "post";
-      if (location.hash !== "#login") location.hash = "login";
+      replacePage("login");
       return;
     }
     if (route !== "profile" || signedIn) return;
     loginReturn.current = "home";
-    if (location.hash !== "#login") location.hash = "login";
+    replacePage("login");
   }, [route, signedIn, backend.authReady]);
   useEffect(() => {
     if (!backend.authReady) return;
     if (route !== "agent-dashboard" || accountRole === "agent") return;
-    const next = signedIn ? "profile" : "login";
-    if (location.hash !== "#" + next) location.hash = next;
+    replacePage(signedIn ? "profile" : "login");
   }, [route, accountRole, signedIn, backend.authReady]);
   const navigate = useCallback(
     (r) => {
-      if (route !== r) appNavigation.current = true;
+      if (route !== r) leaving.current = Date.now();
       if (route === r) window.scrollTo(0, 0);
       else if (history.state?.centometerOverlay) location.replace("#" + r);
       else location.hash = r;
@@ -733,15 +735,23 @@ export default function App() {
     },
     [route],
   );
-  const openSearch = () => {
-    searchReturn.current = route;
-    navigate("search");
+  const goBack = (fallback) => {
+    leaving.current = Date.now();
+    setModal(null);
+    pageBack(fallback);
   };
+  const openSearch = () => navigate("search");
   const openLogin = (returnTo) => {
     const next = returnTo || (route === "login" ? "home" : route);
     loginReturn.current =
       next === "login" || next === "profile" ? "home" : next;
     navigate("login");
+  };
+  // Signing in returns to the page that asked for it; the login page itself is
+  // not left behind for Back to land on.
+  const finishLogin = (next) => {
+    if (previousPage() === next) goBack(next);
+    else replacePage(next);
   };
   const openMap = () => {
     setMapList(false);
@@ -1132,6 +1142,45 @@ export default function App() {
     if (intent === "RENT" && next.type === "Land") next.type = "All";
     setFilters(next);
   };
+  // Remember how each visit to a page looked, and put it back on return.
+  useEffect(() => {
+    if (Date.now() - leaving.current < 1000) return;
+    if (["home", "results", "map"].includes(route))
+      savePage("view", {
+        city,
+        mode,
+        filters,
+        query,
+        nearPlace,
+        areaOnly,
+        sort,
+      });
+    if (route === "saved")
+      savePage("activity", { activityTab, savedSort, comparing, compareIds });
+  });
+  const restoreView = useRef(null);
+  restoreView.current = (next) => {
+    const view = readPage("view");
+    // Home always follows the city chosen last.
+    if (view && (next !== "home" || view.city === city)) {
+      intentFilters.current[view.mode] = view.filters;
+      setCity(view.city);
+      setMode(view.mode);
+      setFilters(view.filters);
+      setQuery(view.query);
+      setNearPlace(view.nearPlace);
+      setAreaOnly(view.areaOnly);
+      setSort(view.sort);
+    }
+    if (next === "map") mapViewport.current = readPage("viewport") || null;
+    const activityView = readPage("activity");
+    if (activityView) {
+      setActivityTab(activityView.activityTab);
+      setSavedSort(activityView.savedSort);
+      setComparing(activityView.comparing);
+      setCompareIds(activityView.compareIds);
+    }
+  };
   const selectCity = (c) => {
     setNearPlace(null);
     mapViewport.current = null;
@@ -1142,17 +1191,11 @@ export default function App() {
   };
   const open = useCallback(
     (p) => {
-      returnTo.current = { route, scroll: window.scrollY };
-      scrollByRoute.current.set(route, window.scrollY);
       setRecent((r) => [p.id, ...r.filter((id) => id !== p.id)].slice(0, 8));
       navigate("property/" + p.id);
     },
-    [navigate, route],
+    [navigate],
   );
-  const goBack = () => {
-    restoreScroll.current = returnTo.current.scroll;
-    navigate(returnTo.current.route);
-  };
   const renderCard = (p, compact = false, layout = "row", entrance = null) => (
     <PropertyCard
       key={p.id}
@@ -1181,10 +1224,6 @@ export default function App() {
     if (!id) return;
     q.delete("l");
     q.delete("src");
-    returnTo.current = {
-      route: path + (q.size ? "?" + q : ""),
-      scroll: 0,
-    };
     history.replaceState(
       history.state,
       "",
@@ -1359,7 +1398,7 @@ export default function App() {
             filters={filters}
             items={candidates}
             catalog={openProperties}
-            onBack={() => navigate(searchReturn.current || "home")}
+            onBack={() => goBack("home")}
             onOpen={open}
             onOpenAgents={() => navigate("agents")}
             onCityChange={selectCity}
@@ -1404,6 +1443,7 @@ export default function App() {
             viewport={mapViewport.current}
             onViewport={(v) => {
               mapViewport.current = v;
+              savePage("viewport", v);
             }}
             resetKey={resetKey}
             onResetMap={() => {
@@ -1889,7 +1929,7 @@ export default function App() {
               key={detail.id}
               photos={galleryPhotos(detail)}
               title={detail.title}
-              onBack={goBack}
+              onBack={() => goBack("home")}
               saved={saved.includes(detail.id)}
               onSave={() => save(detail.id)}
               onShare={() => shareProperty(detail)}
@@ -2249,7 +2289,7 @@ export default function App() {
             city={city}
             onExit={() => {
               setEditing(null);
-              navigate("home");
+              goBack("home");
             }}
             onComplete={async (d) => {
               if (d.seller === "Agent" && !activePostingAgent)
@@ -2560,6 +2600,7 @@ export default function App() {
         )}
         {route === "agent-dashboard" && accountRole === "agent" && (
           <AgentDashboard
+            onBack={() => goBack("profile")}
             profile={profile}
             agent={myAgent}
             Modal={Modal}
@@ -2577,6 +2618,7 @@ export default function App() {
             onSave={save}
             key={agentHandle}
             route={route}
+            onBack={() => goBack("agents")}
             onNavigate={navigate}
             onOpenListing={(id) =>
               open(allProperties.find((p) => p.id === id) || { id })
@@ -2596,30 +2638,34 @@ export default function App() {
         )}
 
         {route === "packages" && (
-          <PackagePricing onBack={() => navigate("profile")} />
+          <PackagePricing onBack={() => goBack("profile")} />
         )}
         {(route === "privacy" || route === "terms") && (
           <LegalNotice
             kind={route}
-            onBack={() => navigate(signedIn ? "profile" : "login")}
+            onBack={() => goBack(signedIn ? "profile" : "home")}
           />
         )}
         {route === "login" && (
           <LoginPage
-            onBack={() => navigate(loginReturn.current || "home")}
+            onBack={() => goBack("home")}
             recovery={passwordRecovery}
             onRecovered={() => {
               setPasswordRecovery(false);
               notify("Password updated");
-              navigate("profile");
+              replacePage("profile");
             }}
             onSignIn={(next) => {
               if (backendEnabled) {
                 // Auth state (profile, role, saved data) arrives through the Supabase listener.
                 const back = loginReturn.current;
-                if (back && back !== "home" && back !== "login") navigate(back);
-                else if (next.role === "agent") navigate("agent-dashboard");
-                else navigate("profile");
+                finishLogin(
+                  back && back !== "home" && back !== "login"
+                    ? back
+                    : next.role === "agent"
+                      ? "agent-dashboard"
+                      : "profile",
+                );
                 notify("Signed in");
                 return;
               }
@@ -2632,16 +2678,16 @@ export default function App() {
               setAccountRole(role);
               setSignedIn(true);
               if (role === "agent") {
-                navigate("agent-dashboard");
+                finishLogin("agent-dashboard");
                 notify("Logged in as an agent");
               } else {
-                navigate("profile");
+                finishLogin("profile");
                 notify("Logged in");
               }
             }}
             onContinue={() => {
               setSignedIn(false);
-              navigate(loginReturn.current || "home");
+              goBack("home");
             }}
           />
         )}
@@ -2826,7 +2872,8 @@ export default function App() {
                 }
                 setSignedIn(false);
                 setAccountRole("user");
-                openLogin("home");
+                loginReturn.current = "home";
+                replacePage("login");
               }}
             >
               <LogOut size={18} aria-hidden="true" />

@@ -229,3 +229,18 @@
 .adx-picked:not(#_):not(#_) :is(li, span) {
   font-size: 12px;
 }
+
+/* ---------- Login ---------- */
+.login-page:not(#_) {
+  position: relative;
+}
+.login-back {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+}

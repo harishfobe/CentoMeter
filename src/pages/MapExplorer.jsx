@@ -1,3 +1,5 @@
+import { usePageState } from "../lib/backStack";
+import useOverlayBack from "../OverlayHistory";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -136,6 +138,7 @@ function HomeText({ p }) {
 }
 
 function Sheet({ label, onClose, children }) {
+  useOverlayBack(true, onClose);
   const ref = useRef(null);
   useEffect(() => {
     ref.current?.querySelector("button, input")?.focus({ preventScroll: true });
@@ -444,16 +447,18 @@ export default function MapExplorer({
   const bodyRef = useRef(null);
   const cardsRef = useRef(null);
   const trackRef = useRef(null);
-  const [sheet, setSheet] = useState("peek");
-  const [cardIds, setCardIds] = useState([]);
-  const [cardIndex, setCardIndex] = useState(0);
-  const [selected, setSelected] = useState(null);
+  const [sheet, setSheet] = usePageState("sheet", "peek");
+  const [cardIds, setCardIds] = usePageState("cards", []);
+  const [cardIndex, setCardIndex] = usePageState("card", 0);
+  const [selected, setSelected] = usePageState("selected", null);
   const [seen, setSeen] = useState([]);
-  const [satellite, setSatellite] = useState(false);
+  const [satellite, setSatellite] = usePageState("satellite", false);
   // No saved map position: start by fitting every result in view.
   const [fitKey, setFitKey] = useState(viewport ? 0 : 1);
   const [popup, setPopup] = useState(null);
   const cardOpen = cardIds.length > 0;
+  // Phone Back closes the open list before it leaves the map.
+  useOverlayBack(sheet === "full", () => setSheet("peek"));
 
   const points = useMemo(() => {
     const out = new Map();

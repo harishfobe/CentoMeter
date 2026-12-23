@@ -1,3 +1,4 @@
+import { usePageState } from "./lib/backStack";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -199,15 +200,18 @@ export default function SearchDiscovery({
   query,
 }) {
   const source = catalog || properties;
-  const [intent, setIntent] = useState(mode === "RENT" ? "RENT" : "BUY");
-  const [f, setF] = useState(() => {
+  const [intent, setIntent] = usePageState(
+    "intent",
+    mode === "RENT" ? "RENT" : "BUY",
+  );
+  const [f, setF] = usePageState("filters", () => {
     const start = { ...filterDefaults, ...filters };
     // The map filter sheet can hold several types or sellers; this page takes one.
     if (String(start.type).includes("|")) start.type = "All";
     if (String(start.seller).includes("|")) start.seller = "Any";
     return start;
   });
-  const [text, setText] = useState("");
+  const [text, setText] = usePageState("text", "");
   const [focused, setFocused] = useState(false);
   const [locating, setLocating] = useState(false);
   const [located, setLocated] = useState(false);

@@ -48,6 +48,7 @@ export { shareAgentLink } from "../lib/agentShare";
 export default function AgentProfile({
   route,
   onNavigate,
+  onBack = () => onNavigate("agents"),
   onOpenListing,
   Modal,
   photo,
@@ -231,8 +232,8 @@ export default function AgentProfile({
         <button
           type="button"
           className="av-back"
-          aria-label="Back to agents"
-          onClick={() => onNavigate("agents")}
+          aria-label="Back"
+          onClick={() => onBack()}
         >
           <ArrowLeft size={20} aria-hidden="true" />
         </button>

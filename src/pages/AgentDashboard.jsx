@@ -1,3 +1,4 @@
+import { usePageState } from "../lib/backStack";
 import React, { useEffect, useRef, useState } from "react";
 import { formatPhone } from "../components/PhoneInput";
 import AgentAvatar from "../components/agent/AgentAvatar";
@@ -86,6 +87,7 @@ function agentForProfile(profile) {
 export default function AgentDashboard({
   onPost,
   onNavigate,
+  onBack = () => onNavigate("profile"),
   profile,
   agent,
   Modal,
@@ -107,9 +109,9 @@ export default function AgentDashboard({
       live = false;
     };
   }, [id]);
-  const [tab, setTab] = useState("Requests");
-  const [filter, setFilter] = useState("requested");
-  const [query, setQuery] = useState("");
+  const [tab, setTab] = usePageState("tab", "Requests");
+  const [filter, setFilter] = usePageState("filter", "requested");
+  const [query, setQuery] = usePageState("query", "");
   const [expiry, setExpiry] = useState(24);
   const [copyStatus, setCopyStatus] = useState(null);
   const [pendingIds, setPendingIds] = useState(() => new Set());
@@ -248,7 +250,7 @@ export default function AgentDashboard({
           type="button"
           className="ad2-round"
           aria-label="Back to profile"
-          onClick={() => onNavigate("profile")}
+          onClick={() => onBack()}
         >
           <ArrowLeft size={19} aria-hidden="true" />
         </button>
