@@ -835,7 +835,6 @@ img {
   gap: 64px;
   height: 74px;
   background: #fffffffa;
-  backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
   z-index: 850;
   padding-bottom: env(safe-area-inset-bottom);

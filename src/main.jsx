@@ -20,6 +20,7 @@ import "./styles/polish.css";
 import "./styles/colour-system.css";
 import "./styles/type-spacing.css";
 import "./styles/corrections.css";
+import "./styles/app-motion.css";
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
     <MotionConfig reducedMotion="user">

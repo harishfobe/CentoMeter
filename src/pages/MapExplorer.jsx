@@ -1,3 +1,5 @@
+import { SlidingIndicator } from "../lib/motionUi";
+import { useLeave } from "../lib/appMotion";
 import { usePageState } from "../lib/backStack";
 import useOverlayBack from "../OverlayHistory";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -146,8 +148,10 @@ function Sheet({ label, onClose, children }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
+  const overlay = useRef(null);
+  useLeave(overlay, "sheet");
   return (
-    <div className="mx-overlay">
+    <div className="mx-overlay" ref={overlay}>
       <div className="mx-scrim" onClick={onClose} aria-hidden="true" />
       <div
         className="mx-sheet"
@@ -796,6 +800,9 @@ export default function MapExplorer({
                   className={mode === m ? "on" : ""}
                   onClick={() => mode !== m && onModeChange(m)}
                 >
+                  {mode === m && (
+                    <SlidingIndicator id="map-intent" className="seg-pill" />
+                  )}
                   {label}
                 </button>
               ))}

@@ -31,6 +31,9 @@
 }
 .heart-btn.heart-btn.heart-btn[aria-pressed="true"] svg {
   fill: currentColor;
+}
+/* Only after a tap, so saved cards do not all pop when a page opens. */
+.heart-btn.heart-btn.heart-btn[data-tapped][aria-pressed="true"] svg {
   animation: heart-pop 0.32s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .heart-btn.heart-btn.heart-btn:active svg {
@@ -58,7 +61,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heart-btn.heart-btn.heart-btn[aria-pressed="true"] svg {
+  .heart-btn.heart-btn.heart-btn[data-tapped][aria-pressed="true"] svg {
     animation: none;
   }
 }

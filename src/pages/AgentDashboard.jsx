@@ -1,3 +1,4 @@
+import { SlidingIndicator } from "../lib/motionUi";
 import { usePageState } from "../lib/backStack";
 import React, { useEffect, useRef, useState } from "react";
 import { formatPhone } from "../components/PhoneInput";
@@ -373,6 +374,9 @@ export default function AgentDashboard({
             aria-selected={name === tab}
             onClick={() => setTab(name)}
           >
+            {name === tab && (
+              <SlidingIndicator id="dashboard-tab" className="seg-pill" />
+            )}
             {name}
             {name === "Requests" ? ` (${waiting})` : ""}
           </button>

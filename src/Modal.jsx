@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import useOverlayBack from "./OverlayHistory";
+import { useLeave } from "./lib/appMotion";
 import { fadeTransition, sheetSpring } from "./lib/motionUi";
 import { X } from "lucide-react";
 export function IconButton({ label, children, ...props }) {
@@ -58,10 +59,14 @@ export function Modal({
     };
   }, []);
   const spring = ["listing", "filter", "location"].includes(motionKind);
+  // Sheets with a motionKind play their own exit through ExitGate.
+  const scrim = useRef(null);
+  useLeave(scrim, spring ? null : "modal");
   const Scrim = spring ? motion.div : "div";
   const Panel = spring ? motion.section : "section";
   return (
     <Scrim
+      ref={scrim}
       className="modal-scrim"
       data-motion-kind={motionKind}
       data-motion-lib={spring ? "true" : undefined}

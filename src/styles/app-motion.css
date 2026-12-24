@@ -1,0 +1,131 @@
+/* App-wide motion. Under 300ms, transform and opacity only.
+   The matching script is lib/appMotion.jsx and lib/routeMotion.js. */
+
+/* Copies that play an exit: no entrance again, never in the way of a tap */
+.is-leaving,
+.is-leaving * {
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+
+/* ---------- Opening a property: only the photo travels ---------- */
+.photo-motion {
+  view-transition-name: none;
+}
+.photo-motion .pd-hero img {
+  animation: none !important;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(property-photo) {
+  overflow: hidden;
+  border-radius: 12px;
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-drawer);
+}
+::view-transition-old(property-photo),
+::view-transition-new(property-photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Sliding pill behind the chosen tab ---------- */
+.seg-pill {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--brand);
+}
+:is(.sp-seg, .mx-seg, .ac-tabs, .ad2-tabs):not(#_) button {
+  position: relative;
+  isolation: isolate;
+}
+:is(
+    .sp-seg button.on,
+    .mx-seg button.on,
+    .ac-tabs button.active,
+    .ad2-tabs button[aria-selected="true"]
+  ):not(#_):not(#_):not(#_) {
+  background: none !important;
+}
+.ac-tabs .seg-pill:not(#_) {
+  border-radius: 12px;
+  background: var(--brand-soft);
+}
+.ad2-tabs .seg-pill:not(#_) {
+  border-radius: 11px;
+  background: var(--brand-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast:not(#_) {
+    animation: toast-in 200ms var(--ease-out) both;
+  }
+  .pd-viewer {
+    animation: motion-fade 200ms var(--ease-out);
+  }
+  .pd-viewer-strip {
+    animation: motion-grow 200ms var(--ease-out);
+  }
+  .ac-compare-bar {
+    animation: toast-in 200ms var(--ease-out);
+  }
+  /* Rare moments: a listing saved, a visit booked */
+  .post-flow .success-icon,
+  .sv-sent-icon {
+    animation: motion-success 280ms var(--ease-out) both;
+  }
+  :is(.post-flow .success, .sv-sent) > :not(span) {
+    animation: motion-rise 240ms var(--ease-out) both;
+    animation-delay: 80ms;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes motion-grow {
+  from {
+    scale: 0.96;
+  }
+}
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes motion-success {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.08;
+  }
+}
+
+/* Blurring everything behind a sheet or bar is redrawn on every frame, which
+   phones feel. The dimmed or solid background alone looks the same. */
+@media (max-width: 1024px), (pointer: coarse) {
+  :is(.modal-scrim, .motion-backdrop, .agent-slim-bar.av-bar):not(#_) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .agent-slim-bar.av-bar:not(#_) {
+    background: var(--canvas);
+  }
+}

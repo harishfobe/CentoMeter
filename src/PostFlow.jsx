@@ -1,3 +1,4 @@
+import { useStepMotion } from "./lib/appMotion";
 import useOverlayBack from "./OverlayHistory";
 import React, { useEffect, useRef, useState, lazy, Suspense } from "react";
 import PhoneInput from "./components/PhoneInput";
@@ -309,6 +310,8 @@ export default function PostFlow({
       window.scrollTo({ top: 0, behavior: "instant" });
     });
   };
+  const content = useRef(null);
+  useStepMotion(content, done ? 6 : step);
   // Phone Back steps through the form like the arrow, then leaves it.
   const [backKey, setBackKey] = useState(1);
   useOverlayBack(step > 0 ? backKey : 0, () => {
@@ -711,7 +714,7 @@ export default function PostFlow({
             </div>
           </div>
         )}
-        <div className="content">
+        <div className="content" ref={content}>
           {error && (
             <p className="flow-error" role="alert">
               {error}

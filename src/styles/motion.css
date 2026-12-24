@@ -482,10 +482,10 @@
       scale: 0.96;
     }
   }
-  .save-button[aria-pressed="true"] svg {
+  .save-button[data-tapped][aria-pressed="true"] svg {
     animation: agent-heart 220ms var(--ease-out);
   }
-  .save-button[aria-pressed="true"] .agent-heart-burst {
+  .save-button[data-tapped][aria-pressed="true"] .agent-heart-burst {
     animation: agent-burst 220ms var(--ease-out);
   }
   .modal-scrim[data-motion-kind="listing"]::before {

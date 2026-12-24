@@ -34,6 +34,7 @@ test("an agent opened from a property goes back to that property", async ({
   page,
 }) => {
   await page.goto("/#agents");
+  await expect(page.locator(".agent-card").first()).toBeVisible();
   await page.goto("/#property/al4");
   await page.locator(".pd-lister").first().click();
   await expect(page).toHaveURL(/#agent\//);
@@ -43,6 +44,7 @@ test("an agent opened from a property goes back to that property", async ({
 
 test("the agents list keeps its filter and position", async ({ page }) => {
   await page.goto("/#home");
+  await expect(page.locator(".hs-types")).toBeVisible();
   await page.goto("/#agents");
   await page.getByRole("button", { name: "Verified" }).first().click();
   await expect(page).toHaveURL(/filters=/);
@@ -82,7 +84,10 @@ test("phone Back closes the photo viewer and the map list first", async ({
 
 test("signing in does not leave the login page behind", async ({ page }) => {
   await page.goto("/#home");
+  // Let the app start before moving on, as a person tapping would.
+  await expect(page.locator(".hs-types")).toBeVisible();
   await page.goto("/#agents");
+  await expect(page.locator(".agent-card").first()).toBeVisible();
   await page.goto("/#profile");
   await expect(page).toHaveURL(/#login$/);
   await arrow(page).click();

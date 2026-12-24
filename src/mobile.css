@@ -556,7 +556,6 @@
     padding: calc(6px + env(safe-area-inset-top)) var(--mobile-gutter) 6px;
     margin: 0;
     background: var(--paper);
-    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
   .detail-top .back-button {
@@ -917,7 +916,6 @@
     z-index: 1000;
     margin: 0;
     background: var(--paper);
-    backdrop-filter: blur(12px);
     border-top: 1px solid var(--line);
     padding: 12px var(--mobile-gutter) calc(12px + env(safe-area-inset-bottom));
     gap: 12px;

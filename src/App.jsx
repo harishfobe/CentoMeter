@@ -16,6 +16,7 @@ import {
   arriveAt,
   hashRoute,
   pageBack,
+  pageShown,
   previousPage,
   readPage,
   replacePage,
@@ -26,7 +27,15 @@ import {
 } from "./lib/backStack";
 import { sameAgentPage } from "./lib/agentNavigation";
 import { flushSync } from "react-dom";
-import { routeMotion } from "./lib/routeMotion";
+import { finishRoute, routeMotion, trackPhotos } from "./lib/routeMotion";
+import { useFeed } from "./lib/useFeed";
+import NearView from "./components/NearView";
+import {
+  LeaveBox,
+  MotionList,
+  trackHearts,
+  useStepMotion,
+} from "./lib/appMotion";
 import React, {
   useState,
   lazy,
@@ -646,30 +655,37 @@ export default function App() {
   }, [focusSearch, route]);
   useEffect(() => {
     let previous = hashRoute();
-    const untrack = trackPages();
+    const untrack = [trackPages(), trackPhotos(), trackHearts()];
     restorePage(true);
     const fn = () => {
+      finishRoute();
       const next = hashRoute();
       const returning = arriveAt(previous);
-      leaving.current = 0;
+      const from = previous;
       if (sameAgentPage(previous, next)) {
+        leaving.current = 0;
+        pageShown();
         previous = next;
         setRoute(next);
         return;
       }
       previous = next;
-      routeMotion(() =>
-        flushSync(() => {
-          if (returning) restoreView.current(next);
-          setRoute(next);
-          setModal(null);
-        }),
+      routeMotion(
+        () => {
+          leaving.current = 0;
+          flushSync(() => {
+            if (returning) restoreView.current(next);
+            setRoute(next);
+            setModal(null);
+          });
+          restorePage(returning);
+        },
+        { from, to: next },
       );
-      restorePage(returning);
     };
     window.addEventListener("hashchange", fn);
     return () => {
-      untrack();
+      for (const stop of untrack) stop();
       window.removeEventListener("hashchange", fn);
     };
   }, []);
@@ -1045,6 +1061,7 @@ export default function App() {
   }, [detail]);
   const detailPoint = exactLocation(detail, locationRequests);
   const detailLocked = isLocationLocked(detail, locationRequests);
+  const detailItems = useMemo(() => (detail ? [detail] : []), [detail]);
   const detailHotspots = useMemo(
     () => propertyHotspots(detail, locationRequests),
     [detail, locationRequests],
@@ -1158,6 +1175,11 @@ export default function App() {
     if (route === "saved")
       savePage("activity", { activityTab, savedSort, comparing, compareIds });
   });
+  const activityPanel = useRef(null);
+  useStepMotion(
+    activityPanel,
+    ["saved", "seen", "contacted", "locations"].indexOf(activityTab),
+  );
   const restoreView = useRef(null);
   restoreView.current = (next) => {
     const view = readPage("view");
@@ -1196,6 +1218,9 @@ export default function App() {
     },
     [navigate],
   );
+  // The first cards show at once; the rest follow right after, so a tap on
+  // Buy, Rent or a filter answers immediately.
+  const feed = useFeed(sorted);
   const renderCard = (p, compact = false, layout = "row", entrance = null) => (
     <PropertyCard
       key={p.id}
@@ -1885,14 +1910,15 @@ export default function App() {
                       </div>
                     </>
                   )}
-                  <div
+                  <MotionList
+                    ids={sorted.map((p) => p.id).join()}
                     className={
                       view === "results"
                         ? "property-grid property-grid-feature"
                         : "property-grid"
                     }
                   >
-                    {sorted.map((p, index) =>
+                    {feed.map((p, index) =>
                       renderCard(
                         p,
                         false,
@@ -1902,7 +1928,7 @@ export default function App() {
                           : null,
                       ),
                     )}
-                  </div>
+                  </MotionList>
                   {!sorted.length && (
                     <Empty
                       title="No properties found"
@@ -2164,15 +2190,17 @@ export default function App() {
                       ))}
                     </div>
                     <div className="detail-map">
-                      <MapView
-                        staticView
-                        city={detail.city}
-                        hotspots={detailHotspots}
-                        focusPoint={detailPoint}
-                        requests={locationRequests}
-                        items={[detail]}
-                        selected={detail.id}
-                      />
+                      <NearView fallback={<LoadingSkeleton kind="map" />}>
+                        <MapView
+                          staticView
+                          city={detail.city}
+                          hotspots={detailHotspots}
+                          focusPoint={detailPoint}
+                          requests={locationRequests}
+                          items={detailItems}
+                          selected={detail.id}
+                        />
+                      </NearView>
                     </div>
                     <a
                       className="map-directions pd-directions"
@@ -2377,6 +2405,9 @@ export default function App() {
                     }
                   }}
                 >
+                  {activityTab === key && (
+                    <SlidingIndicator id="activity-tab" className="seg-pill" />
+                  )}
                   <Icon size={18} aria-hidden="true" />
                   <strong>{count}</strong>
                   <span>{short}</span>
@@ -2384,6 +2415,7 @@ export default function App() {
               ))}
             </div>
             <div
+              ref={activityPanel}
               className="activity-panel"
               id={`activity-panel-${activityTab}`}
               role="tabpanel"
@@ -2426,7 +2458,10 @@ export default function App() {
                         }}
                         onShare={() => shareSaved()}
                       />
-                      <div className="saved-grid ac-list">
+                      <MotionList
+                        className="saved-grid ac-list"
+                        ids={[collection, savedSort, ...saved].join()}
+                      >
                         {sortSaved(
                           savedProperties.filter(
                             (p) =>
@@ -2474,7 +2509,7 @@ export default function App() {
                             </div>
                           </div>
                         ))}
-                      </div>
+                      </MotionList>
                       {collection !== "All saved" &&
                         !allProperties.some(
                           (p) =>
@@ -2925,7 +2960,7 @@ export default function App() {
       )}
       <AgentToasts />
       {toast && (
-        <div className="toast" role="status">
+        <LeaveBox kind="toast" className="toast" role="status">
           <CheckCircle2 size={17} />
           {toast}
           {toast === "Added to saved properties" && savedToastId && (
@@ -2939,7 +2974,7 @@ export default function App() {
               Add note / list
             </button>
           )}
-        </div>
+        </LeaveBox>
       )}
       <ExitGate
         open={
@@ -3334,7 +3369,12 @@ export default function App() {
             })()}
 
             {drafts.length ? (
-              <section className="ml-group" aria-label="Posted listings">
+              <MotionList
+                as="section"
+                className="ml-group"
+                aria-label="Posted listings"
+                ids={drafts.map((d) => d.id).join()}
+              >
                 <h3>Posted</h3>
                 {drafts.map((d) => (
                   <article
@@ -3434,7 +3474,7 @@ export default function App() {
                   </article>
                 ))}
                 <p className="ss-note">Saved on this device.</p>
-              </section>
+              </MotionList>
             ) : (
               <div className="ss-empty">
                 <span aria-hidden="true">

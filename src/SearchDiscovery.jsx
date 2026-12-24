@@ -1,3 +1,4 @@
+import { SlidingIndicator } from "./lib/motionUi";
 import { usePageState } from "./lib/backStack";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -637,6 +638,9 @@ export default function SearchDiscovery({
               className={intent === value ? "on" : ""}
               onClick={() => switchIntent(value)}
             >
+              {intent === value && (
+                <SlidingIndicator id="search-intent" className="seg-pill" />
+              )}
               {label}
             </button>
           ))}

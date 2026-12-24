@@ -22,6 +22,8 @@ try {
 let current = null;
 let replacing = false;
 let settling = 0;
+// The address already changed but the old page is still on screen.
+let swapping = false;
 let runs = 0;
 
 const record = (id) => (pages[id] ??= { scroll: 0, boxes: {}, state: {} });
@@ -49,6 +51,7 @@ export function startPages() {
 
 /** The address changed. Returns true when it is a page visited before. */
 export function arriveAt(previousRoute) {
+  swapping = true;
   const known = window.history.state?.cm;
   const replaced = replacing;
   replacing = false;
@@ -78,6 +81,8 @@ export function replacePage(route) {
   window.location.replace("#" + route);
 }
 
+/** True when the page on screen has to open further down than its top. */
+export const opensScrolled = () => (pages[current?.id]?.scroll || 0) > 200;
 export const previousPage = () => (current?.depth ? current.prev : null);
 export const savePage = (key, value) => {
   if (current) record(current.id).state[key] = value;
@@ -109,7 +114,12 @@ const boxKey = (el) => {
   return name + ":" + all.indexOf(el);
 };
 
+export const pageShown = () => {
+  swapping = false;
+};
+
 export function restorePage(returning) {
+  pageShown();
   const page = returning ? pages[current?.id] : null;
   if (!page) {
     // A page not seen before starts at the top.
@@ -159,7 +169,7 @@ export function restorePage(returning) {
     if (still >= 6 || performance.now() > until) return stop();
     requestAnimationFrame(settle);
   };
-  requestAnimationFrame(settle);
+  settle();
 }
 
 /** Remember where each page is scrolled to, for as long as the app is open. */
@@ -168,7 +178,12 @@ export function trackPages() {
   window.history.scrollRestoration = "manual";
   const scroll = (event) => {
     // Ignore the jump while one page is being swapped for another.
-    if (settling || !current || window.history.state?.cm?.id !== current.id)
+    if (
+      swapping ||
+      settling ||
+      !current ||
+      window.history.state?.cm?.id !== current.id
+    )
       return;
     const el = event.target;
     if (el === document || el === document.scrollingElement) {
@@ -180,7 +195,12 @@ export function trackPages() {
   };
   // A quick tap can come before the browser reports the last scroll.
   const tap = () => {
-    if (!settling && current && window.history.state?.cm?.id === current.id)
+    if (
+      !swapping &&
+      !settling &&
+      current &&
+      window.history.state?.cm?.id === current.id
+    )
       record(current.id).scroll = Math.round(window.scrollY);
   };
   const keep = () => {

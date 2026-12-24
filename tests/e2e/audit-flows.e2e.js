@@ -3,6 +3,8 @@ import { addPhoto, dropPin, fillPrice, goOn } from "./posting-helpers.js";
 import fs from "node:fs/promises";
 const shots = "artifacts/repo-audit";
 async function openAgentDashboard(page) {
+  // The app writes its own session as it starts; seed only after that.
+  await expect(page.locator("main button").first()).toBeAttached();
   await page.evaluate(() => {
     const saved = JSON.parse(
       localStorage.getItem("centometer-session") || "{}",
