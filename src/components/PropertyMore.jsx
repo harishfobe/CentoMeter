@@ -21,7 +21,7 @@ const postedText = (p) => {
   return age === "Today" ? "Posted today" : `Posted ${age}`;
 };
 
-/** "Listed by" row near the top of the property page. */
+/** "Listed by" row above the Location section of the property page. */
 export function ListedBy({ p, agent, onAgent }) {
   const posted = postedText(p);
   if (agent)

@@ -1984,15 +1984,6 @@ export default function App() {
                   ) : null}
                   <DetailChips p={detail} />
                 </header>
-                <ListedBy
-                  p={detail}
-                  agent={
-                    detail.agentId
-                      ? agents.find((a) => a.id === detail.agentId)
-                      : null
-                  }
-                  onAgent={(a) => navigate("agent/" + a.handle)}
-                />
                 {detail.mode === "RENT" ? (
                   <WhatYouWillPay p={detail} formatMoney={money} />
                 ) : null}
@@ -2148,6 +2139,15 @@ export default function App() {
                   !usesPgDetailLayout(detail) && (
                     <OptionalPropertyDetails p={detail} />
                   )}
+                <ListedBy
+                  p={detail}
+                  agent={
+                    detail.agentId
+                      ? agents.find((a) => a.id === detail.agentId)
+                      : null
+                  }
+                  onAgent={(a) => navigate("agent/" + a.handle)}
+                />
                 {detailLocked && !closedLabel(detail) && (
                   <div className="surroundings-heading">
                     <h2>Location</h2>
