@@ -23,13 +23,7 @@ test("opening and leaving a property cleans up its photo motion", async ({
   await expect(page).toHaveURL(/#results$/);
   await expect(page.locator(".pf-card").first()).toBeVisible();
   await expect(page.locator(".pd-hero")).toHaveCount(0);
-  await expect(page.locator("html")).not.toHaveClass(/photo-motion/);
-  expect(
-    await page.evaluate(
-      () =>
-        [...document.images].filter((i) => i.style.viewTransitionName).length,
-    ),
-  ).toBe(0);
+  await expect(page.locator(".photo-flight")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

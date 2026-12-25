@@ -1213,7 +1213,7 @@ export default function App() {
   };
   const open = useCallback(
     (p) => {
-      setRecent((r) => [p.id, ...r.filter((id) => id !== p.id)].slice(0, 8));
+      // The page itself adds the property to "Viewed" once it is open.
       navigate("property/" + p.id);
     },
     [navigate],

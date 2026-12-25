@@ -10,26 +10,17 @@
 }
 
 /* ---------- Opening a property: only the photo travels ---------- */
-.photo-motion {
-  view-transition-name: none;
-}
-.photo-motion .pd-hero img {
-  animation: none !important;
-}
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-group(property-photo) {
+.photo-flight {
+  position: fixed;
+  z-index: 3000;
   overflow: hidden;
-  border-radius: 12px;
-  animation-duration: 280ms;
-  animation-timing-function: var(--ease-drawer);
+  pointer-events: none;
+  will-change: transform;
 }
-::view-transition-old(property-photo),
-::view-transition-new(property-photo) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.photo-flight img {
+  position: absolute;
+  max-width: none;
+  will-change: transform;
 }
 
 /* ---------- Sliding pill behind the chosen tab ---------- */
@@ -128,4 +119,9 @@
   .agent-slim-bar.av-bar:not(#_) {
     background: var(--canvas);
   }
+}
+
+/* Cards already answer a tap; the browser's coloured flash only covers them. */
+main :is(article, li, button, a) {
+  -webkit-tap-highlight-color: transparent;
 }
