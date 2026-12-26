@@ -62,7 +62,6 @@ function ListingCard({
       }}
     >
       <CardMedia
-        dots
         p={p}
         title={p.title}
         saved={saved}

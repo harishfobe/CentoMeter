@@ -34,16 +34,8 @@ function PhotoDots({ count, index }) {
   );
 }
 
-/** Swipeable photo with heart, share and the 1/3 count. */
-export function CardMedia({
-  p,
-  title,
-  saved,
-  onSave,
-  onOpen,
-  dots = false,
-  children,
-}) {
+/** Swipeable photo with heart, share and photo dots. */
+export function CardMedia({ p, title, saved, onSave, onOpen, children }) {
   const photos = (
     p.photos?.length ? p.photos : [`/${p.image || "apartment"}.jpg`]
   ).slice(0, 8);
@@ -127,32 +119,7 @@ export function CardMedia({
           <Share2 size={18} aria-hidden="true" />
         </button>
       </div>
-      {photos.length > 1 && dots && (
-        <PhotoDots count={photos.length} index={index} />
-      )}
-      {photos.length > 1 && !dots && (
-        <span className="pf-count" aria-hidden="true">
-          <span className="pf-dots">
-            {photos.slice(0, 3).map((src, i) => (
-              <i
-                key={src + i}
-                className={
-                  i ===
-                  (photos.length <= 3
-                    ? index
-                    : Math.min(
-                        2,
-                        Math.round((index / (photos.length - 1)) * 2),
-                      ))
-                    ? "on"
-                    : ""
-                }
-              />
-            ))}
-          </span>
-          {index + 1}/{photos.length}
-        </span>
-      )}
+      {photos.length > 1 && <PhotoDots count={photos.length} index={index} />}
     </div>
   );
 }

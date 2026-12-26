@@ -23,39 +23,6 @@
   filter: grayscale(0.7);
 }
 
-/* Photo dots: 11px apart (same step as the bar in CardParts) */
-.pf-bar {
-  position: absolute;
-  z-index: 1;
-  bottom: 10px;
-  left: 50%;
-  display: flex;
-  gap: 6px;
-  padding: 0 6px;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.pf-bar i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(24, 24, 27, 0.38);
-}
-.pf-bar b {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 17px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--brand);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pf-bar :is(i, b) {
-    transition: transform 240ms var(--ease-drawer);
-  }
-}
-
 /* Every card is the same height: one line each for title, price and ticks,
    and room for two rows of facts. */
 .al-card:not(#_) :is(h3, .pf-price, .pf-eyebrow) {

@@ -119,37 +119,37 @@
     0 1px 2px rgba(24, 24, 27, 0.08),
     0 4px 12px rgba(24, 24, 27, 0.14);
 }
-.pf-card .pf-count {
+/* Photo dots: 11px apart (same step as the bar in CardParts) */
+.pf-bar {
   position: absolute;
-  left: 50%;
-  bottom: 10px;
   z-index: 1;
+  bottom: 10px;
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  padding: 0 6px;
   transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.1);
-  color: var(--pf-text);
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
-.pf-card .pf-dots {
-  display: inline-flex;
-  gap: 4px;
-}
-.pf-card .pf-dots i {
-  width: 6px;
-  height: 6px;
+.pf-bar i {
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--line);
+  background: rgba(24, 24, 27, 0.38);
 }
-.pf-card .pf-dots i.on {
-  background: var(--pf-ink);
+.pf-bar b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 17px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--brand);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-bar :is(i, b) {
+    transition: transform 240ms var(--ease-drawer);
+  }
 }
 
 /* ---------- Body ---------- */
