@@ -106,7 +106,9 @@ export function highlights(p) {
     ...(Array.isArray(p.features) ? p.features : []),
   ];
   const skip = /road access|negotiable|parking/i;
-  return [...new Set(pool)].filter((x) => !skip.test(x)).slice(0, 3);
+  return [...new Set(pool)]
+    .filter((x) => !skip.test(x) && !(p.agentId && x === "Owner listed"))
+    .slice(0, 3);
 }
 
 /** Short age for the footer: "Today", "3 days ago". */

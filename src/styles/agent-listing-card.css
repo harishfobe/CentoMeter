@@ -1,0 +1,207 @@
+/* Agent profile card: the results card plus status, rental costs, location
+   privacy and Compare. :not(#_) keeps it above the older agent styles. */
+.al-card:not(#_) .pf-media {
+  aspect-ratio: 1 / 0.8;
+}
+.al-card:not(#_) .al-badge {
+  z-index: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.al-card:not(#_) .al-badge:is(.is-sold, .is-rented) {
+  padding: 0 14px;
+  background: var(--ink);
+  box-shadow: none;
+}
+.al-card:not(#_) .al-badge:not(.is-sold, .is-rented)[class*="is-"] {
+  padding: 0 14px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  box-shadow: none;
+}
+.al-card.is-closed:not(#_) .pf-photo img {
+  filter: grayscale(0.7);
+}
+
+/* Photo dots: 11px apart (same step as the bar in CardParts) */
+.pf-bar {
+  position: absolute;
+  z-index: 1;
+  bottom: 10px;
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  padding: 0 6px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pf-bar i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(24, 24, 27, 0.38);
+}
+.pf-bar b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 17px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--brand);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-bar :is(i, b) {
+    transition: transform 240ms var(--ease-drawer);
+  }
+}
+
+/* Every card is the same height: one line each for title, price and ticks,
+   and room for two rows of facts. */
+.al-card:not(#_) :is(h3, .pf-price, .pf-eyebrow) {
+  overflow: hidden;
+  flex-wrap: nowrap;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.al-card:not(#_) .pf-price > strong {
+  flex: none;
+}
+.al-card:not(#_) .pf-price > small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.al-card:not(#_) .pf-chips {
+  align-content: flex-start;
+  height: 61px;
+  overflow: hidden;
+}
+.al-card:not(#_) .pf-ticks {
+  height: 18px;
+}
+.al-card:not(#_) .pf-foot {
+  gap: 12px;
+  height: 64px;
+  box-sizing: border-box;
+  padding-block: 0;
+}
+
+/* Status and location privacy on the left, Compare on the right */
+.al-card .al-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.al-card .al-status::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.al-card .al-status.is-off::before {
+  background: var(--muted);
+}
+.al-card:not(#_) .agent-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: auto;
+  min-height: 0;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.al-card:not(#_) .al-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.al-card:not(#_) .al-compare input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+/* Sits after the last card; floating, it covered the cards' own buttons. */
+.agent-feature.agent-public .agent-back-top:not(#_):not(#_) {
+  position: static;
+  display: block;
+  width: fit-content;
+  margin: 20px auto 0;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  translate: none;
+  box-shadow: none;
+}
+
+/* Compare bar: its text was white on white */
+.agent-feature .agent-compare:not(#_) {
+  width: auto;
+  margin: 16px 16px 0;
+  padding: 4px 16px;
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.14);
+}
+.agent-compare:not(#_) summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  list-style: none;
+}
+.agent-compare summary::-webkit-details-marker {
+  display: none;
+}
+.agent-compare summary b {
+  font-size: 14px;
+  font-weight: 500;
+}
+.agent-compare summary small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.agent-compare summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin: 4px 4px 0 auto;
+  border: solid var(--ink);
+  border-width: 2px 0 0 2px;
+  transform: rotate(45deg);
+}
+.agent-compare[open] summary::after {
+  margin-top: -4px;
+  transform: rotate(225deg);
+}
+.agent-compare:not(#_) :is(th, td, caption) {
+  font-size: 12px;
+}
+.agent-compare:not(#_) :is(th, td) {
+  min-width: 104px;
+  padding: 10px;
+}
+.agent-compare > button:not(#_) {
+  margin: 12px 0;
+}
+.al-card:not(#_) .al-compare input:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

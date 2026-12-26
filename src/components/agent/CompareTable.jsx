@@ -5,8 +5,10 @@ export default function CompareTable({ items, onClear }) {
   return (
     <details className="agent-compare">
       <summary>
-        Compare {items.length} / 3{" "}
-        {items.length === 1 ? "property" : "properties"}
+        <b>Compare {items.length} of 3</b>
+        <small>
+          {items.length === 1 ? "Add one more to compare" : "Tap to see them"}
+        </small>
       </summary>
       <div className="agent-compare-scroll">
         <table>
@@ -30,7 +32,10 @@ export default function CompareTable({ items, onClear }) {
               ["Area", (p) => p.area.toLocaleString("en-IN") + " sq ft"],
               [
                 "Price per sq ft",
-                (p) => (p.area > 0 ? money(p.price / p.area) : "Not specified"),
+                (p) =>
+                  p.area > 0
+                    ? money(Math.round(p.price / p.area))
+                    : "Not specified",
               ],
               [
                 "Possession",

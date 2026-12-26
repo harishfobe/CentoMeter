@@ -1,27 +1,25 @@
-import { useCardEntrance, revealGalleryImage } from "../../lib/agentMotion";
-import React, { useRef, useState, useEffect, memo } from "react";
+import React, { memo } from "react";
 import { motion } from "motion/react";
+import { BadgeCheck, CalendarCheck, MapPin } from "lucide-react";
+import { useCardEntrance } from "../../lib/agentMotion";
 import { FadeSwap, tapTransition } from "../../lib/motionUi";
-import { Heart } from "lucide-react";
 import { money, shortMoney } from "../../PropertyModel";
 import { statusLabel } from "../../lib/agents";
 import { accessStatus } from "../../lib/locationAccess";
+import { bigPrice, kindLabel, rates } from "../../lib/listingSummary";
 import {
-  typeTransactionLine,
   priceWithBasis,
-  configAreaLine,
-  postedByLine,
   availabilityLine,
   depositLabel,
-  maintenanceLabel,
-  brokerageLabel,
   recentlyConfirmedSafe,
 } from "../../listingPresentation";
-
-import PhotoSwipeDots from "../PhotoSwipeDots";
+import { CardFacts, CardMedia } from "../CardParts";
 import LocationPrivacyChip from "./LocationPrivacyChip";
-import { publicAsset } from "../../lib/publicAsset";
+import "../../styles/agent-listing-card.css";
 
+/** The results card, for a page where every listing has the same agent: no
+    contact buttons, the whole card opens the property, and every card is the
+    same height whatever the property type. */
 function ListingCard({
   p,
   onOpen,
@@ -35,150 +33,94 @@ function ListingCard({
   onCompare,
 }) {
   const entrance = useCardEntrance(entranceIndex);
-  const photos = Array.isArray(p.photos) ? p.photos : [];
-  const strip = useRef(null),
-    imageStops = useRef([]);
-  useEffect(() => () => imageStops.current.forEach((stop) => stop()), []);
-  const [index, setIndex] = useState(0);
-  const rentCosts = p.mode === "RENT";
-  const recent = recentlyConfirmedSafe(p);
-  const priceText = priceWithBasis(p, { unit, formatMoney: shortMoney });
+  const deposit =
+    p.mode === "RENT" ? depositLabel(p, { formatMoney: money }) : null;
+  const closed = ["sold", "rented"].includes(p.status);
+  const available = !p.status || p.status === "available";
+  const open = () => onOpen(p.id);
+  const price =
+    unit === "total"
+      ? bigPrice(p)
+      : priceWithBasis(p, { unit, formatMoney: shortMoney });
+  const rate = [
+    unit === "total" ? rates(p) : "",
+    /₹/.test(deposit) ? deposit + " deposit" : "",
+  ]
+    .filter(Boolean)
+    .join(" • ");
+  const ready = closed ? null : availabilityLine(p);
   return (
     <motion.article
       ref={entrance}
-      whileTap={{ scale: 0.97 }}
+      whileTap={{ scale: 0.985 }}
       transition={tapTransition}
       data-listing-id={p.id}
       data-below-fold={entranceIndex >= 3}
-      className={
-        "property-card agent-listing motion-tap " +
-        (rentCosts ? "property-card-rent " : "") +
-        (["sold", "rented"].includes(p.status) ? "listing-inactive" : "")
-      }
+      className={"property-card pf-card al-card" + (closed ? " is-closed" : "")}
+      onClick={(e) => {
+        if (!e.target.closest("button, a, input, select, label")) open();
+      }}
     >
-      <div className="agent-listing-media">
-        <div
-          className="agent-photo-strip"
-          ref={strip}
-          tabIndex={0}
-          role="group"
-          aria-label={"Photos of " + p.title}
-          onKeyDown={(e) => {
-            if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-              e.preventDefault();
-              strip.current?.scrollBy({
-                left:
-                  (e.key === "ArrowRight" ? 1 : -1) * strip.current.clientWidth,
-                behavior: window.matchMedia?.(
-                  "(prefers-reduced-motion: reduce)",
-                ).matches
-                  ? "instant"
-                  : "smooth",
-              });
-            }
-          }}
-          onScroll={(e) =>
-            setIndex(
-              Math.round(
-                e.currentTarget.scrollLeft / e.currentTarget.clientWidth,
-              ),
-            )
-          }
-        >
-          {!photos.length && (
-            <div
-              className="agent-photo-placeholder"
-              role="img"
-              aria-label="No property photos"
-            >
-              No photos available
-            </div>
-          )}
-          {photos.map((url, i) => (
-            <img
-              key={url + i}
-              loading="lazy"
-              decoding="async"
-              width="600"
-              height="400"
-              src={publicAsset(url)}
-              onLoad={(e) => {
-                e.currentTarget.dataset.loaded = "true";
-                imageStops.current.push(revealGalleryImage(e.currentTarget));
-              }}
-              alt={p.title + " photo " + (i + 1)}
-            />
-          ))}
-        </div>
-        <PhotoSwipeDots count={photos.length} index={index} />
-      </div>
-      <button
-        className="save-button heart-btn"
-        aria-label={(saved ? "Unsave " : "Save ") + p.title}
-        aria-pressed={saved}
-        onClick={() => onSave(p.id)}
+      <CardMedia
+        dots
+        p={p}
+        title={p.title}
+        saved={saved}
+        onSave={onSave}
+        onOpen={open}
       >
-        <span className="agent-heart-burst" aria-hidden="true" />
-        <FadeSwap swapKey={saved ? "saved" : "open"} className="save-heart">
-          <Heart size={20} fill={saved ? "currentColor" : "none"} />
-        </FadeSwap>
-      </button>
-      <button className="property-copy" onClick={() => onOpen(p.id)}>
-        <p className="property-card-type">{typeTransactionLine(p)}</p>
-        <div className="price">
-          <FadeSwap swapKey={unit + "|" + priceText}>{priceText}</FadeSwap>
+        {!available ? (
+          <span className={"pf-badge al-badge is-" + p.status}>
+            {statusLabel(p.status)}
+          </span>
+        ) : recentlyConfirmedSafe(p) ? (
+          <span className="pf-badge al-badge">
+            <BadgeCheck size={15} aria-hidden="true" />
+            Recently confirmed
+          </span>
+        ) : null}
+      </CardMedia>
+      <div className="pf-body">
+        <button type="button" className="property-copy" onClick={open}>
+          <span className="pf-eyebrow property-card-type">
+            <MapPin size={15} aria-hidden="true" />
+            {[p.locality, kindLabel(p)].filter(Boolean).join(" • ")}
+          </span>
+          <h3>{p.title}</h3>
+          <span className="pf-price price">
+            <strong>
+              <FadeSwap swapKey={unit + "|" + price}>{price}</FadeSwap>
+            </strong>
+            {rate && <small>{rate}</small>}
+          </span>
+        </button>
+        <CardFacts
+          sameSize
+          p={p}
+          extra={ready ? [[CalendarCheck, ready]] : []}
+        />
+        <div className="pf-foot">
+          <p className="pf-meta">
+            <b className={"al-status" + (available ? "" : " is-off")}>
+              {statusLabel(p.status || "available")}
+            </b>
+            {request ? (
+              <small role="status">{accessStatus(request)}</small>
+            ) : (
+              <LocationPrivacyChip p={p} unlocked={unlocked} />
+            )}
+          </p>
+          {onCompare && (
+            <label className="al-compare">
+              <input
+                type="checkbox"
+                checked={compared}
+                onChange={() => onCompare(p.id)}
+              />
+              Compare
+            </label>
+          )}
         </div>
-        <h3>{p.title}</h3>
-        {configAreaLine(p) ? (
-          <p className="property-card-config">{configAreaLine(p)}</p>
-        ) : null}
-        <p className="muted location-line">
-          {[p.locality, p.city].filter(Boolean).join(", ")}
-        </p>
-        {rentCosts ? (
-          <dl className="property-card-costs" aria-label="Rental costs">
-            <div>
-              <dt>Deposit</dt>
-              <dd>{depositLabel(p, { formatMoney: money, missing: "—" })}</dd>
-            </div>
-            <div>
-              <dt>Maintenance</dt>
-              <dd>
-                {maintenanceLabel(p, { formatMoney: money, missing: "—" })}
-              </dd>
-            </div>
-            <div>
-              <dt>Brokerage</dt>
-              <dd>{brokerageLabel(p, { formatMoney: money })}</dd>
-            </div>
-          </dl>
-        ) : null}
-        <p className="property-card-poster">{postedByLine(p)}</p>
-        {availabilityLine(p) ? (
-          <p className="property-card-availability">{availabilityLine(p)}</p>
-        ) : null}
-      </button>
-      <div className="agent-listing-chips">
-        <span className={"pill is-" + (p.status || "available")}>
-          {statusLabel(p.status)}
-        </span>
-        {recent ? (
-          <span className="pill agent-confirmed">Recently confirmed</span>
-        ) : (
-          <small>Not recently confirmed</small>
-        )}
-        <LocationPrivacyChip p={p} unlocked={unlocked} />
-        {request && <small role="status">{accessStatus(request)}</small>}
-        {onCompare && (
-          <label>
-            <input
-              type="checkbox"
-              checked={compared}
-              onChange={() => onCompare(p.id)}
-            />
-            Compare
-          </label>
-        )}
       </div>
     </motion.article>
   );
