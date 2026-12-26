@@ -244,3 +244,8 @@
   height: 44px;
   color: var(--ink);
 }
+
+/* Clear all sits beside Filters, in orange so it reads as an action. */
+.map-explorer .mx-chip.mx-clear:not(#_):not(#_):not(#_) {
+  color: var(--mx-od) !important;
+}

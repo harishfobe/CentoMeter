@@ -207,6 +207,14 @@ export function QuickFilterBar({
   const showBeds = !["Land", "Commercial", "PG"].includes(filters.type);
   const showFacing = FACING_TYPES.includes(filters.type);
   const active = activeFilterCount(filters);
+  // Bring "Clear all" into view when the first filter goes on.
+  const row = useRef(null);
+  const hadFilters = useRef(active > 0);
+  useEffect(() => {
+    if (!inline && active > 0 && !hadFilters.current && row.current)
+      row.current.scrollLeft = 0;
+    hadFilters.current = active > 0;
+  }, [active, inline]);
   const setType = (t) => onFiltersChange(retainFilters(filters, t || "All"));
   const chips = [
     ["budget", budget?.label || "Budget", !!budget],
@@ -302,6 +310,7 @@ export function QuickFilterBar({
   const bar = (
     <div
       className={"mx-chips" + (inline ? " mx-chips-inline" : "")}
+      ref={row}
       role="group"
       aria-label="Quick filters"
     >
@@ -323,6 +332,11 @@ export function QuickFilterBar({
         {active > 0 && <b className="mx-count">{active}</b>}
         <ChevronDown size={14} aria-hidden="true" />
       </button>
+      {!inline && active > 0 && (
+        <button type="button" className="mx-chip mx-clear" onClick={clearAll}>
+          Clear all
+        </button>
+      )}
       {chips.map(([key, label, on]) => (
         <button
           type="button"
@@ -345,7 +359,7 @@ export function QuickFilterBar({
           )}
         </button>
       ))}
-      {active > 1 && (
+      {inline && active > 1 && (
         <button type="button" className="mx-chip" onClick={clearAll}>
           Clear all
         </button>
