@@ -640,28 +640,6 @@
   border: 0;
   box-shadow: none;
 }
-.av2 .av-seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--av-soft);
-}
-.av2.av2.av2 .av-seg button {
-  height: 38px;
-  border: 0;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--av-mut);
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: none;
-}
-.av2.av2.av2 .av-seg button[aria-pressed="true"] {
-  background: #fff;
-  color: var(--av-ink);
-  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.12);
-}
 .av2 .av-chiprow,
 .av2.av2.av2 .av-filters > .chips {
   display: flex;

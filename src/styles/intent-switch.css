@@ -1,0 +1,124 @@
+/* Buy / Rent switch: white pill, orange gradient on the chosen side.
+   :not(#_) keeps it above the older button styles of each page. */
+.intent-switch:not(#_) {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 52px;
+  padding: 3px;
+  box-sizing: border-box;
+  border: 1px solid #e6e6ea;
+  border-radius: 999px;
+  background: linear-gradient(#fff, #fafafa);
+  box-shadow: 0 6px 16px rgba(24, 24, 27, 0.08);
+}
+.intent-switch:not(#_):not(#_) button,
+.intent-pill-labels > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.intent-switch:not(#_):not(#_) button {
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: inherit;
+  line-height: inherit;
+  transform: none;
+  cursor: pointer;
+}
+.intent-switch:not(#_):not(#_) svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+  stroke-width: 2.1;
+}
+.intent-switch:not(#_):not(#_) button > span {
+  color: inherit;
+  font: inherit;
+}
+.intent-switch:not(#_):not(#_) button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------- The orange side ---------- */
+.intent-pill {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(#ff7a00, #ff6200 45%, #e94800);
+  box-shadow: 0 5px 12px rgba(233, 72, 0, 0.22);
+  pointer-events: none;
+}
+.intent-pill-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 200%;
+  height: 100%;
+  color: #fff;
+}
+/* Pill and labels move by the same amount in opposite directions, so the
+   white copy stays exactly on top of the dark one. */
+.intent-switch[data-side="right"] .intent-pill {
+  transform: translateX(100%);
+}
+.intent-switch[data-side="right"] .intent-pill-labels {
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intent-pill,
+  .intent-pill-labels {
+    transition: transform 280ms var(--ease-drawer);
+  }
+  .intent-switch {
+    transition: transform 140ms var(--ease-out);
+  }
+  .intent-switch:active {
+    transform: scale(0.985);
+  }
+  /* The chosen icon answers: the house settles, the key turns. */
+  .intent-switch[data-moved] .intent-pill-labels [data-on] svg {
+    animation: intent-house 280ms var(--ease-out) 60ms both;
+  }
+  .intent-switch[data-moved] .intent-pill-labels [data-on]:last-child svg {
+    animation-name: intent-key;
+  }
+}
+@keyframes intent-house {
+  from {
+    transform: translateY(4px) scale(0.9);
+  }
+}
+@keyframes intent-key {
+  from {
+    transform: rotate(-35deg) scale(0.9);
+  }
+}
+
+.browse-intent:not(#_) {
+  padding: 14px 16px 6px;
+}
+.av2 .av-filters:not(#_) .intent-switch {
+  margin-bottom: 4px;
+}

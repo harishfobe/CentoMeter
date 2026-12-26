@@ -128,13 +128,12 @@
   border-color: transparent;
 }
 /* On the grey page the bar itself is white */
-:is(.av-seg, .ad2-tabs, .ac-tabs):not(#_) {
+:is(.ad2-tabs, .ac-tabs):not(#_) {
   background: var(--paper);
   border: 1px solid var(--line);
 }
 :is(
   .mx-segb button.on,
-  .av-seg button[aria-pressed="true"],
   .ad2-tabs button[aria-selected="true"],
   .ad2-status button[aria-checked="true"],
   .ac-tabs button.active,
@@ -146,9 +145,6 @@
 }
 .ac-tabs button.active:not(#_) :is(svg, strong) {
   color: inherit;
-}
-.browse-tabs button.active:not(#_) {
-  color: var(--brand-text);
 }
 :is(
   .sp-type.on,
@@ -180,16 +176,9 @@
   border-color: var(--line);
 }
 
-/* Buy / Rent switches. Home: white pill. Search and map: solid orange. */
-:is(.hs-seg, .sp-seg, .mx-seg):not(#_) {
+/* Buy / Rent switches on search and map: solid orange. */
+:is(.sp-seg, .mx-seg):not(#_) {
   background: var(--canvas);
-}
-.hs-seg button.on:not(#_) {
-  background: var(--paper);
-  color: var(--ink);
-}
-.hs-seg button.on:not(#_) svg {
-  color: var(--brand-text);
 }
 :is(.sp-seg, .mx-seg) button.on:not(#_) {
   background: var(--brand);

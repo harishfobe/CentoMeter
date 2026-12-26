@@ -1,33 +1,28 @@
 import React from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { defaults } from "../../lib/agents";
+import IntentSwitch from "../IntentSwitch";
 import BudgetChips from "./BudgetChips";
 export default function FilterBar({ f, onChange, onMore }) {
   const active = Object.entries(f).filter(([k, v]) => v !== defaults[k]).length;
   return (
     <div className="agent-filter-bar av-filters">
-      <div className="av-seg" role="group" aria-label="Buy or rent">
-        {["BUY", "RENT"].map((mode) => (
-          <button
-            key={mode}
-            aria-pressed={f.mode === mode}
-            onClick={() =>
-              onChange({
-                ...f,
-                mode,
-                min: 0,
-                max: 0,
-                type: mode === "RENT" && f.type === "Land" ? "All" : f.type,
-                // Drop BUY-only commercial subtypes when switching to rent filters.
-                subtype:
-                  mode !== f.mode && f.type === "Commercial" ? "" : f.subtype,
-              })
-            }
-          >
-            {mode === "BUY" ? "Buy" : "Rent"}
-          </button>
-        ))}
-      </div>
+      <IntentSwitch
+        label="Buy or rent"
+        mode={f.mode}
+        onChange={(mode) =>
+          onChange({
+            ...f,
+            mode,
+            min: 0,
+            max: 0,
+            type: mode === "RENT" && f.type === "Land" ? "All" : f.type,
+            // Drop BUY-only commercial subtypes when switching to rent filters.
+            subtype:
+              mode !== f.mode && f.type === "Commercial" ? "" : f.subtype,
+          })
+        }
+      />
       <div className="av-chiprow">
         <button className="agent-more-button av-chip" onClick={onMore}>
           <SlidersHorizontal size={15} aria-hidden="true" />

@@ -20,34 +20,6 @@
   align-items: center;
   gap: 10px;
 }
-.hs-seg {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--canvas);
-}
-.home-shortcuts .hs-seg button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 40px;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 400;
-}
-.home-shortcuts .hs-seg button.on {
-  background: #fff;
-  color: var(--ink);
-  box-shadow: 0 1px 4px rgba(24, 24, 27, 0.12);
-}
-.hs-seg button.on svg {
-  color: var(--brand);
-}
 /* Property type */
 .hs-head {
   margin: 18px 2px 10px;

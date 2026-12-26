@@ -28,6 +28,7 @@ import {
 import { sameAgentPage } from "./lib/agentNavigation";
 import { flushSync } from "react-dom";
 import { finishRoute, routeMotion, trackPhotos } from "./lib/routeMotion";
+import IntentSwitch from "./components/IntentSwitch";
 import { useFeed } from "./lib/useFeed";
 import NearView from "./components/NearView";
 import {
@@ -1539,54 +1540,18 @@ export default function App() {
                 }}
               />
             ) : (
-              <div
-                className="intent-tabs browse-tabs"
-                role="tablist"
-                aria-label="Property intent"
-              >
-                {(view === "home"
-                  ? ["BUY", "SELL", "RENT"]
-                  : ["BUY", "RENT"]
-                ).map((m) => (
-                  <TapButton
-                    key={m}
-                    role="tab"
-                    aria-selected={mode === m}
-                    className={mode === m ? "active" : ""}
-                    onClick={() => {
-                      if (m === "SELL") {
-                        setPostingAgent(null);
-                        navigate("post");
-                      } else if (view === "home") {
-                        // Home: Buy / Rent opens the search page for that intent.
-                        if (m !== mode) setIntent(m);
-                        openSearch();
-                      } else if (m === mode) {
-                        setTypeTabsOpen((open) => !open);
-                      } else {
-                        setTypeTabsOpen(true);
-                        setIntent(m);
-                      }
-                    }}
-                  >
-                    {m === "BUY" ? (
-                      <Home size={18} />
-                    ) : m === "SELL" ? (
-                      <Plus size={18} />
-                    ) : (
-                      <KeyRound size={18} />
-                    )}
-                    <span>
-                      {m === "SELL" ? "Post" : m === "RENT" ? "Rent" : "Buy"}
-                    </span>
-                    {mode === m && (
-                      <SlidingIndicator
-                        id="browse-intent"
-                        className="tab-indicator"
-                      />
-                    )}
-                  </TapButton>
-                ))}
+              <div className="browse-intent">
+                <IntentSwitch
+                  tabs
+                  mode={mode}
+                  onChange={(m) => {
+                    if (m === mode) setTypeTabsOpen((open) => !open);
+                    else {
+                      setTypeTabsOpen(true);
+                      setIntent(m);
+                    }
+                  }}
+                />
               </div>
             )}
             {view === "results" ? (

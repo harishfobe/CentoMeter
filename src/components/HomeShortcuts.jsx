@@ -1,13 +1,6 @@
 import React from "react";
-import {
-  BedDouble,
-  Building2,
-  Home,
-  House,
-  KeyRound,
-  Store,
-  LandPlot,
-} from "lucide-react";
+import { BedDouble, Building2, House, Store, LandPlot } from "lucide-react";
+import IntentSwitch from "./IntentSwitch";
 import VillaIcon from "./VillaIcon";
 import "../styles/home-shortcuts.css";
 
@@ -25,22 +18,7 @@ export default function HomeShortcuts({ mode = "BUY", onIntent, onType }) {
   return (
     <section className="home-shortcuts" aria-label="Start here">
       <div className="hs-row">
-        <div className="hs-seg" role="group" aria-label="Property intent">
-          {[
-            ["BUY", "Buy", Home],
-            ["RENT", "Rent", KeyRound],
-          ].map(([id, title, Icon]) => (
-            <button
-              type="button"
-              key={id}
-              className={mode === id ? "on" : ""}
-              onClick={() => onIntent(id)}
-            >
-              <Icon size={16} aria-hidden="true" />
-              {title}
-            </button>
-          ))}
-        </div>
+        <IntentSwitch opensPage mode={mode} onChange={onIntent} />
       </div>
       <div className="hs-head">
         <h2>Property type</h2>
