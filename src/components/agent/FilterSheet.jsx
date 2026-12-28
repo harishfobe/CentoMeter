@@ -72,7 +72,7 @@ export default function FilterSheet({
           </label>
         ) : null}
         {[
-          ["unit", "Price unit", ["total", "cent", "sqft"]],
+          ["unit", "Price unit", ["total", "sqft"]],
           ...(home ? [["beds", "Bedrooms", ["", "1", "2", "3", "4+"]]] : []),
           [
             "furnishing",

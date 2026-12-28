@@ -302,8 +302,8 @@ describe("land listing card", () => {
   it("formats the plot card from known listing fields", () => {
     expect(landCardTitle(plot)).toBe("Kovilpalayam • Residential plot");
     expect(landCardPrice(plot)).toBe("₹44.8L");
-    expect(landCardRate(plot)).toBe("₹8L/cent");
-    expect(landCardArea(plot)).toBe("5.6 cents • 2,440 sq ft");
+    expect(landCardRate(plot)).toBe("₹1,836/sq ft");
+    expect(landCardArea(plot)).toBe("2,440 sq ft");
     expect(landCardFacts(plot)).toBe("40 × 61 ft • East • 30 ft road");
     expect(landCardApproval(plot)).toEqual({
       claimed: true,

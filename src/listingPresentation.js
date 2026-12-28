@@ -5,7 +5,7 @@
 import { money, hasValue } from "./PropertyModel";
 import { cardTypeLabel } from "./PropertyTypes";
 import { landArea } from "./LandDetails";
-import { landNumber, positive, toCents } from "./LandMeasurements";
+import { landNumber, positive } from "./LandMeasurements";
 import { approvalLabels } from "./PlotUI";
 import { landPrice } from "./JourneyUX";
 import { canonicalizePropertyType, PROPERTY_TYPE } from "./propertyTypeIds";
@@ -326,16 +326,16 @@ export function landCardPrice(p) {
 }
 
 export function landCardRate(p) {
-  const cents = toCents(p?.plotArea || p?.area);
+  const sqft = Number(p?.plotArea || p?.area);
   const price = Number(p?.price);
-  if (!positive(cents) || !positive(price)) return null;
-  return `${compactInr(price / cents)}/cent`;
+  if (!positive(sqft) || !positive(price)) return null;
+  return `₹${Math.round(price / sqft).toLocaleString("en-IN")}/sq ft`;
 }
 
 export function landCardArea(p) {
   const area = Number(p?.plotArea || p?.area);
   if (!positive(area)) return null;
-  return `${landNumber(toCents(area))} cents • ${Math.round(area).toLocaleString("en-IN")} sq ft`;
+  return `${Math.round(area).toLocaleString("en-IN")} sq ft`;
 }
 
 function landRoadLabel(value) {

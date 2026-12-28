@@ -7,9 +7,9 @@ import {
   MapPin,
   X,
 } from "lucide-react";
-import { landNumber, toCents } from "./LandDetails";
+import { landNumber } from "./LandDetails";
 import { priceBasis } from "./Journeys";
-import { plotStatus, pricePerCent, pinPrice } from "./PlotUI";
+import { plotStatus, pinPrice } from "./PlotUI";
 import { landPrice } from "./JourneyUX";
 import useOverlayBack from "./OverlayHistory";
 import { publicAsset } from "./lib/publicAsset";
@@ -25,14 +25,12 @@ export function Wordmark() {
     />
   );
 }
-export function PriceCaption({ p, money }) {
+export function PriceCaption({ p }) {
   return p.mode === "RENT"
     ? priceBasis(p).trim()
-    : pricePerCent(p)
-      ? money(pricePerCent(p)) + "/cent"
-      : Number(p.area) > 0
-        ? "₹" + Math.round(p.price / p.area).toLocaleString("en-IN") + "/sq ft"
-        : null;
+    : Number(p.area) > 0
+      ? "₹" + Math.round(p.price / p.area).toLocaleString("en-IN") + "/sq ft"
+      : null;
 }
 export function SelectedPropertySheet({
   p,
@@ -72,9 +70,6 @@ export function SelectedPropertySheet({
         : []),
     ...(!land && Number(p.baths) > 0 ? [Number(p.baths) + " baths"] : []),
     ...(Number(p.area) > 0 ? [landNumber(p.area) + " sq ft"] : []),
-    ...(land && Number(p.area) > 0
-      ? [landNumber(toCents(p.area)) + " cents"]
-      : []),
   ];
   return (
     <div className="selected-property selection-card">
@@ -189,7 +184,7 @@ export function SelectedPropertySheet({
             {land && p.mode === "BUY" && priceUnit !== "total" ? (
               money(p.price) + " total"
             ) : (
-              <PriceCaption p={p} money={money} />
+              <PriceCaption p={p} />
             )}
           </div>
           {specs.length > 0 && (

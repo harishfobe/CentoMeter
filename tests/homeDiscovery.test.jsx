@@ -87,16 +87,16 @@ it("omits empty projects and gives empty results a recovery action", () => {
 
 it("keeps land unit prices consistent in Spotlight and popular rows", () => {
   const land = { ...home, type: "Land", price: 10000000, area: 4356 };
-  render(<HomeDiscovery {...defaults} items={[land]} priceUnit="cent" />);
+  render(<HomeDiscovery {...defaults} items={[land]} priceUnit="sqft" />);
   expect(
     within(
       screen.getByRole("region", { name: "Spotlight property" }),
-    ).getByText("₹10L/cent"),
+    ).getByText("₹2,296/sq ft"),
   ).toBeTruthy();
   expect(
     within(
       screen.getByRole("region", { name: "Popular properties" }),
-    ).getByText("₹10L/cent"),
+    ).getByText("₹2,296/sq ft"),
   ).toBeTruthy();
 });
 it("keeps the existing per-bed monthly rent label for PG listings", () => {

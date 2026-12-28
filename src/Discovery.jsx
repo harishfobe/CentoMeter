@@ -3,7 +3,6 @@ import { FadeSwap, TapButton, SlidingIndicator } from "./lib/motionUi";
 import PropertyTypes, { matchesPropertyType, typeLabel } from "./PropertyTypes";
 import { SQFT_PER_CENT } from "./LandMeasurements";
 import PhotoSwipeDots from "./components/PhotoSwipeDots";
-import { landPrice } from "./JourneyUX";
 import { nearText } from "./Journeys";
 import { landmarkSuggestions } from "./data/cities";
 import { publicAsset } from "./lib/publicAsset";
@@ -59,6 +58,11 @@ export const filterDefaults = {
   nearAreas: "",
   areaRadius: 0,
 };
+/** "2,400 sq ft", also for filters saved in cents before the app dropped them. */
+export const minAreaLabel = (f) =>
+  f.unit === "cent"
+    ? Math.round(f.minArea * SQFT_PER_CENT).toLocaleString("en-IN") + " sq ft"
+    : Number(f.minArea).toLocaleString("en-IN") + " " + f.unit;
 export const splitAreas = (value) =>
   String(value || "")
     .split("|")
@@ -170,8 +174,8 @@ const anyPick = (value, test) => {
 export function matches(p, f) {
   f = { ...filterDefaults, ...f };
   const price =
-    f.pricePer === "cent" && p.type === "Land"
-      ? landPrice(p, "cent").amount
+    f.pricePer === "cent" && p.type === "Land" && p.mode === "BUY" && p.area > 0
+      ? (p.price / p.area) * SQFT_PER_CENT
       : p.price;
   const facilityPool = [
     ...(Array.isArray(p.features) ? p.features : []),
@@ -461,10 +465,7 @@ export function RefineSearchPanel({
                     value={f.unit}
                     onChange={(e) => set("unit", e.target.value)}
                   >
-                    {(f.type === "Land"
-                      ? ["sq ft", "cent", "sq yd", "acre"]
-                      : ["sq ft", "sq yd", "acre"]
-                    ).map((x) => (
+                    {["sq ft", "sq yd", "acre"].map((x) => (
                       <option key={x}>{x}</option>
                     ))}
                   </select>

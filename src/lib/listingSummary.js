@@ -15,8 +15,9 @@ import {
 } from "../listingPresentation";
 
 /* Shared labels for the property card and the property page. */
-export const SQFT_PER_CENT = 435.6;
 export const trim = (n, d) => String(Number(n.toFixed(d)));
+const sqftText = (n) =>
+  `${Math.round(Number(n)).toLocaleString("en-IN")} sq ft`;
 export const isLand = (p) => p.type === "Land";
 
 /** "₹50L", "₹1.09Cr"; rent keeps the app's monthly format. */
@@ -58,8 +59,7 @@ const inWords = (p) =>
 export function headline(p) {
   const where = p.locality ? ` in ${p.locality}` : "";
   if (isLand(p) && Number(p.area) > 0) {
-    const cents = trim(Number(p.area) / SQFT_PER_CENT, 2);
-    return `${cents} cents ${inWords(p)}${where}`;
+    return `${sqftText(p.area)} ${inWords(p)}${where}`;
   }
   if (p.type !== "PG" && Number(p.beds) > 0)
     return `${p.beds} BHK ${inWords(p)}${where}`;
@@ -70,11 +70,7 @@ export function chips(p) {
   const out = [];
   const sqft = Number(p.area);
   if (isLand(p)) {
-    if (sqft > 0)
-      out.push([
-        Scan,
-        `${trim(sqft / SQFT_PER_CENT, 2)} cents (${Math.round(sqft).toLocaleString("en-IN")} sq ft)`,
-      ]);
+    if (sqft > 0) out.push([Scan, sqftText(sqft)]);
     if (p.width && p.length)
       out.push([MoveDiagonal2, `${p.width} × ${p.length} ft`]);
     if (p.facing) out.push([Compass, p.facing]);

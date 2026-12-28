@@ -60,7 +60,7 @@ export function filtersFromQuery(query) {
           : v;
   }
   f.mode = f.mode === "RENT" ? "RENT" : "BUY";
-  if (!["total", "cent", "sqft"].includes(f.unit)) f.unit = "total";
+  if (!["total", "sqft"].includes(f.unit)) f.unit = "total";
   return f;
 }
 export function filtersQuery(f) {

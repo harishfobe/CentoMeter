@@ -1,4 +1,3 @@
-import { SQFT_PER_CENT } from "./LandMeasurements";
 export function visitDates(now = new Date()) {
   const local = (d) =>
     [
@@ -32,10 +31,8 @@ export function landPrice(p, unit) {
   )
     return { amount: p.price, suffix: "" };
   return {
-    amount:
-      Number(p.price) /
-      (unit === "cent" ? Number(p.area) / SQFT_PER_CENT : Number(p.area)),
-    suffix: unit === "cent" ? "/cent" : "/sq ft",
+    amount: Math.round(Number(p.price) / Number(p.area)),
+    suffix: "/sq ft",
   };
 }
 export const MAX_PHOTO_BYTES = 400 * 1024;

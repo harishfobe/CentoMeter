@@ -5,7 +5,6 @@ import { PriceCaption } from "./MinimalUI";
 import WhatsAppLink from "./components/WhatsAppLink";
 import { resolveListingContact } from "./PropertyContact";
 import { publicAsset } from "./lib/publicAsset";
-import { pricePerCent } from "./PlotUI";
 import {
   houseBuyPriceMeta,
   houseRentDepositLabel,
@@ -45,13 +44,12 @@ function landBuyPriceMeta(p) {
   return {
     perSqft,
     negotiable,
-    perCent: pricePerCent(p),
   };
 }
 
 export function MobilePropertyPrice({ property: p, money }) {
   if (p.type === "Land" && p.mode === "BUY") {
-    const { perSqft, negotiable, perCent } = landBuyPriceMeta(p);
+    const { perSqft, negotiable } = landBuyPriceMeta(p);
     return (
       <div className="mobile-price-block land-price-block">
         <div className="mobile-property-price land-property-price">
@@ -63,11 +61,6 @@ export function MobilePropertyPrice({ property: p, money }) {
                 .join(" · ")}
             </span>
           )}
-          {perCent ? (
-            <span className="land-price-equivalent">
-              Equivalent: {money(perCent)}/cent
-            </span>
-          ) : null}
         </div>
       </div>
     );
@@ -167,7 +160,7 @@ export function MobilePropertyPrice({ property: p, money }) {
       <div className="mobile-property-price">
         <strong>{money(p.price)}</strong>
         <span>
-          <PriceCaption p={p} money={money} />
+          <PriceCaption p={p} />
         </span>
       </div>
     </div>
@@ -318,10 +311,7 @@ export function DetailPrice({ property: p, money }) {
       : usesCommercialDetailLayout(p)
         ? commercialBuyPriceMeta(p)
         : houseBuyPriceMeta(p);
-  const rates = [
-    meta.perSqft,
-    meta.perCent ? `${money(meta.perCent)}/cent` : null,
-  ].filter(Boolean);
+  const rates = [meta.perSqft].filter(Boolean);
   return (
     <div className="pd-price">
       <div className="pd-price-top">

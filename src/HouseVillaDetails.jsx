@@ -1,5 +1,5 @@
 import React from "react";
-import { landNumber, positive, toCents } from "./LandMeasurements";
+import { landNumber, positive } from "./LandMeasurements";
 import { hasValue, money } from "./PropertyModel";
 import { listedByRole } from "./listingFit";
 import { statusLabel } from "./lib/agents";
@@ -358,10 +358,9 @@ function landSqft(p) {
   return null;
 }
 
-export function houseLandCentsLabel(p) {
+export function houseLandLabel(p) {
   const sqft = landSqft(p);
-  if (!sqft) return null;
-  return landNumber(toCents(sqft));
+  return sqft ? `${landNumber(sqft)} sq ft land` : null;
 }
 
 /** Card image / type tag: Independent House vs Gated Villa. */
@@ -374,10 +373,10 @@ export function houseCardTypeTag(type) {
 /** Key spec line under the title on listing cards. */
 export function houseCardSpecLine(p) {
   if (isIndependentHouse(p.type)) {
-    const cents = houseLandCentsLabel(p);
+    const land = houseLandLabel(p);
     const built = Number(p.builtUpArea || p.superArea || p.area);
     const parts = [];
-    if (cents) parts.push(`${cents} cents land`);
+    if (land) parts.push(land);
     if (positive(built)) {
       parts.push(`${Number(built).toLocaleString("en-IN")} sq ft built-up`);
     }

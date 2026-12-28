@@ -8,7 +8,7 @@ import {
   sortProperties,
   emiPayment,
 } from "../src/PropertyModel";
-import { matches, filterDefaults, Costs } from "../src/Discovery";
+import { matches, filterDefaults, Costs, minAreaLabel } from "../src/Discovery";
 const draft = {
   id: "new",
   title: "A posted home",
@@ -313,13 +313,17 @@ describe("matches", () => {
     ])
       expect(matches(p, { ...filterDefaults, ...patch })).toBe(false);
   });
-  it("converts minimum land area in cents", () =>
+  it("still reads plot sizes saved in cents", () =>
     expect(
       matches(
         { ...p, type: "Land", area: 871.2 },
         { ...filterDefaults, minArea: 2, unit: "cent" },
       ),
     ).toBe(true));
+  it("shows plot sizes in sq ft, also when saved in cents", () => {
+    expect(minAreaLabel({ minArea: 2400, unit: "sq ft" })).toBe("2,400 sq ft");
+    expect(minAreaLabel({ minArea: 5, unit: "cent" })).toBe("2,178 sq ft");
+  });
   it("handles missing features", () =>
     expect(
       matches(
@@ -367,7 +371,7 @@ describe("property ordering", () => {
   ];
   it("uses selected land unit for price sorting", () => {
     expect(sortProperties(items, "low", "total")[0].id).toBe("a");
-    expect(sortProperties(items, "low", "cent")[0].id).toBe("b");
+    expect(sortProperties(items, "low", "sqft")[0].id).toBe("b");
     expect(sortProperties(items, "high", "sqft")[0].id).toBe("a");
   });
   it("sorts recommended/newest and per-square-foot", () => {
@@ -955,7 +959,7 @@ describe("house vs villa differentiation", () => {
     };
     const villa = { type: "Villa", builtUpArea: 3300, beds: 4 };
     expect(houseCardTypeTag(house.type)).toBe("Independent house");
-    expect(houseCardSpecLine(house)).toMatch(/cents land/);
+    expect(houseCardSpecLine(house)).toMatch(/1,995 sq ft land/);
     expect(houseCardSpecLine(house)).toMatch(/built-up/);
     expect(houseCardChips(house)).toEqual(["Private Land", "Borewell"]);
     expect(houseCardTypeTag(villa.type)).toBe("Gated villa");

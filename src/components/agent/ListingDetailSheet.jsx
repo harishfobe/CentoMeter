@@ -46,7 +46,7 @@ import {
   pgTypeEyebrow,
   usesPgDetailLayout,
 } from "../../PgDetails";
-import { approvalLabels, pricePerCent } from "../../PlotUI";
+import { approvalLabels } from "../../PlotUI";
 import { typeLabel } from "../../PropertyTypes";
 import { EmiCalculator, showsEmi } from "../../PropertyExtras";
 import { visitDates } from "../../JourneyUX";
@@ -254,11 +254,6 @@ export default function ListingDetailSheet({
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              {pricePerCent(p) ? (
-                <p className="agent-land-price-equivalent">
-                  Equivalent: {money(pricePerCent(p))}/cent
-                </p>
-              ) : null}
             </>
           ) : homeDetail && p.mode === "RENT" ? (
             <>

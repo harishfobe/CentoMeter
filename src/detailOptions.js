@@ -39,10 +39,10 @@ export function detailRows(type, intent) {
         key: "minArea",
         label: "Plot size",
         options: [
-          ["3", "3+ cents"],
-          ["5", "5+ cents"],
-          ["10", "10+ cents"],
-          ["20", "20+ cents"],
+          ["1200", "1,200+ sq ft"],
+          ["2400", "2,400+ sq ft"],
+          ["4800", "4,800+ sq ft"],
+          ["9600", "9,600+ sq ft"],
         ],
       },
       {
@@ -119,7 +119,8 @@ export function optionOn(f, row, value) {
       f[row.key] !== "Any" &&
       value.split(",").every((v) => String(f[row.key]).split(",").includes(v))
     );
-  if (row.key === "minArea") return String(f.minArea) === String(value);
+  if (row.key === "minArea")
+    return f.unit !== "cent" && String(f.minArea) === String(value);
   return pickedValues(f[row.key]).includes(String(value));
 }
 
@@ -136,10 +137,7 @@ export function toggleDetail(f, row, value) {
   }
   if (row.key === "minArea") {
     const on = String(f.minArea) === String(value);
-    return {
-      minArea: on ? 0 : Number(value),
-      unit: on ? filterDefaults.unit : "cent",
-    };
+    return { minArea: on ? 0 : Number(value), unit: filterDefaults.unit };
   }
   const current = pickedValues(f[row.key]);
   const next = current.includes(String(value))

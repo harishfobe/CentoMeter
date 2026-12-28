@@ -127,7 +127,7 @@ export function CompareTable({ items, onOpen }) {
   const rows = [
     ["Price", (p) => bigPrice(p)],
     ["Rate", (p) => rates(p) || "—"],
-    ["Area", (p) => fact(p, /sq ft|cent/i)],
+    ["Area", (p) => fact(p, /sq ft/i)],
     ["Bedrooms", (p) => fact(p, /BHK|RK/i)],
     ["Facing", (p) => fact(p, /North|South|East|West/i)],
     ["Locality", (p) => p.locality || "—"],

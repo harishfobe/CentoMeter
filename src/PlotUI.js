@@ -1,5 +1,3 @@
-import { toCents } from "./LandMeasurements";
-
 const plotColors = {
   available: "#10B981",
   reserved: "#F59E0B",
@@ -14,28 +12,15 @@ export const plotStatus = (p) =>
   )
     ? String(p.plotStatus).trim().toLowerCase()
     : null;
-export const pricePerCent = (p) =>
-  p.type === "Land" &&
-  Number.isFinite(Number(p.area)) &&
-  Number.isFinite(Number(p.price)) &&
-  Number(p.area) > 0 &&
-  Number(p.price) > 0
-    ? Number(p.price) / toCents(p.area)
-    : null;
-export const pinPrice = (p, money) => {
-  const perCent = p.mode === "BUY" && pricePerCent(p);
-  const amount = money(perCent || p.price).replace(/\s/g, "");
-  return perCent
-    ? amount + "/c"
-    : amount +
-        (p.mode === "RENT"
-          ? p.type === "PG"
-            ? p.occupancy === "Private room"
-              ? "/room/mo"
-              : "/bed/mo"
-            : "/mo"
-          : "");
-};
+export const pinPrice = (p, money) =>
+  money(p.price).replace(/\s/g, "") +
+  (p.mode === "RENT"
+    ? p.type === "PG"
+      ? p.occupancy === "Private room"
+        ? "/room/mo"
+        : "/bed/mo"
+      : "/mo"
+    : "");
 
 // Boundaries must be supplied as an ordered ring of [latitude, longitude] pairs.
 // A marker's approximate location is never used to invent a parcel boundary.

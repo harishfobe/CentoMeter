@@ -95,14 +95,14 @@ describe("land rent display and visits", () => {
     city: "Coimbatore",
   };
   it("keeps rent per month regardless of selected land unit", () => {
-    for (const unit of ["total", "cent", "sqft"])
+    for (const unit of ["total", "sqft"])
       expect(landPrice(p, unit)).toEqual({ amount: 42000, suffix: "" });
     expect(pinPrice(p, money)).toBe("₹42,000/mo");
     const items = [
       { ...p, id: "a", price: 1000, area: 100 },
       { ...p, id: "b", price: 2000, area: 10000 },
     ];
-    expect(sortProperties(items, "low", "cent")[0].id).toBe("a");
+    expect(sortProperties(items, "low", "sqft")[0].id).toBe("a");
   });
   it("shows sticky contact actions and keeps visit on the map card", () => {
     const bar = renderToStaticMarkup(<StickyContactBar property={p} />);
@@ -148,7 +148,7 @@ describe("land rent display and visits", () => {
         onClose={() => {}}
         onOpen={() => {}}
         onSimilar={() => {}}
-        priceUnit="cent"
+        priceUnit="sqft"
       />,
     );
     expect(card).toContain("Book a site visit");

@@ -179,6 +179,7 @@ import {
   matches,
   splitAreas,
   activeFilters,
+  minAreaLabel,
   SmartFilters,
   Costs,
   galleryPhotos,
@@ -1659,7 +1660,7 @@ export default function App() {
                             : key === "max"
                               ? "Under " + money(value)
                               : key === "minArea"
-                                ? value + " " + filters.unit
+                                ? minAreaLabel(filters)
                                 : key === "beds"
                                   ? String(value)
                                       .split(",")
@@ -2210,7 +2211,7 @@ export default function App() {
                 </p>
                 <div className="price">{money(detail.price)}</div>
                 <p className="muted">
-                  <PriceCaption p={detail} money={money} />
+                  <PriceCaption p={detail} />
                 </p>
                 <Costs p={detail} money={money} />
                 <hr />

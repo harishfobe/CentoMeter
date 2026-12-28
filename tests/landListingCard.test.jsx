@@ -37,8 +37,9 @@ it("shows a land listing as a plot card and keeps the open name", () => {
     screen.getByRole("heading", { name: "Saibaba Colony • Residential plot" }),
   ).toBeTruthy();
   expect(screen.getByText("₹75.5L")).toBeTruthy();
-  expect(screen.getByText("₹13.4L/cent")).toBeTruthy();
-  expect(screen.getByText(/cents • 2,460 sq ft/)).toBeTruthy();
+  expect(screen.getByText("₹3,069/sq ft")).toBeTruthy();
+  expect(screen.getByText("2,460 sq ft")).toBeTruthy();
+  expect(screen.queryByText(/\bcents?\b/)).toBeNull();
   expect(screen.getByText("40 × 62 ft • South-East • 20 ft road")).toBeTruthy();
   expect(screen.queryByText("DTCP claimed by seller")).toBeNull();
   expect(screen.queryByText("Approval not confirmed")).toBeNull();

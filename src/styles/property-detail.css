@@ -212,15 +212,11 @@
 }
 .pd2.pd2 .pd-head .mobile-property-price span,
 .pd2.pd2 .pd-head > p:not([class]),
-.pd2.pd2 .pd-head .agent-land-price-equivalent,
 .pd2.pd2 .pd-head [class*="agent-rent-"] {
   margin: 0;
   color: var(--pd-mut);
   font-size: 14px;
   font-weight: 400;
-}
-.pd2.pd2 .pd-head .land-price-equivalent {
-  flex-basis: 100%;
 }
 
 /* Agent sheet header: same order as the buyer page
@@ -256,8 +252,7 @@
   order: 7;
 }
 .pd2.pd2 .pd-head-agent > p:not([class]),
-.pd2.pd2 .pd-head-agent > [class*="agent-rent-"],
-.pd2.pd2 .pd-head-agent > .agent-land-price-equivalent {
+.pd2.pd2 .pd-head-agent > [class*="agent-rent-"] {
   margin-top: 4px;
 }
 

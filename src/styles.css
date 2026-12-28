@@ -3888,10 +3888,6 @@ textarea {
   display: block;
   line-height: 1.45;
 }
-.land-price-equivalent {
-  color: var(--muted) !important;
-  font-size: 12px !important;
-}
 .land-summary {
   margin: 22px 0;
 }

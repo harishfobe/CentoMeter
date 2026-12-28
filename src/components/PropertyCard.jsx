@@ -23,7 +23,7 @@ import {
 function keepUnitsTogether(text) {
   return String(text)
     .replace(/sq\s+ft/gi, "sq\u00A0ft")
-    .replace(/(\d)\s+(cents|baths?|built-up)/gi, "$1\u00A0$2");
+    .replace(/(\d)\s+(baths?|built-up)/gi, "$1\u00A0$2");
 }
 
 function PriceLine({ price, rate }) {

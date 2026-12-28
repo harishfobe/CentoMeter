@@ -76,8 +76,6 @@ const typeIcon = (type) =>
     Apartment: Building2,
     PG: BedDouble,
   })[type] || House;
-const fmt = (value) =>
-  Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 // Square feet are shown as whole numbers; the exact value is still saved.
 const sqft = (value) => Math.round(Number(value)).toLocaleString("en-IN");
 function Choices({
@@ -915,7 +913,7 @@ export default function PostFlow({
                   )}
                   <p className="hint">
                     {Number(data.area) > 0
-                      ? `${sqft(toSqft(data))} sq ft${isLand ? ` · ${fmt(toSqft(data) / 435.6)} cents` : ""}`
+                      ? `${sqft(toSqft(data))} sq ft`
                       : "Use the measured property area; don’t guess."}
                   </p>
                   {choices(

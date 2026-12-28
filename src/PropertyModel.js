@@ -1,4 +1,3 @@
-import { SQFT_PER_CENT } from "./LandMeasurements";
 import { centers as cityCenters, cityListLabel } from "./data/cities";
 import { canonicalizePropertyType } from "./propertyTypeIds";
 import { listedByRole } from "./listingFit";
@@ -227,8 +226,7 @@ const postedTime = (p) => {
 export function sortProperties(items, sort = "recommended", unit = "total") {
   const value = (p) =>
     p.type === "Land" && p.mode === "BUY" && unit !== "total"
-      ? Number(p.price) /
-        (unit === "cent" ? Number(p.area) / SQFT_PER_CENT : Number(p.area))
+      ? Number(p.price) / Number(p.area)
       : Number(p.price);
   const sqft = (p) =>
     Number(p.area) > 0 ? Number(p.price) / Number(p.area) : Infinity;

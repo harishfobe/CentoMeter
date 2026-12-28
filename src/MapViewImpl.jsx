@@ -244,7 +244,7 @@ export default function MapView({
       const label =
         p.type === "Land" && p.mode === "BUY"
           ? shortMoney(landPrice(p, priceUnit).amount).replace(/\s/g, "") +
-            { total: "", cent: "/c", sqft: "/sqft" }[priceUnit]
+            { total: "", sqft: "/sqft" }[priceUnit]
           : pinPrice(p, shortMoney);
       if (locked) {
         L.circle(point, {
@@ -287,10 +287,7 @@ export default function MapView({
       marker.on("click", () => callbacks.current.onSelect?.(p.id));
       const el = marker.getElement();
       el?.setAttribute("role", staticView ? "img" : "button");
-      el?.setAttribute(
-        "aria-label",
-        p.title + ", " + label.replace("/c", " per cent"),
-      );
+      el?.setAttribute("aria-label", p.title + ", " + label);
       if (!staticView) {
         el?.setAttribute("tabindex", "0");
         el?.setAttribute("aria-pressed", String(selected === p.id));

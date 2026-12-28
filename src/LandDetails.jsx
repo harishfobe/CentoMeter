@@ -1,16 +1,10 @@
-import React, { useState } from "react";
+import React from "react";
 import { CheckCircle2 } from "lucide-react";
-import {
-  positive,
-  landNumber,
-  landDimensions,
-  toCents,
-  toSqft,
-} from "./LandMeasurements";
+import { positive, landNumber, landDimensions } from "./LandMeasurements";
 import { approvalLabels, plotStatus } from "./PlotUI";
 import { hasValue } from "./PropertyModel";
 import { listedByRole } from "./listingFit";
-export { toCents, landNumber, landArea } from "./LandMeasurements";
+export { landNumber, landArea } from "./LandMeasurements";
 
 function featurePool(p) {
   const highlights = Array.isArray(p.highlights)
@@ -176,9 +170,6 @@ export function LandSummary({
   const dimensions =
     positive(p.length) && positive(p.width) ? landDimensions(p) : null;
   const plotArea = positive(p.area) ? `${landNumber(p.area)} sq ft` : null;
-  const equivalentArea = positive(p.area)
-    ? `${landNumber(toCents(p.area))} cents`
-    : null;
   const water = waterValue(p, pool);
   const electricity = electricityValue(p, pool);
   const negotiable = negotiableValue(p, pool);
@@ -193,7 +184,6 @@ export function LandSummary({
   ];
   const detailRows = [
     { label: "Plot area", value: plotArea },
-    { label: "Equivalent area", value: equivalentArea },
     { label: "Dimensions (W × L)", value: dimensions },
     { label: "Facing", value: p.facing || null },
     { label: "Road width", value: roadWidth },
@@ -258,90 +248,6 @@ const suggestions = [
   "Water connection",
   "Electricity connection",
 ];
-export function LandAreaFields({ data, set }) {
-  const [centInput, setCentInput] = useState(null);
-  const cents = positive(data.area)
-    ? String(Number(toCents(data.area).toFixed(4)))
-    : "";
-  return (
-    <div className="form-columns land-area-fields">
-      <label>
-        Plot area (sq ft)
-        <input
-          type="number"
-          min="0.01"
-          step="any"
-          inputMode="decimal"
-          value={data.area}
-          onChange={(e) => set("area", e.target.value)}
-        />
-      </label>
-      <label>
-        Plot area (cents)
-        <input
-          type="number"
-          min="0.0001"
-          step="any"
-          inputMode="decimal"
-          value={centInput ?? cents}
-          onFocus={() => setCentInput(cents)}
-          onBlur={() => setCentInput(null)}
-          onChange={(e) => {
-            setCentInput(e.target.value);
-            set(
-              "area",
-              e.target.value === "" ? "" : String(toSqft(e.target.value)),
-            );
-          }}
-        />
-      </label>
-    </div>
-  );
-}
-
-/** Dual sq ft / cents editor for Independent House land (stores `plotArea`). */
-export function PlotLandAreaFields({ data, set }) {
-  const [centInput, setCentInput] = useState(null);
-  const cents = positive(data.plotArea)
-    ? String(Number(toCents(data.plotArea).toFixed(4)))
-    : "";
-  return (
-    <div className="form-columns land-area-fields">
-      <label>
-        Land area (sq ft)
-        <input
-          type="number"
-          min="0.01"
-          step="any"
-          inputMode="decimal"
-          required
-          value={data.plotArea ?? ""}
-          onChange={(e) => set("plotArea", e.target.value)}
-        />
-      </label>
-      <label>
-        Land area (cents)
-        <input
-          type="number"
-          min="0.0001"
-          step="any"
-          inputMode="decimal"
-          required
-          value={centInput ?? cents}
-          onFocus={() => setCentInput(cents)}
-          onBlur={() => setCentInput(null)}
-          onChange={(e) => {
-            setCentInput(e.target.value);
-            set(
-              "plotArea",
-              e.target.value === "" ? "" : String(toSqft(e.target.value)),
-            );
-          }}
-        />
-      </label>
-    </div>
-  );
-}
 function landFormHighlights(data) {
   const supplied = Array.isArray(data.highlights)
     ? data.highlights
