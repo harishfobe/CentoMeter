@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   buildPayload,
   changeContext,
+  factors,
+  toSqft,
   detailGroups,
   commercialTypes,
   validateDetails,
@@ -88,6 +90,14 @@ test("Agricultural land converts acres without bedroom/furnishing leakage", () =
   assert.equal(p.width, 40);
   assert.ok(!("beds" in p));
   assert.ok(!("furnishing" in p));
+});
+test("every plot area unit is saved in sq ft", () => {
+  const sqft = (areaUnit) =>
+    Math.round(toSqft({ type: "Land", area: "1", areaUnit }) * 100) / 100;
+  assert.deepEqual(
+    Object.keys(factors).map(sqft),
+    [435.6, 1, 9, 10.76, 2400, 43560, 107639.1],
+  );
 });
 test("Commercial rental land never contains enclosed-space inputs", () => {
   const d = {

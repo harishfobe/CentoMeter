@@ -166,6 +166,7 @@ export default function PostFlow({
     [editReturn, setEditReturn] = useState(false);
   const [lookupPoint, setLookupPoint] = useState(null),
     [lookup, setLookup] = useState({ busy: false, message: "" });
+  const converted = useRef(null);
   const mounted = useRef(false),
     saving = useRef(false),
     gpsVersion = useRef(0),
@@ -278,16 +279,19 @@ export default function PostFlow({
       const change = changeContext(data, key, value);
       setData(change.data);
       setNotice(change.notice);
-    } else if (key === "areaUnit")
-      setData((current) => ({
-        ...current,
-        areaUnit: value,
-        area:
-          Number(current.area) > 0
-            ? String(Number((toSqft(current) / factors[value]).toFixed(6)))
-            : current.area,
-      }));
-    else if (key === "seller")
+    } else if (key === "areaUnit") {
+      if (!(Number(data.area) > 0)) return set(key, value);
+      // Convert from the size as typed, so trying units never drifts it.
+      const last = converted.current;
+      const from =
+        last?.area === data.area && last.unit === data.areaUnit
+          ? last.sqft
+          : toSqft(data);
+      const area = String(Number((from / factors[value]).toPrecision(7)));
+      converted.current = { area, unit: value, sqft: from };
+      setData((current) => ({ ...current, areaUnit: value, area }));
+      setErrors((current) => ({ ...current, area: undefined }));
+    } else if (key === "seller")
       setData((current) => ({
         ...current,
         seller: value,
@@ -896,13 +900,7 @@ export default function PostFlow({
                           value={data.areaUnit}
                           onChange={(e) => choose("areaUnit", e.target.value)}
                         >
-                          {[
-                            "cents",
-                            "sq ft",
-                            ...(data.landType === "Agricultural"
-                              ? ["acres"]
-                              : []),
-                          ].map((unit) => (
+                          {Object.keys(factors).map((unit) => (
                             <option key={unit} value={unit}>
                               {unit}
                             </option>

@@ -29,7 +29,16 @@ export const areaBasis = (d) =>
       : d.type === "Commercial" && d.intent === "RENT"
         ? "Carpet area"
         : "Built-up area";
-export const factors = { "sq ft": 1, cents: 435.6, acres: 43560 };
+/** Plot area units in dropdown order, with their size in sq ft. */
+export const factors = {
+  cents: 435.6,
+  "sq ft": 1,
+  "sq yards": 9,
+  "sq metres": 10.763910417,
+  grounds: 2400,
+  acres: 43560,
+  hectares: 107639.10417,
+};
 export const toSqft = (d) =>
   Number(d.area) * (openLand(d) ? factors[d.areaUnit] || 1 : 1);
 const n = (key, label, extra = {}) => ({
@@ -746,11 +755,6 @@ export function changeContext(d, key, value) {
   }
   if (next.type !== "Land") delete next.landType;
   if (next.type === "Land" && !next.landType) next.landType = "Residential";
-  if (next.areaUnit === "acres" && next.landType !== "Agricultural") {
-    if (Number(next.area) > 0) next.area = String(toSqft(next));
-    next.areaUnit = "sq ft";
-    notes.push("Area converted to square feet for this property.");
-  }
   if (next.type !== "Commercial") delete next.subtype;
   for (const f of applicableFields(next))
     if (
