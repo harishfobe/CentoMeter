@@ -72,10 +72,33 @@ export async function signUpWithEmail({ name, email, password, phone, role }) {
   return { needsConfirmation: !result.data.session };
 }
 
+/** The account's saved role, so login never trusts the User/Agent tab. */
+async function accountRole(user) {
+  if (user) currentUser = user;
+  try {
+    const account = await loadAccount();
+    return account?.role === "agent" || account?.agent ? "agent" : "user";
+  } catch {
+    return "user";
+  }
+}
+
 export async function signInWithEmail(email, password) {
-  return must(
+  const data = must(
     await supabase.auth.signInWithPassword({ email: email.trim(), password }),
     "Could not log you in.",
+  );
+  return { role: await accountRole(data?.user) };
+}
+
+export async function resendConfirmation(email) {
+  must(
+    await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: redirectTo() },
+    }),
+    "Could not resend the confirmation email.",
   );
 }
 
@@ -93,7 +116,7 @@ export async function sendPhoneCode(phone, { role, name } = {}) {
 }
 
 export async function verifyPhoneCode(phone, token) {
-  return must(
+  const data = must(
     await supabase.auth.verifyOtp({
       phone: "+91" + indianMobile(phone),
       token,
@@ -101,6 +124,7 @@ export async function verifyPhoneCode(phone, token) {
     }),
     "That code didn’t work. Check it and try again.",
   );
+  return { role: await accountRole(data?.user) };
 }
 
 export async function signInWithGoogle(role) {
