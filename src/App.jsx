@@ -1731,6 +1731,7 @@ export default function App() {
                   onSave={save}
                   onOpen={open}
                   priceUnit={priceUnit}
+                  mode={mode}
                   onBrowse={() => {
                     setFilters(initialFilters);
                     setQuery("");

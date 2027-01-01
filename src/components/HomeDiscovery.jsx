@@ -1,19 +1,19 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Heart, MapPin, Sparkles } from "lucide-react";
 import { FadeSwap, TapButton, tapTransition } from "../lib/motionUi";
 import HomeAgentCard from "./HomeAgentCard";
 import "../styles/home-agents.css";
-import PropertyCard from "./PropertyCard";
 import CarouselCard from "./CarouselCard";
+import ProjectCard from "./ProjectCard";
+import ProjectSheet from "./ProjectSheet";
+import { projects as allProjects } from "../data/projects";
 import Empty from "./Empty";
 import { shortMoney } from "../PropertyModel";
 import { landPrice } from "../JourneyUX";
 import { priceBasis } from "../Journeys";
 import { pinPrice } from "../PlotUI";
 import { usePageState } from "../lib/backStack";
-import { developerFor } from "../SearchSuggestions";
-import { builderMayList } from "../listingFit";
 import { publicAsset } from "../lib/publicAsset";
 
 const photo = (p) =>
@@ -31,46 +31,45 @@ export default function HomeDiscovery({
   onOpen,
   onBrowse,
   priceUnit,
+  mode = "BUY",
 }) {
+  const [openProject, setOpenProject] = useState(null);
+  // Developments are for sale, so renters don't see them.
+  const projects =
+    mode === "RENT" ? [] : allProjects.filter((p) => p.city === city);
   // Keep the order of this visit, so a card is still in its place on return.
   const [basis] = usePageState("basis", { saved, recent });
-  const { suggested, spotlight, projects, popular, hasActivity } =
-    useMemo(() => {
-      const seen = new Set(basis.recent),
-        kept = new Set(basis.saved);
-      const last = items.find((p) => p.id === basis.recent[0]);
-      const suggested = [...items]
-        .sort((a, b) => {
-          const score = (p) =>
-            Number(p.type === last?.type) +
-            Number(p.locality === last?.locality);
-          return score(b) - score(a);
-        })
-        .slice(0, 6);
-      const spotlight =
-        items.find((p) => ["Villa", "Independent House"].includes(p.type)) ||
-        items[0];
-      const projects = items
-        .filter((p) => p.seller === "Builder" && builderMayList(p))
-        .slice(0, 3);
-      const popular = [...items]
-        .sort(
-          (a, b) =>
-            Number(kept.has(b.id)) * 2 +
-            Number(seen.has(b.id)) -
-            (Number(kept.has(a.id)) * 2 + Number(seen.has(a.id))),
-        )
-        .slice(0, 4);
-      return {
-        suggested,
-        spotlight,
-        projects,
-        popular,
-        hasActivity: items.some(
-          (p) => saved.includes(p.id) || recent.includes(p.id),
-        ),
-      };
-    }, [items, basis, saved, recent]);
+  const { suggested, spotlight, popular, hasActivity } = useMemo(() => {
+    const seen = new Set(basis.recent),
+      kept = new Set(basis.saved);
+    const last = items.find((p) => p.id === basis.recent[0]);
+    const suggested = [...items]
+      .sort((a, b) => {
+        const score = (p) =>
+          Number(p.type === last?.type) + Number(p.locality === last?.locality);
+        return score(b) - score(a);
+      })
+      .slice(0, 6);
+    const spotlight =
+      items.find((p) => ["Villa", "Independent House"].includes(p.type)) ||
+      items[0];
+    const popular = [...items]
+      .sort(
+        (a, b) =>
+          Number(kept.has(b.id)) * 2 +
+          Number(seen.has(b.id)) -
+          (Number(kept.has(a.id)) * 2 + Number(seen.has(a.id))),
+      )
+      .slice(0, 4);
+    return {
+      suggested,
+      spotlight,
+      popular,
+      hasActivity: items.some(
+        (p) => saved.includes(p.id) || recent.includes(p.id),
+      ),
+    };
+  }, [items, basis, saved, recent]);
   const localAgents = useMemo(
     () =>
       agents
@@ -118,16 +117,6 @@ export default function HomeDiscovery({
         : priceBasis(p))
     );
   };
-  const card = (p) => (
-    <PropertyCard
-      key={p.id}
-      p={p}
-      saved={saved.includes(p.id)}
-      onSave={onSave}
-      onOpen={onOpen}
-      priceUnit={priceUnit}
-    />
-  );
   const heading = (title, description, more = true) => (
     <div className="home-section-heading">
       <div>
@@ -227,17 +216,18 @@ export default function HomeDiscovery({
       )}
       {projects.length > 0 && (
         <section aria-label="Property projects">
-          {heading("Projects", "Developments from local builders")}
-          <div className="home-card-stack">
+          {heading("Projects", "Apartments, communities and plots", false)}
+          <div className="pj-row">
             {projects.map((p) => (
-              <div className="home-project" key={p.id}>
-                {card(p)}
-                {developerFor(p) && (
-                  <p className="home-project-developer">By {developerFor(p)}</p>
-                )}
-              </div>
+              <ProjectCard key={p.id} project={p} onOpen={setOpenProject} />
             ))}
           </div>
+          {openProject && (
+            <ProjectSheet
+              project={openProject}
+              onClose={() => setOpenProject(null)}
+            />
+          )}
         </section>
       )}
       <section aria-label="Popular properties">

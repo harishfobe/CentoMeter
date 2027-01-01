@@ -72,8 +72,10 @@ it("retains section links to the separate property list", () => {
   );
   expect(defaults.onBrowse).toHaveBeenCalledTimes(1);
 });
-it("omits empty projects and gives empty results a recovery action", () => {
-  const app = render(<HomeDiscovery {...defaults} items={[home]} />);
+it("hides projects for renters and gives empty results a recovery action", () => {
+  const app = render(
+    <HomeDiscovery {...defaults} items={[home]} mode="RENT" />,
+  );
   expect(screen.queryByRole("heading", { name: "Projects" })).toBeNull();
   app.rerender(<HomeDiscovery {...defaults} items={[]} />);
   expect(
@@ -164,4 +166,16 @@ it("ends Home with local agents, without a full-list footer or invented ratings"
   ).toBeNull();
   fireEvent.click(within(footer).getByRole("button", { name: /View profile/ }));
   expect(onNavigate).toHaveBeenCalledWith("agent/local.expert");
+});
+
+it("lists whole developments and opens their sizes and prices", () => {
+  render(<HomeDiscovery {...defaults} />);
+  const region = screen.getByRole("region", { name: "Property projects" });
+  expect(within(region).getAllByRole("button")).toHaveLength(3);
+  fireEvent.click(
+    within(region).getByRole("button", { name: /^View Green Meadows/ }),
+  );
+  const sheet = screen.getByRole("dialog", { name: "Green Meadows" });
+  expect(within(sheet).getByText("40 × 60 plot")).toBeTruthy();
+  expect(within(sheet).getByText(/Sample project/)).toBeTruthy();
 });

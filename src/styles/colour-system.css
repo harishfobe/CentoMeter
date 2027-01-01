@@ -47,11 +47,6 @@
   background-color: var(--paper);
   border: 1px solid var(--line);
 }
-/* A card inside another card needs no second frame */
-.home-project .listing-row.pc2:not(#_) {
-  border: 0;
-  box-shadow: none;
-}
 :is(.ad2-add, .ml-add, .emi2-result):not(#_) {
   background: var(--brand-soft);
   border-color: var(--brand-line);
