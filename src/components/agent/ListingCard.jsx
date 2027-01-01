@@ -14,6 +14,7 @@ import {
   recentlyConfirmedSafe,
 } from "../../listingPresentation";
 import { CardFacts, CardMedia } from "../CardParts";
+import { CardOpen, Rate, landPerSqft } from "../LandRate";
 import LocationPrivacyChip from "./LocationPrivacyChip";
 import "../../styles/agent-listing-card.css";
 
@@ -48,6 +49,7 @@ function ListingCard({
   ]
     .filter(Boolean)
     .join(" • ");
+  const plotRate = unit === "total" && !!landPerSqft(p);
   const ready = closed ? null : availabilityLine(p);
   return (
     <motion.article
@@ -80,7 +82,12 @@ function ListingCard({
         ) : null}
       </CardMedia>
       <div className="pf-body">
-        <button type="button" className="property-copy" onClick={open}>
+        <CardOpen
+          split={plotRate}
+          className="property-copy"
+          label={plotRate ? p.title : undefined}
+          onClick={open}
+        >
           <span className="pf-eyebrow property-card-type">
             <MapPin size={15} aria-hidden="true" />
             {[p.locality, kindLabel(p)].filter(Boolean).join(" • ")}
@@ -90,9 +97,9 @@ function ListingCard({
             <strong>
               <FadeSwap swapKey={unit + "|" + price}>{price}</FadeSwap>
             </strong>
-            {rate && <small>{rate}</small>}
+            {rate && <small>{plotRate ? <Rate p={p} /> : rate}</small>}
           </span>
-        </button>
+        </CardOpen>
         <CardFacts
           sameSize
           p={p}

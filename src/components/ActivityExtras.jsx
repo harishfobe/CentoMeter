@@ -1,3 +1,4 @@
+import { Rate } from "./LandRate";
 import React from "react";
 import {
   ArrowUpDown,
@@ -126,7 +127,7 @@ const fact = (p, match) =>
 export function CompareTable({ items, onOpen }) {
   const rows = [
     ["Price", (p) => bigPrice(p)],
-    ["Rate", (p) => rates(p) || "—"],
+    ["Rate", (p) => (rates(p) ? <Rate p={p} /> : "—")],
     ["Area", (p) => fact(p, /sq ft/i)],
     ["Bedrooms", (p) => fact(p, /BHK|RK/i)],
     ["Facing", (p) => fact(p, /North|South|East|West/i)],

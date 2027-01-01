@@ -67,6 +67,7 @@ import {
 } from "../../lib/agents";
 import { shareAgentLink } from "../../lib/agentShare";
 import LoadingSkeleton from "../LoadingSkeleton";
+import { Rate, landPerSqft } from "../LandRate";
 import DetailHero, { DetailChips } from "../DetailHero";
 const ApprovedMap = lazy(() => import("./UnlockedMap"));
 export function UnlockedMap(props) {
@@ -237,12 +238,9 @@ export default function ListingDetailSheet({
           {p.type === "Land" && p.mode === "BUY" ? (
             <>
               <p>
+                <Rate p={p} />
                 {[
-                  Number(p.area) > 0
-                    ? "₹" +
-                      Math.round(p.price / p.area).toLocaleString("en-IN") +
-                      "/sq ft"
-                    : null,
+                  landPerSqft(p) ? "" : null,
                   p.negotiable === true ||
                   /^yes$/i.test(String(p.negotiable || "")) ||
                   [...(p.features || []), ...(p.highlights || [])].some((x) =>
@@ -251,7 +249,7 @@ export default function ListingDetailSheet({
                     ? "Negotiable"
                     : null,
                 ]
-                  .filter(Boolean)
+                  .filter((x) => x != null)
                   .join(" · ")}
               </p>
             </>

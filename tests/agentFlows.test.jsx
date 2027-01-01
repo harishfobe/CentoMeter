@@ -55,7 +55,7 @@ it("opens a listing on the shared property page instead of a sheet", () => {
       Modal={Modal}
     />,
   );
-  fireEvent.click(screen.getByText(property.title).closest("button"));
+  fireEvent.click(screen.getByRole("button", { name: property.title }));
   expect(opened).toHaveBeenCalledWith(property.id);
   expect(screen.queryByRole("dialog")).toBeNull();
 });

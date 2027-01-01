@@ -10,6 +10,7 @@ import WhatsAppIcon from "./WhatsAppIcon";
 import WhatsAppLink from "./WhatsAppLink";
 import "../styles/property-card.css";
 import "../styles/heart.css";
+import { CardOpen, Rate, landPerSqft } from "./LandRate";
 import ResultCard from "./ResultCard";
 import {
   landCardFooter,
@@ -26,7 +27,7 @@ function keepUnitsTogether(text) {
     .replace(/(\d)\s+(baths?|built-up)/gi, "$1\u00A0$2");
 }
 
-function PriceLine({ price, rate }) {
+function PriceLine({ p, price, rate }) {
   if (!price && !rate) return null;
   return (
     <p className="listing-row-price price">
@@ -36,19 +37,19 @@ function PriceLine({ price, rate }) {
           className="listing-row-rate"
           data-unit={rate.unit ? "true" : "false"}
         >
-          {rate.text}
+          {landPerSqft(p) ? <Rate p={p} /> : rate.text}
         </span>
       ) : null}
     </p>
   );
 }
 
-function PriceBlock({ price, rate }) {
+function PriceBlock({ p, price, rate }) {
   const text = [price, rate?.text].filter(Boolean).join("|");
   return (
     <FadeSwap swapKey={text || "price"}>
       <span className="listing-price-stack">
-        <PriceLine price={price} rate={rate} />
+        <PriceLine p={p} price={price} rate={rate} />
       </span>
     </FadeSwap>
   );
@@ -191,8 +192,13 @@ function RowCard({
         </FadeSwap>
       </button>
       <div className="listing-row-main">
-        <button className="property-copy" onClick={() => onOpen(p)}>
-          <PriceBlock price={price} rate={rate} />
+        <CardOpen
+          split={!!landPerSqft(p)}
+          className="property-copy"
+          label={landPerSqft(p) ? listingCardTitle(p) : undefined}
+          onClick={() => onOpen(p)}
+        >
+          <PriceBlock p={p} price={price} rate={rate} />
           <h3>{listingCardTitle(p)}</h3>
           {area ? (
             <p className="listing-row-area">{keepUnitsTogether(area)}</p>
@@ -207,7 +213,7 @@ function RowCard({
           {!feature && facts ? (
             <p className="listing-row-facts">{facts}</p>
           ) : null}
-        </button>
+        </CardOpen>
         <div className="listing-card-bar">
           {footer ? (
             <button

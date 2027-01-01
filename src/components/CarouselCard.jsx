@@ -8,6 +8,7 @@ import {
   listingCardRate,
   listingCardTitle,
 } from "../listingPresentation";
+import { CardOpen, Rate, landPerSqft } from "./LandRate";
 import "../styles/carousel-card.css";
 
 /** Size facts for one line; bedrooms and sharing are already in the title. */
@@ -31,17 +32,19 @@ export default function CarouselCard({ p, saved, onSave, onOpen }) {
   const footer = landCardFooter(p);
   return (
     <article className="hc-card">
-      <button
-        type="button"
+      <CardOpen
+        split={!!landPerSqft(p)}
         className="hc-open"
-        aria-label={"View " + p.title}
+        label={"View " + p.title}
         onClick={() => onOpen(p)}
       >
         <img src={photo} width="320" height="200" loading="lazy" alt="" />
         <span className="hc-body">
           <span className="hc-price">
             <b>{bigPrice(p)}</b>
-            {rate ? <small>{rate}</small> : null}
+            {rate ? (
+              <small>{landPerSqft(p) ? <Rate p={p} /> : rate}</small>
+            ) : null}
           </span>
           <span className="hc-title">{title}</span>
           <span className="hc-place">
@@ -51,7 +54,7 @@ export default function CarouselCard({ p, saved, onSave, onOpen }) {
           {facts ? <span className="hc-facts">{facts}</span> : null}
           {footer ? <span className="hc-foot">{footer}</span> : null}
         </span>
-      </button>
+      </CardOpen>
       <button
         type="button"
         className="hc-heart save-button heart-btn"

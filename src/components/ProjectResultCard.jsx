@@ -4,6 +4,7 @@ import { BedDouble, Check, LandPlot, MapPin, Phone, Scan } from "lucide-react";
 import { tapTransition } from "../lib/motionUi";
 import { contactProject } from "../lib/projectContact";
 import { areaText, projectPhotos } from "../data/projects";
+import LandRate, { CardOpen } from "./LandRate";
 import { CardMedia } from "./CardParts";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { priceRange, projectMix, sqftText } from "./ProjectCard";
@@ -12,9 +13,7 @@ import "../styles/project-card.css";
 /** A builder project, drawn like the property cards around it. */
 export default function ProjectResultCard({ project, saved, onSave, onOpen }) {
   const plot = project.image === "land";
-  const lowest = Math.min(
-    ...project.options.map((o) => Math.round(o.price / o.area)),
-  );
+  const lowest = Math.min(...project.options.map((o) => o.price / o.area));
   const open = () => onOpen(project);
   const media = {
     id: project.id,
@@ -49,7 +48,12 @@ export default function ProjectResultCard({ project, saved, onSave, onOpen }) {
         <span className="pj-status">Project · {project.status}</span>
       </CardMedia>
       <div className="pf-body">
-        <button type="button" className="property-copy" onClick={open}>
+        <CardOpen
+          split={plot}
+          className="property-copy"
+          label={plot ? project.name : undefined}
+          onClick={open}
+        >
           <span className="pf-eyebrow">
             <MapPin size={15} aria-hidden="true" />
             {project.locality} • {project.kind}
@@ -57,9 +61,16 @@ export default function ProjectResultCard({ project, saved, onSave, onOpen }) {
           <h3>{project.name}</h3>
           <span className="pf-price price">
             <strong>{priceRange(project)}</strong>
-            <small>from ₹{sqftText(lowest)}/sq ft</small>
+            <small>
+              from{" "}
+              {plot ? (
+                <LandRate perSqft={lowest} />
+              ) : (
+                `₹${sqftText(Math.round(lowest))}/sq ft`
+              )}
+            </small>
           </span>
-        </button>
+        </CardOpen>
         <ul className="pf-chips">
           {facts.map(([Icon, text]) => (
             <li key={text}>

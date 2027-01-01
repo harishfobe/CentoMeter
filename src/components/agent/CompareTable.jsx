@@ -1,4 +1,6 @@
 import React from "react";
+import { rates } from "../../lib/listingSummary";
+import { Rate } from "../LandRate";
 import { money } from "../../PropertyModel";
 import { statusLabel } from "../../lib/agents";
 export default function CompareTable({ items, onClear }) {
@@ -30,13 +32,7 @@ export default function CompareTable({ items, onClear }) {
                 (p) => money(p.price) + (p.mode === "RENT" ? "/month" : ""),
               ],
               ["Area", (p) => p.area.toLocaleString("en-IN") + " sq ft"],
-              [
-                "Price per sq ft",
-                (p) =>
-                  p.area > 0
-                    ? money(Math.round(p.price / p.area))
-                    : "Not specified",
-              ],
+              ["Rate", (p) => (rates(p) ? <Rate p={p} /> : "Not specified")],
               [
                 "Possession",
                 (p) => p.possessionStatus || p.available || "Not specified",

@@ -1410,7 +1410,7 @@
   font-size: 14px;
   font-weight: 500;
 }
-.pd2 .pd-rates span + span::before {
+.pd2 .pd-rates > span + span::before {
   content: "·";
   margin: 0 8px;
   color: var(--placeholder);

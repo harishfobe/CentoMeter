@@ -5,6 +5,7 @@ import { tapTransition } from "../lib/motionUi";
 import { notifyAgent } from "../lib/agentStore";
 import { useCardContact } from "../PropertyContact";
 import { landCardUpdated, posterRole } from "../listingPresentation";
+import { CardOpen, Rate, landPerSqft } from "./LandRate";
 import { CardFacts, CardMedia, CardWhatsApp } from "./CardParts";
 import {
   bigPrice,
@@ -51,9 +52,10 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
         onOpen={onOpen}
       />
       <div className="pf-body">
-        <button
-          type="button"
+        <CardOpen
+          split={!!landPerSqft(p)}
           className="property-copy"
+          label={landPerSqft(p) ? title : undefined}
           onClick={() => onOpen(p)}
         >
           <span className="pf-eyebrow">
@@ -63,9 +65,13 @@ function ResultCard({ p, saved, onSave, onOpen, entrance = null }) {
           <h3>{title}</h3>
           <span className="pf-price price">
             <strong>{bigPrice(p)}</strong>
-            {rates(p) && <small>{rates(p)}</small>}
+            {rates(p) && (
+              <small>
+                <Rate p={p} />
+              </small>
+            )}
           </span>
-        </button>
+        </CardOpen>
         <CardFacts p={p} />
         <div className="pf-foot">
           <span className="pf-avatar" aria-hidden="true">

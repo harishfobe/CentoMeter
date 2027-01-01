@@ -40,15 +40,9 @@ it("provides buy and rent budget ranges with readable applied labels", () => {
   expect(filterLabel("max", 10000000)).toBe("Under ₹1Cr");
   expect(filterLabel("beds", "3")).toBe("3 BHK");
 });
-it("renders price, area, price per sq ft, possession and status side by side", () => {
+it("renders price, area, rate, possession and status side by side", () => {
   render(<CompareTable items={listings.slice(0, 2)} onClear={() => {}} />);
-  for (const label of [
-    "Price",
-    "Area",
-    "Price per sq ft",
-    "Possession",
-    "Status",
-  ])
+  for (const label of ["Price", "Area", "Rate", "Possession", "Status"])
     expect(screen.getByText(label)).toBeTruthy();
   expect(screen.getAllByRole("columnheader")).toHaveLength(3);
 });

@@ -23,6 +23,7 @@ import {
   projectTypes,
 } from "../data/projects";
 import { FadeSwap } from "../lib/motionUi";
+import LandRate from "./LandRate";
 import DetailHero from "./DetailHero";
 import LoadingSkeleton from "./LoadingSkeleton";
 import NearView from "./NearView";
@@ -33,8 +34,7 @@ import { publicAsset } from "../lib/publicAsset";
 import { priceRange, projectMix, sqftText } from "./ProjectCard";
 import "../styles/project-card.css";
 
-const perSqft = (options) =>
-  `₹${sqftText(Math.min(...options.map((o) => Math.round(o.price / o.area))))}/sq ft`;
+const perSqft = (options) => Math.min(...options.map((o) => o.price / o.area));
 
 /** Everything the builder filled in, in the order the post form asks it. */
 function detailRows(project) {
@@ -233,7 +233,14 @@ export default function ProjectPage({
                 <strong>{priceRange(project)}</strong>
               </div>
               <p className="pd-rates">
-                <span>from {perSqft(project.options)}</span>
+                <span>
+                  from{" "}
+                  {plot ? (
+                    <LandRate perSqft={perSqft(project.options)} />
+                  ) : (
+                    `₹${sqftText(Math.round(perSqft(project.options)))}/sq ft`
+                  )}
+                </span>
               </p>
             </div>
             <ul className="pd-chips" aria-label="Key details">

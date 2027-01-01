@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import PhoneInput from "./PhoneInput";
+import LandRate from "./LandRate";
 import PostPhotos from "./PostPhotos";
 import VillaIcon from "./VillaIcon";
 import LoadingSkeleton from "./LoadingSkeleton";
@@ -617,7 +618,12 @@ export default function ProjectPostForm({
                               })}
                             </b>
                             <span>
-                              from ₹{sqftText(Math.round(price / min))}/sq ft
+                              from{" "}
+                              {plot ? (
+                                <LandRate perSqft={price / min} />
+                              ) : (
+                                `₹${sqftText(Math.round(price / min))}/sq ft`
+                              )}
                             </span>
                           </p>
                         )}

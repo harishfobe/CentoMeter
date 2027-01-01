@@ -1,3 +1,4 @@
+import { Rate } from "./components/LandRate";
 import React, { useRef } from "react";
 import {
   ArrowUpRight,
@@ -26,11 +27,11 @@ export function Wordmark() {
   );
 }
 export function PriceCaption({ p }) {
-  return p.mode === "RENT"
-    ? priceBasis(p).trim()
-    : Number(p.area) > 0
-      ? "₹" + Math.round(p.price / p.area).toLocaleString("en-IN") + "/sq ft"
-      : null;
+  return p.mode === "RENT" ? (
+    priceBasis(p).trim()
+  ) : Number(p.area) > 0 ? (
+    <Rate p={p} />
+  ) : null;
 }
 export function SelectedPropertySheet({
   p,

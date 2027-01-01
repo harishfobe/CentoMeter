@@ -1,3 +1,4 @@
+import { CardOpen, Rate, landPerSqft } from "./LandRate";
 import React from "react";
 import { ArrowRight, BadgeCheck, Heart } from "lucide-react";
 import { FadeSwap } from "../lib/motionUi";
@@ -81,10 +82,10 @@ function SimilarCard({ p, saved, onSave, onOpen }) {
   const rate = rates(p);
   return (
     <article className="sc-card">
-      <button
-        type="button"
+      <CardOpen
+        split={!!landPerSqft(p)}
         className="sc-open"
-        aria-label={"Open " + p.title}
+        label={"Open " + p.title}
         onClick={() => onOpen(p)}
       >
         <span className="sc-photo">
@@ -93,12 +94,16 @@ function SimilarCard({ p, saved, onSave, onOpen }) {
         <span className="sc-body">
           <span className="sc-price">
             <b>{bigPrice(p)}</b>
-            {rate ? <small>{rate}</small> : null}
+            {rate ? (
+              <small>
+                <Rate p={p} />
+              </small>
+            ) : null}
           </span>
           <span className="sc-title">{headline(p)}</span>
           {facts ? <span className="sc-facts">{facts}</span> : null}
         </span>
-      </button>
+      </CardOpen>
       <button
         type="button"
         className="sc-heart save-button heart-btn"

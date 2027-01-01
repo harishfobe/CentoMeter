@@ -2,6 +2,7 @@ import { priceBasis } from "./Journeys";
 import React from "react";
 import { Phone } from "lucide-react";
 import { PriceCaption } from "./MinimalUI";
+import { Rate, landPerSqft } from "./components/LandRate";
 import WhatsAppLink from "./components/WhatsAppLink";
 import { resolveListingContact } from "./PropertyContact";
 import { publicAsset } from "./lib/publicAsset";
@@ -56,9 +57,9 @@ export function MobilePropertyPrice({ property: p, money }) {
           <strong>{money(p.price)}</strong>
           {(perSqft || negotiable) && (
             <span>
-              {[perSqft, negotiable ? "Negotiable" : null]
-                .filter(Boolean)
-                .join(" · ")}
+              {perSqft && <Rate p={p} />}
+              {perSqft && negotiable && " · "}
+              {negotiable && "Negotiable"}
             </span>
           )}
         </div>
@@ -321,7 +322,7 @@ export function DetailPrice({ property: p, money }) {
       {rates.length > 0 && (
         <p className="pd-rates">
           {rates.map((r) => (
-            <span key={r}>{r}</span>
+            <span key={r}>{landPerSqft(p) ? <Rate p={p} /> : r}</span>
           ))}
         </p>
       )}

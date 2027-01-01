@@ -392,7 +392,7 @@ export function landCardFooter(p, now = Date.now()) {
   return [role, landCardUpdated(p, now)].filter(Boolean).join(" • ") || null;
 }
 
-function isLandListing(p) {
+export function isLandListing(p) {
   return canonicalizePropertyType(p?.type) === PROPERTY_TYPE.land;
 }
 
