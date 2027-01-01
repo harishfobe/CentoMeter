@@ -1,4 +1,6 @@
 import { withPlotSize } from "./lib/plotSize";
+import { groupVisits, ownerVisits } from "./lib/ownerVisits";
+import "./styles/visit-requests.css";
 import CityPicker from "./components/CityPicker";
 import { knowCities } from "./lib/indiaCities";
 import HomeDiscovery from "./components/HomeDiscovery";
@@ -61,6 +63,7 @@ import {
   Search,
   MapPin,
   Bell,
+  CalendarDays,
   ChevronDown,
   ChevronRight,
   X,
@@ -249,6 +252,7 @@ const AgentDashboard = defer(
   lazy(() => import("./pages/AgentDashboard")),
   "form",
 );
+const VisitRequests = lazy(() => import("./pages/VisitRequests"));
 const RequestLocationSheet = lazy(
   () => import("./components/agent/RequestLocationSheet"),
 );
@@ -745,8 +749,8 @@ export default function App() {
       replacePage("login");
       return;
     }
-    if (route !== "profile" || signedIn) return;
-    loginReturn.current = "home";
+    if (!["profile", "visit-requests"].includes(route) || signedIn) return;
+    loginReturn.current = route === "profile" ? "home" : route;
     replacePage("login");
   }, [route, signedIn, backend.authReady]);
   useEffect(() => {
@@ -890,6 +894,14 @@ export default function App() {
   const requestCount =
     locationRequests.length +
     agentState.visits.filter((v) => v.viewerId === viewerId).length;
+  const receivedVisits = signedIn
+    ? ownerVisits(agentState.visits, {
+        ownerId: viewerId,
+        listingIds: drafts.map((d) => d.id),
+        isAgent: accountRole === "agent",
+      })
+    : [];
+  const newVisits = groupVisits(receivedVisits).new.length;
   // Saved ids whose listing still exists, so counts match the cards shown.
   const savedProperties = useMemo(
     () => allProperties.filter((p) => saved.includes(p.id)),
@@ -1374,6 +1386,7 @@ export default function App() {
       agents: "Agent Finder",
       "agent-dashboard": "Agent dashboard",
       profile: "Profile",
+      "visit-requests": "Visit requests",
       packages: "Packages and pricing",
       login: "Log in",
       privacy: "Privacy policy",
@@ -1436,7 +1449,9 @@ export default function App() {
       ? "home"
       : agentRoute
         ? "agents"
-        : route;
+        : route === "visit-requests"
+          ? "profile"
+          : route;
   const pendingReplies = agentState.requests.filter(
     (r) => accessStatus(r) === "requested",
   ).length;
@@ -1515,6 +1530,7 @@ export default function App() {
             "search",
             "saved",
             "profile",
+            "visit-requests",
             "packages",
             "login",
             "privacy",
@@ -2712,7 +2728,7 @@ export default function App() {
               )}
               {activityTab === "locations" && requestCount > 0 && (
                 <>
-                  <AgentRequests onNavigate={navigate} />
+                  <AgentRequests onNavigate={navigate} items={allProperties} />
                   <LocationRequests
                     requests={legacyLocationRequests.filter(
                       (r) => r.viewerId === viewerId,
@@ -2798,6 +2814,24 @@ export default function App() {
           />
         )}
 
+        {route === "visit-requests" && signedIn && !backend.authReady && (
+          <LoadingSkeleton kind="page" />
+        )}
+        {route === "visit-requests" && signedIn && backend.authReady && (
+          <VisitRequests
+            visits={receivedVisits}
+            listings={drafts}
+            onRefresh={backendEnabled ? backend.refreshLeads : undefined}
+            onBack={() => goBack("profile")}
+            onOpenListing={(id) =>
+              open(
+                allProperties.find((p) => String(p.id) === String(id)) || {
+                  id,
+                },
+              )
+            }
+          />
+        )}
         {route === "packages" && (
           <PackagePricing onBack={() => goBack("profile")} />
         )}
@@ -2977,6 +3011,7 @@ export default function App() {
                 "Your activity",
                 [
                   [House, "My listings", "drafts"],
+                  [CalendarDays, "Visit requests", "visit-requests"],
                   [Search, "Saved searches", "savedSearches"],
                   [UsersRound, "Agents", "agents"],
                 ],
@@ -3007,7 +3042,13 @@ export default function App() {
                     <button
                       key={key}
                       onClick={() =>
-                        ["agents", "packages", "privacy", "terms"].includes(key)
+                        [
+                          "agents",
+                          "visit-requests",
+                          "packages",
+                          "privacy",
+                          "terms",
+                        ].includes(key)
                           ? navigate(key)
                           : setModal(key)
                       }
@@ -3016,6 +3057,9 @@ export default function App() {
                         <Icon size={18} />
                       </i>
                       <span>{label}</span>
+                      {key === "visit-requests" && newVisits > 0 && (
+                        <b className="vq-count">{newVisits} new</b>
+                      )}
                       <ChevronRight size={18} aria-hidden="true" />
                     </button>
                   ))}
@@ -3070,6 +3114,14 @@ export default function App() {
                   <SlidingIndicator id="mobile-nav" className="nav-active-bg" />
                 )}
                 <Icon size={21} />
+                {r === "profile" && newVisits > 0 && (
+                  <b
+                    className="agent-reply-badge vq-badge"
+                    aria-label={newVisits + " new visit requests"}
+                  >
+                    {newVisits}
+                  </b>
+                )}
                 {r === "agents" && pendingReplies > 0 && (
                   <b
                     className="agent-reply-badge"
@@ -3163,6 +3215,31 @@ export default function App() {
       </ExitGate>
       {modal === "notifications" && (
         <Modal title="Notifications" onClose={() => setModal(null)}>
+          {newVisits > 0 && (
+            <div className="notification-card">
+              <span className="notification-icon">
+                <CalendarDays size={22} />
+              </span>
+              <div>
+                <h3>
+                  {newVisits === 1
+                    ? "1 new visit request"
+                    : newVisits + " new visit requests"}
+                </h3>
+                <p>A buyer wants to see your property.</p>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    setModal(null);
+                    navigate("visit-requests");
+                  }}
+                >
+                  View visit requests
+                </button>
+              </div>
+            </div>
+          )}
           <div className="notification-card">
             <span className="notification-icon">
               <Home size={22} />
@@ -3240,7 +3317,11 @@ export default function App() {
                 setContactError("");
                 if (
                   !contactProperty?.isProject &&
-                  (backendEnabled || contactProperty?.agentId)
+                  (backendEnabled ||
+                    contactProperty?.agentId ||
+                    drafts.some(
+                      (d) => String(d.id) === String(contactProperty?.id),
+                    ))
                 ) {
                   try {
                     await recordVisitRequest(

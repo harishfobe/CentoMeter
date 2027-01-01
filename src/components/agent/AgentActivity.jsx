@@ -5,7 +5,7 @@ import React from "react";
 import { agents, listings } from "../../lib/agents";
 import { useAgentStore, viewerId, canRequest } from "../../lib/agentStore";
 import { accessStatus } from "../../lib/locationAccess";
-export function AgentRequests({ onNavigate }) {
+export function AgentRequests({ onNavigate, items = [] }) {
   const s = useAgentStore();
   useExpiryTick(s.requests.filter((r) => r.viewerId === viewerId));
   return (
@@ -17,12 +17,16 @@ export function AgentRequests({ onNavigate }) {
             <h2>
               Site visit ·{" "}
               {
-                mergeListings(listings, s.customListings || []).find(
-                  (p) => p.id === v.propertyId,
+                (
+                  mergeListings(listings, s.customListings || []).find(
+                    (p) => p.id === v.propertyId,
+                  ) ||
+                  // Owner listings are not in the agents' list.
+                  items.find((p) => String(p.id) === String(v.propertyId))
                 )?.title
               }
             </h2>
-            <p>{v.date}</p>
+            <p>{[v.date, v.slot].filter(Boolean).join(" · ")}</p>
             <p role="status">{v.status}</p>
           </article>
         ))}
