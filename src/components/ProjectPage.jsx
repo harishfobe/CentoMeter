@@ -16,6 +16,7 @@ import {
 import WhatsAppIcon from "./WhatsAppIcon";
 import { ListedBy } from "./PropertyMore";
 import { contactProject } from "../lib/projectContact";
+import ProjectVisits from "./ProjectVisits";
 import {
   areaText,
   projectListing,
@@ -197,6 +198,7 @@ export default function ProjectPage({
   onBack,
   onShare,
   onVisit,
+  visits = [],
   onRemove,
 }) {
   // The same pin the property map draws, at the project's starting price.
@@ -341,11 +343,17 @@ export default function ProjectPage({
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
 
+          {project.mine && project.live && <ProjectVisits visits={visits} />}
+
           <div className="pd-report">
             <small>
-              {project.mine
-                ? "Saved on this device. Other people cannot see it yet."
-                : "Sample project"}
+              {project.live
+                ? project.mine
+                  ? "Your project. Buyers can see it."
+                  : "Details come from the builder and are not verified by CentoMeter."
+                : project.mine
+                  ? "Saved on this device. Other people cannot see it yet."
+                  : "Sample project"}
             </small>
             {project.mine && (
               <button type="button" className="text-button" onClick={onRemove}>

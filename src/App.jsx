@@ -609,9 +609,15 @@ export default function App() {
   const [alerts, setAlerts] = useState(true);
   profileNameRef.current = profile.name;
   const catalog = useCatalog();
+  // Kept apart from saved properties: sample projects are never sent to the account.
+  const [savedProjects, setSavedProjects] = useState(() =>
+    readLocal("centometer-saved-projects", []),
+  );
   const backend = useBackendBridge({
     saved,
     setSaved,
+    savedProjects,
+    setSavedProjects,
     notes,
     setNotes,
     collections,
@@ -847,10 +853,6 @@ export default function App() {
   const savedRef = useRef(saved);
   savedRef.current = saved;
   const projects = useProjects();
-  // Kept apart from saved properties: the account only stores real listings.
-  const [savedProjects, setSavedProjects] = useState(() =>
-    readLocal("centometer-saved-projects", []),
-  );
   useEffect(() => {
     writeLocal("centometer-saved-projects", savedProjects);
   }, [savedProjects]);
@@ -860,7 +862,7 @@ export default function App() {
         ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
       );
       setSavedToastId(null);
-      setToast("Saved list updated on this device");
+      setToast("Saved list updated");
       return;
     }
     const had = savedRef.current.includes(id);
@@ -2057,8 +2059,16 @@ export default function App() {
             project={project}
             saved={savedProjects}
             onSave={save}
-            onRemove={() => {
-              removeProject(project.id);
+            visits={agentState.visits.filter(
+              (v) => project.mine && v.propertyId === project.id,
+            )}
+            onRemove={async () => {
+              try {
+                await removeProject(project.id);
+              } catch (error) {
+                notify(error.message);
+                return;
+              }
               setSavedProjects((ids) => ids.filter((x) => x !== project.id));
               goBack("home");
             }}
@@ -3189,7 +3199,10 @@ export default function App() {
           {contactSent ? (
             <SiteVisitSent
               p={contactProperty}
-              live={backendEnabled && !contactProperty?.isProject}
+              live={
+                backendEnabled &&
+                (!contactProperty?.isProject || contactProperty.live)
+              }
               visit={lastVisit}
               onDone={() => setModal(null)}
             />
@@ -3197,7 +3210,10 @@ export default function App() {
             <SiteVisitForm
               p={contactProperty}
               profile={profile}
-              live={backendEnabled && !contactProperty?.isProject}
+              live={
+                backendEnabled &&
+                (!contactProperty?.isProject || contactProperty.live)
+              }
               firstDate={visitDates()[0].value}
               date={visitDate}
               onDate={setVisitDate}
@@ -3237,7 +3253,7 @@ export default function App() {
                 setContactSending(true);
                 setContactError("");
                 if (
-                  !contactProperty?.isProject &&
+                  (!contactProperty?.isProject || contactProperty.live) &&
                   (backendEnabled || contactProperty?.agentId)
                 ) {
                   try {

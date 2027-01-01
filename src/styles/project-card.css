@@ -188,3 +188,13 @@
 .pd2.pd2 .pj-about .description {
   overflow-wrap: anywhere;
 }
+
+/* Visit requests on the builder's own project */
+.pd2.pd2 .pj-visits .options {
+  margin-top: 12px;
+}
+.pd2.pd2 .pj-visits a {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 14px;
+}

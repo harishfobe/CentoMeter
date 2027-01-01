@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { projects as samples } from "../data/projects";
+import { backendEnabled } from "./supabase";
 
-// Projects posted here are kept on this device; there is no server table yet.
+// With Supabase, posted projects live on the server. Without it (and for ones posted
+// before the server had projects) they are kept on this device.
 const KEY = "centometer-posted-projects";
 const read = () => {
   try {
@@ -12,23 +14,56 @@ const read = () => {
   }
 };
 let posted = read();
+let remote = [];
 let all = [...posted, ...samples];
 const listeners = new Set();
+
+function publish() {
+  all = [...posted, ...remote, ...samples];
+  listeners.forEach((fn) => fn());
+}
+
+let latest = 0;
+/** Loads the server's projects; called at start and when someone logs in or out. */
+export async function reloadProjects() {
+  if (!backendEnabled) return;
+  const turn = ++latest;
+  const { fetchProjects } = await import("./backend");
+  const next = await fetchProjects();
+  // A slower, older answer must not replace a newer one.
+  if (turn !== latest) return;
+  remote = next;
+  publish();
+}
 
 function write(next) {
   // Throws when the device is full, so the form can say so.
   localStorage.setItem(KEY, JSON.stringify(next));
   posted = next;
-  all = [...posted, ...samples];
-  listeners.forEach((fn) => fn());
+  publish();
 }
 
-export const addProject = (project) => write([project, ...posted]);
+export async function addProject(project) {
+  if (!backendEnabled) return write([project, ...posted]);
+  const { postProject } = await import("./backend");
+  const saved = await postProject(project);
+  latest += 1;
+  remote = [saved, ...remote.filter((p) => p.id !== saved.id)];
+  return publish();
+}
 export const clearProjects = () => {
   clearProjectDraft();
   write([]);
 };
-export const removeProject = (id) => write(posted.filter((p) => p.id !== id));
+export async function removeProject(id) {
+  if (!remote.some((p) => p.id === id))
+    return write(posted.filter((p) => p.id !== id));
+  const { deleteProject } = await import("./backend");
+  await deleteProject(id);
+  latest += 1;
+  remote = remote.filter((p) => p.id !== id);
+  return publish();
+}
 
 const subscribe = (fn) => {
   listeners.add(fn);
@@ -71,3 +106,5 @@ export function clearProjectDraft() {
     /* Storage is blocked, so there is no draft to remove. */
   }
 }
+
+if (backendEnabled) void reloadProjects().catch(() => {});
