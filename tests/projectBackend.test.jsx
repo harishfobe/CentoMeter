@@ -58,6 +58,9 @@ import {
   forgetProjectContacts,
 } from "../src/lib/projectContact";
 import ProjectPage from "../src/components/ProjectPage";
+import VisitRequests from "../src/pages/VisitRequests";
+import { ownerVisits } from "../src/lib/ownerVisits";
+import { projectListing } from "../src/data/projects";
 
 const id = "prj-my-1767300000000-abc";
 const row = {
@@ -135,25 +138,29 @@ it("asks the server for the builder's number once", async () => {
     db.calls.filter(([name]) => name === "get_project_contact"),
   ).toHaveLength(1);
 });
-it("sends project visits to the builder, who can accept them", async () => {
+it("sends project visits to the builder's visit requests", async () => {
   const visit = await requestVisitRemote(
     { id, isProject: true },
     { name: "Buyer", phone: "9123456789" },
-    "2027-01-10",
+    "2099-01-10",
   );
   expect(visit.propertyId).toBe(id);
   db.mine = [id];
   await reloadProjects();
-  const visits = [
-    {
-      id: "v1",
-      status: "requested",
-      date: "2027-01-10",
-      buyer: { name: "Buyer", phone: "9123456789" },
-    },
-  ];
-  render(<ProjectPage project={find()} visits={visits} onBack={vi.fn()} />);
-  expect(screen.getByRole("button", { name: "Remove project" })).toBeTruthy();
+  const mine = { ...visit, ownerId: "u1", date: "2099-01-10" };
+  const received = ownerVisits([{ ...mine, status: "requested" }], {
+    ownerId: "u1",
+    isAgent: true,
+  });
+  render(
+    <VisitRequests
+      visits={received}
+      listings={[projectListing(find())]}
+      onBack={vi.fn()}
+      onOpenListing={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("heading", { name: "Lake View" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Accept" }));
   await waitFor(() =>
     expect(db.calls).toContainEqual([

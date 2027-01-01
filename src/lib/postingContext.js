@@ -18,7 +18,7 @@ export const postingSteps = [
 
 export function initialPostingData(
   source = {},
-  { city = "Coimbatore", profile, agent, accountRole } = {},
+  { city = "Coimbatore", profile, agent, dedicated = false } = {},
 ) {
   const intent =
     source.intent === "RENT" || source.mode === "RENT" ? "RENT" : "SELL";
@@ -39,10 +39,11 @@ export function initialPostingData(
     city,
     locality: source.locality || source.address || "",
     location: null,
-    seller: agent || accountRole === "agent" ? "Agent" : "Owner",
+    seller: dedicated ? "Agent" : "Owner",
     shareDefault: { mode: "hidden", radiusM: 500 },
     whatsapp: "",
     ...restored,
+    ...(dedicated ? { seller: "Agent", posterRole: "Agent" } : {}),
     type,
     intent,
     postingFlowVersion: 2,
@@ -73,8 +74,8 @@ export function pinAddress(address = {}) {
   };
 }
 
-export function listingFromPosting(data, id) {
-  const result = buildPayload(data);
+export function listingFromPosting(data, id, { dedicated = false } = {}) {
+  const result = buildPayload(data, { dedicated });
   // Preserve unrelated metadata on edits, while removing fields belonging to a different context.
   const legacy = { ...data };
   // Brokerage in rupees is derived from the percentage now, so stale amounts never carry over.
@@ -110,7 +111,7 @@ export function listingFromPosting(data, id) {
   for (const key of allKeys) delete legacy[key];
   for (const key of ["landType", "subtype", "occupancy", "gender"])
     if (!(key in result)) delete legacy[key];
-  if (data.seller !== "Agent")
+  if (!dedicated)
     for (const key of ["agentId", "privacy", "approx"]) delete legacy[key];
   return {
     ...legacy,

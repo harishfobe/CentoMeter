@@ -16,7 +16,6 @@ import {
 import WhatsAppIcon from "./WhatsAppIcon";
 import { ListedBy } from "./PropertyMore";
 import { contactProject } from "../lib/projectContact";
-import ProjectVisits from "./ProjectVisits";
 import {
   areaText,
   projectListing,
@@ -198,7 +197,6 @@ export default function ProjectPage({
   onBack,
   onShare,
   onVisit,
-  visits = [],
   onRemove,
 }) {
   // The same pin the property map draws, at the project's starting price.
@@ -296,9 +294,13 @@ export default function ProjectPage({
             </>
           )}
 
-          <section className="pj-about" aria-label="About the project">
-            <h2>About the project</h2>
-            <p className="description">{project.about || aboutText(project)}</p>
+          <section className="pd-about" aria-label="About the project">
+            <div>
+              <h2>About the project</h2>
+              <p className="description">
+                {project.about || aboutText(project)}
+              </p>
+            </div>
           </section>
 
           <button
@@ -342,8 +344,6 @@ export default function ProjectPage({
             </span>
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
-
-          {project.mine && project.live && <ProjectVisits visits={visits} />}
 
           <div className="pd-report">
             <small>

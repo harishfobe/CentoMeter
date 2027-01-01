@@ -130,7 +130,9 @@ it("agent-only privacy and pin lookup fill the actual returned village", async (
       }),
     }),
   );
-  const view = render(<PostFlow onExit={() => {}} onComplete={() => {}} />);
+  const view = render(
+    <PostFlow accountRole="agent" onExit={() => {}} onComplete={() => {}} />,
+  );
   expect(
     screen.getByRole("heading", { name: "Location privacy" }),
   ).toBeTruthy();
@@ -179,4 +181,49 @@ it("villa registration remains optional and bedrooms survive the new details ste
   expect(
     screen.getByRole("heading", { name: "Help people picture the place" }),
   ).toBeTruthy();
+});
+
+it("a user account posts as Agent like an owner: exact pin, no agent profile", async () => {
+  seed(4, { seller: "Agent", brokerageRate: "2" });
+  const first = render(
+    <PostFlow accountRole="user" onExit={() => {}} onComplete={() => {}} />,
+  );
+  expect(screen.queryByText("Location privacy")).toBeNull();
+  expect(screen.getByText(/Buyers will see the exact location/)).toBeTruthy();
+  first.unmount();
+  seed(5, { seller: "Agent", brokerageRate: "2" });
+  const onComplete = vi.fn().mockResolvedValue(undefined);
+  render(
+    <PostFlow
+      accountRole="user"
+      profile={{ name: "Ravi", phone: "9876543210" }}
+      onExit={() => {}}
+      onComplete={onComplete}
+    />,
+  );
+  const save = await screen.findByRole("button", { name: "Save listing" });
+  await waitFor(() => expect(save.disabled).toBe(false));
+  fireEvent.click(save);
+  await screen.findByRole("heading", { name: "Listing saved" });
+  const posted = onComplete.mock.calls[0][0];
+  expect(posted).toMatchObject({
+    seller: "Agent",
+    posterRole: "Agent",
+    brokerageRate: 2,
+    shareDefault: { mode: "exact" },
+  });
+  expect(posted).not.toHaveProperty("agentId");
+});
+it("an agent account always posts under its agent profile", () => {
+  seed(0, { seller: "Owner" });
+  render(
+    <PostFlow
+      accountRole="agent"
+      agent={{ id: "a1", name: "Ananya Rao" }}
+      onExit={() => {}}
+      onComplete={() => {}}
+    />,
+  );
+  expect(screen.getByText("Ananya Rao · Agent")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Owner" })).toBeNull();
 });

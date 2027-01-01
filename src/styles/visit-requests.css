@@ -1,0 +1,102 @@
+/* Owner's visit requests: agent dashboard cards with contact buttons. */
+.agent-desk.ad2.ad2.vq {
+  align-content: start;
+  min-height: 100dvh;
+}
+.ad2.vq .ad2-bar h1 {
+  font-size: 18px;
+  font-weight: 500;
+}
+.ad2 .vq-intro {
+  color: var(--ad-mut);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ad2.ad2 .vq-prop {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.ad2 .vq-prop h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ad2 .vq-prop .request-status {
+  align-self: center;
+}
+.ad2 .vq-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--canvas);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ad2 .vq-when span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ad2 .vq-when svg {
+  color: var(--ad-mut);
+}
+.ad2 .vq-card .ad2-buyer small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ad-mut);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ad2 .vq-contact {
+  display: flex;
+  gap: 8px;
+}
+.ad2.ad2 .vq-contact a {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 6px;
+  height: 44px;
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 1px var(--ad-line);
+  color: var(--ad-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.ad2.ad2 .vq-change {
+  justify-self: center;
+  min-height: 40px;
+  color: var(--ad-mut);
+  font-size: 14px;
+}
+.bottom-nav button > span .agent-reply-badge.vq-badge:not(#_) {
+  position: absolute;
+  inset: -5px -3px auto auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-width: 1.5px;
+  font-size: 11px;
+}
+.profile-links .vq-count {
+  flex: none;
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--brand-text);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}

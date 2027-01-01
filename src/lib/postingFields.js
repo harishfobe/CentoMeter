@@ -136,9 +136,10 @@ const access = (d) =>
     [
       ...(d.type === "Land" ? [] : dimensions()),
       n("roadWidth", "Road width (ft)", { max: 500, min: 0.01 }),
-      facing(),
+      // Houses and villas already ask for facing under "Building & parking".
       ...(d.type === "Land"
         ? [
+            facing(),
             s("roadAccess", "Road access", [
               "Public road",
               "Private road",
@@ -567,7 +568,12 @@ const numericKeys = new Set([
   "maintenance",
   "brokerageRate",
 ]);
-export function buildPayload(d) {
+/**
+ * "Posting as" is only a label on the listing. `dedicated` means the person is
+ * signed in with an agent account, whose listings sit under an agent profile
+ * and can keep the pin private. Every other account shares the exact pin.
+ */
+export function buildPayload(d, { dedicated = false } = {}) {
   const result = {
     intent: d.intent,
     mode: d.intent === "RENT" ? "RENT" : "BUY",
@@ -584,13 +590,12 @@ export function buildPayload(d) {
     location: d.location,
     description: d.description.trim(),
     photos: [...d.photos],
-    shareDefault:
-      d.seller === "Agent"
-        ? {
-            ...d.shareDefault,
-            mode: d.shareDefault?.mode === "radius" ? "radius" : "hidden",
-          }
-        : { mode: "exact" },
+    shareDefault: dedicated
+      ? {
+          ...d.shareDefault,
+          mode: d.shareDefault?.mode === "radius" ? "radius" : "hidden",
+        }
+      : { mode: "exact" },
   };
   if (present(d.negotiable))
     result.negotiable = d.negotiable === true || d.negotiable === "true";

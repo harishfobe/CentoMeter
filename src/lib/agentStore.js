@@ -129,6 +129,9 @@ export function requestVisit(p, buyer, date, extra) {
     viewerId,
     buyer: { name: buyer.name.trim(), phone },
     date,
+    ...(extra?.slot ? { slot: extra.slot } : {}),
+    ...(extra?.method ? { method: extra.method } : {}),
+    ...(extra?.email ? { email: extra.email } : {}),
     status: "requested",
     createdAt: new Date().toISOString(),
   };

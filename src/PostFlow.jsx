@@ -136,6 +136,10 @@ export default function PostFlow({
   accountRole,
   onViewProject,
 }) {
+  // An agent account posts under its agent profile. A listing it posted earlier
+  // without that profile keeps working like any other person's listing.
+  const dedicated =
+    accountRole === "agent" && (!initialDraft?.id || !!initialDraft.agentId);
   const [asProject, setAsProject] = useState(false);
   const source = useRef(
     initialDraft
@@ -147,7 +151,7 @@ export default function PostFlow({
       city,
       agent,
       profile,
-      accountRole,
+      dedicated,
     }),
   );
   const [step, setStep] = useState(() =>
@@ -447,7 +451,7 @@ export default function PostFlow({
     setError("");
     try {
       await onComplete({
-        ...listingFromPosting(data, draftId.current),
+        ...listingFromPosting(data, draftId.current, { dedicated }),
         contactPhone: indianMobile(data.contactPhone),
         whatsapp: indianMobile(data.whatsapp) || "",
       });
@@ -633,7 +637,7 @@ export default function PostFlow({
       data.type !== "Land" &&
       groups.some((g) => g.fields.some((f) => f.key === "width")) &&
       areaFromDimensions(data),
-    payload = listingFromPosting(data, draftId.current),
+    payload = listingFromPosting(data, draftId.current, { dedicated }),
     busy = leaving || finishing || uploading || !photosReady;
   const basis = rent
     ? data.type === "PG"
@@ -885,12 +889,22 @@ export default function PostFlow({
                   {data.type === "Commercial" &&
                     choices("subtype", "Space type", commercialTypes(data))}
                   <section className="input-section">
-                    {choices(
-                      "seller",
-                      "Posting as",
-                      builderMayList(data)
-                        ? ["Owner", "Agent", "Builder"]
-                        : ["Owner", "Agent"],
+                    {dedicated ? (
+                      <>
+                        <h2>Posting as</h2>
+                        <p>
+                          {agent?.name || profile?.name || "Your agent profile"}
+                          {" · Agent"}
+                        </p>
+                      </>
+                    ) : (
+                      choices(
+                        "seller",
+                        "Posting as",
+                        builderMayList(data)
+                          ? ["Owner", "Agent", "Builder"]
+                          : ["Owner", "Agent"],
+                      )
                     )}
                     <p className="hint">
                       Contact details come from your profile. You can edit them
@@ -1134,7 +1148,7 @@ export default function PostFlow({
                     readOnly: lookup.busy,
                   })}
                   {field("city", "City / town", { readOnly: lookup.busy })}
-                  {data.seller === "Agent" ? (
+                  {dedicated ? (
                     <section className="input-section">
                       <h2>Location privacy</h2>
                       <p className="hint">
@@ -1294,7 +1308,7 @@ export default function PostFlow({
                         {data.locality}, {data.city}
                       </p>
                       <p className="hint">
-                        {data.seller !== "Agent"
+                        {!dedicated
                           ? "Exact location is visible to everyone"
                           : data.shareDefault?.mode === "radius"
                             ? `Approximate area · ${data.shareDefault.radiusM} m · exact pin after approval`

@@ -448,7 +448,7 @@ export default function ProjectPostForm({
               <h1>{backendEnabled ? "Project posted" : "Project saved"}</h1>
               <p>
                 {backendEnabled
-                  ? "Buyers can see it now. Visit requests appear on the project page."
+                  ? "Buyers can see it now. Visit requests appear in your Profile."
                   : "Saved on this device. Other people cannot see it yet."}
               </p>
               <button

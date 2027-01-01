@@ -41,19 +41,18 @@ function initials(name) {
 }
 /** Resolve agent vs owner contact presentation for the sticky contact bar. */
 export function resolveListingContact(p, agent = null) {
-  const isAgent = Boolean(
-    agent || p.agentId || p.seller === "Agent" || p.contactType === "agent",
-  );
-  const listed = listedByRole(p);
+  // A dedicated agent has a profile; "Agent" alone is only the lister's role.
+  const isAgent = Boolean(agent || p.agentId);
+  const listed = isAgent ? "Agent" : listedByRole(p);
   const name =
     agent?.name ||
     p.contactName ||
-    (isAgent ? "Agent" : listed === "Builder" ? "Builder" : "Property owner");
+    (listed === "Owner" ? "Property owner" : listed);
   const role = isAgent
     ? "Partner"
-    : listed === "Builder"
-      ? "Builder"
-      : "Property owner";
+    : listed === "Owner"
+      ? "Property owner"
+      : listed;
   const numbers = listingNumbers(p, agent);
   const callDigits = numbers.call;
   // Keep the agent's listed WhatsApp (even a masked demo one) so the

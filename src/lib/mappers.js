@@ -111,6 +111,18 @@ const clean = (o) =>
     Object.entries(o).filter(([, v]) => v !== undefined && v !== null),
   );
 
+/**
+ * The seller column says "Agent" only for listings under an agent profile. A
+ * person without one who posts as an agent is kept in the listing details.
+ */
+export function sellerFromRow(row) {
+  return !row.agent_id &&
+    row.seller === "Owner" &&
+    row.details?.posterRole === "Agent"
+    ? "Agent"
+    : row.seller;
+}
+
 export function listingFromRow(row) {
   const details =
     row.details && typeof row.details === "object" ? row.details : {};
@@ -132,7 +144,7 @@ export function listingFromRow(row) {
       area: Number(row.area),
       beds: row.beds,
       baths: row.baths,
-      seller: row.seller,
+      seller: sellerFromRow(row),
       contactName: row.contact_name,
       status:
         row.agent_id || row.status !== "available" ? row.status : undefined,

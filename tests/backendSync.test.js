@@ -112,6 +112,17 @@ describe("Supabase data layer", () => {
     expect(saved.photos[1]).toMatch(/^https:\/\/cdn\.test\//);
   });
 
+  it("keeps the Agent role of a person who has no agent profile", async () => {
+    await api.saveMyListings([{ ...draft, seller: "Agent", posterRole: "Agent" }], [], "Asha");
+    const row = writes.find((w) => w.table === "listings").row;
+    expect(row.agent_id).toBeNull();
+    expect(row.lat).toBeCloseTo(11.1179);
+    // The server stores "Owner" for listings without an agent profile.
+    expect(listingFromRow({ ...row, seller: "Owner" }).seller).toBe("Agent");
+    const asOwner = { ...row, seller: "Owner", details: { ...row.details, posterRole: "Owner" } };
+    expect(listingFromRow(asOwner).seller).toBe("Owner");
+  });
+
   it("skips unchanged listings and deletes removed ones", async () => {
     await api.saveMyListings([draft], [draft], "Asha");
     expect(writes).toHaveLength(0);

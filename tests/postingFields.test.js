@@ -8,6 +8,8 @@ import {
   factors,
   toSqft,
   detailGroups,
+  priceExtras,
+  sizeFields,
   commercialTypes,
   validateDetails,
 } from "../src/lib/postingFields";
@@ -244,4 +246,34 @@ test("Unknown and zero are distinct; dimensions, exact counts and carpet validat
   assert.ok(
     !validateDetails({ ...base, type: "PG", width: "40", length: "" }).length,
   );
+});
+
+test("no property type is asked the same question twice", () => {
+  const types = [
+    "Apartment",
+    "Independent House",
+    "Villa",
+    "Land",
+    "Commercial",
+    "PG",
+  ];
+  for (const type of types)
+    for (const intent of ["SELL", "RENT"])
+      for (const subtype of ["Office space", "Shop", "Land"]) {
+        const d = { type, intent, subtype, landType: "Residential" };
+        const keys = [
+          ...sizeFields(d),
+          ...priceExtras(d),
+          ...detailGroups(d).flatMap((group) => group.fields),
+        ].map((field) => field.key);
+        const repeated = keys.filter((key, i) => keys.indexOf(key) !== i);
+        assert.deepEqual(repeated, [], [type, intent, subtype].join(" "));
+      }
+  for (const type of ["Apartment", "Independent House", "Villa", "Land"])
+    assert.ok(
+      detailGroups({ type, intent: "SELL" }).some((group) =>
+        group.fields.some((field) => field.key === "facing"),
+      ),
+      type + " keeps facing",
+    );
 });
