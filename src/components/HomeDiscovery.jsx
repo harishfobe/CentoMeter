@@ -29,6 +29,7 @@ export default function HomeDiscovery({
   onSave,
   onOpen,
   onBrowse,
+  onProjects,
   priceUnit,
   mode = "BUY",
 }) {
@@ -116,7 +117,7 @@ export default function HomeDiscovery({
         : priceBasis(p))
     );
   };
-  const heading = (title, description, more = true) => (
+  const heading = (title, description, more = onBrowse) => (
     <div className="home-section-heading">
       <div>
         <h2>{title}</h2>
@@ -125,7 +126,7 @@ export default function HomeDiscovery({
       {more && (
         <button
           className="text-button"
-          onClick={onBrowse}
+          onClick={more}
           aria-label={`See all ${title.toLowerCase()}`}
         >
           See all <ArrowRight size={14} aria-hidden="true" />
@@ -215,7 +216,7 @@ export default function HomeDiscovery({
       )}
       {projects.length > 0 && (
         <section aria-label="Property projects">
-          {heading("Projects", "Apartments, communities and plots", false)}
+          {heading("Projects", "Apartments, communities and plots", onProjects)}
           <div className="pj-row">
             {projects.map((p) => (
               <ProjectCard

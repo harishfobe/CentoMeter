@@ -1,5 +1,12 @@
 import React from "react";
-import { BedDouble, Building2, House, Store, LandPlot } from "lucide-react";
+import {
+  BedDouble,
+  Building,
+  Building2,
+  House,
+  Store,
+  LandPlot,
+} from "lucide-react";
 import IntentSwitch from "./IntentSwitch";
 import VillaIcon from "./VillaIcon";
 import "../styles/home-shortcuts.css";
@@ -9,6 +16,7 @@ export const HOME_TYPES = [
   { type: "Independent House", label: "Houses", Icon: House },
   { type: "Villa", label: "Villas", Icon: VillaIcon },
   { type: "Apartment", label: "Apartments", Icon: Building2 },
+  { type: "Projects", label: "Projects", Icon: Building },
   { type: "Commercial", label: "Commercial", Icon: Store },
   { type: "PG", label: "PG", Icon: BedDouble },
 ];

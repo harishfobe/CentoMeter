@@ -90,12 +90,27 @@ it("adds SELL between BUY and RENT and opens the existing posting route", async 
   ).toEqual(["Buy", "Rent"]);
   expect(
     screen.getByRole("group", { name: "Property type" }).children.length,
-  ).toBe(6);
+  ).toBe(7);
   fireEvent.click(screen.getByRole("button", { name: "Post Property" }));
   expect(
     await screen.findByRole("heading", { name: "Post property" }),
   ).toBeTruthy();
   expect(location.hash).toBe("#post");
+});
+it("opens every project from the Projects chip and its See all", async () => {
+  for (const name of ["Projects", "See all projects"]) {
+    location.hash = "#home";
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name }));
+    await waitFor(() => expect(location.hash).toBe("#results"));
+    expect(
+      document.querySelectorAll("#property-results .pj-result"),
+    ).toHaveLength(3);
+    expect(
+      document.querySelectorAll("#property-results .pf-card"),
+    ).toHaveLength(3);
+    cleanup();
+  }
 });
 it("opens the results page from the Home BUY and RENT tabs", async () => {
   render(<App />);

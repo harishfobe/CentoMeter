@@ -172,7 +172,12 @@ it("lists whole developments and opens the project page", () => {
   const onNavigate = vi.fn();
   render(<HomeDiscovery {...defaults} onNavigate={onNavigate} />);
   const region = screen.getByRole("region", { name: "Property projects" });
-  expect(within(region).getAllByRole("button")).toHaveLength(3);
+  expect(within(region).getAllByRole("button", { name: /^View/ })).toHaveLength(
+    3,
+  );
+  expect(
+    within(region).getByRole("button", { name: "See all projects" }),
+  ).toBeTruthy();
   fireEvent.click(
     within(region).getByRole("button", { name: /^View Green Meadows/ }),
   );

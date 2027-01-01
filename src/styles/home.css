@@ -44,6 +44,11 @@
   font-size: 12px;
   line-height: 1.5;
 }
+/* "See all" sits level with the title, not between title and subtitle. */
+.home-section-heading:has(p) > button {
+  align-self: flex-start;
+  margin-block: -11px;
+}
 .home-section-heading > button {
   display: flex;
   align-items: center;

@@ -1272,6 +1272,21 @@ export default function App() {
   const noun = (count) =>
     (projectsOnly ? "project" : "propert") +
     (projectsOnly ? (count === 1 ? "" : "s") : count === 1 ? "y" : "ies");
+  /** Home type chips: every result of one type, with other filters cleared. */
+  const openType = (type) => {
+    const nextMode =
+      type === "PG"
+        ? "RENT"
+        : ["Land", "Projects"].includes(type)
+          ? "BUY"
+          : mode;
+    if (nextMode !== mode) setIntent(nextMode);
+    setFilters({ ...filterDefaults, type });
+    setQuery("");
+    setNearPlace(null);
+    setAreaOnly(false);
+    navigate("results");
+  };
   const renderProject = (project) => (
     <ProjectResultCard
       key={project.id}
@@ -1609,16 +1624,7 @@ export default function App() {
                   setAreaOnly(false);
                   navigate("results");
                 }}
-                onType={(t) => {
-                  const nextMode =
-                    t === "PG" ? "RENT" : t === "Land" ? "BUY" : mode;
-                  if (nextMode !== mode) setIntent(nextMode);
-                  setFilters({ ...filterDefaults, type: t });
-                  setQuery("");
-                  setNearPlace(null);
-                  setAreaOnly(false);
-                  navigate("results");
-                }}
+                onType={openType}
               />
             ) : (
               <div className="browse-intent">
@@ -1812,6 +1818,7 @@ export default function App() {
                   onOpen={open}
                   priceUnit={priceUnit}
                   mode={mode}
+                  onProjects={() => openType("Projects")}
                   onBrowse={() => {
                     setFilters(initialFilters);
                     setQuery("");
