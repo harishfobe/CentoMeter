@@ -54,9 +54,38 @@ test("an owner sees a booked visit, accepts it, and the buyer sees the reply", a
   await page.getByRole("button", { name: /^Accepted/ }).click();
   await expect(card).toBeVisible();
 
+  // Visit done clears the card for the owner only; Undo brings it back.
+  const done = card.getByRole("button", { name: "Visit done" });
+  await done.click();
+  await expect(card).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await done.click();
+  await page.reload();
+  await page.getByRole("button", { name: /^Accepted/ }).click();
+  await expect(page.getByText("No accepted visits coming up.")).toBeVisible();
+
   await page.goto("/#saved");
   await page.getByRole("tab", { name: /Requests & visits/ }).click();
   const reply = page.locator(".request-card").first();
   await expect(reply).toContainText("Owner test villa");
   await expect(reply).toContainText("accepted");
+
+  // The × removes a card from the list, and Undo brings it back.
+  const remove = page.getByRole("button", {
+    name: "Remove Owner test villa from the list",
+  });
+  const undo = page.getByRole("button", { name: "Undo" });
+  for (const tab of [/Requests & visits/, /Contacted properties/]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(remove).toHaveCount(1);
+    await remove.click();
+    await expect(remove).toHaveCount(0);
+    await undo.click();
+    await expect(remove).toHaveCount(1);
+    await remove.click();
+    await expect(page.getByRole("tab", { name: tab })).toContainText("0");
+  }
+  await page.reload();
+  await page.getByRole("tab", { name: /Requests & visits/ }).click();
+  await expect(page.getByText("No requests yet")).toBeVisible();
 });

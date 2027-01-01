@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Check,
   CalendarDays,
   Clock3,
   Inbox,
@@ -38,7 +39,15 @@ function visitDay(value) {
       });
 }
 
-function VisitCard({ visit: v, listing, today, busy, onDecide, onOpen }) {
+function VisitCard({
+  visit: v,
+  listing,
+  today,
+  busy,
+  onDecide,
+  onDone,
+  onOpen,
+}) {
   const name = v.buyer?.name || "Buyer";
   const phone = String(v.buyer?.phone || "");
   const title = listing?.title || "Your listing";
@@ -138,6 +147,13 @@ function VisitCard({ visit: v, listing, today, busy, onDecide, onOpen }) {
           </button>
         </div>
       ) : null}
+      {onDone &&
+      (v.status === "accepted" || (gone && v.status === "requested")) ? (
+        <button type="button" className="primary vq-done" onClick={onDone}>
+          <Check size={17} aria-hidden="true" />
+          Visit done
+        </button>
+      ) : null}
       {!gone && ["accepted", "declined"].includes(v.status) ? (
         <button
           type="button"
@@ -161,6 +177,7 @@ export default function VisitRequests({
   onRefresh,
   onBack,
   onOpenListing,
+  onDone,
 }) {
   const today = todayInIndia();
   const groups = groupVisits(visits, today);
@@ -258,6 +275,7 @@ export default function VisitRequests({
           listing={listings.find((p) => String(p.id) === String(v.propertyId))}
           busy={busy.has(v.id)}
           onDecide={(status) => decide(v, status)}
+          onDone={onDone && (() => onDone(v))}
           onOpen={() => onOpenListing(v.propertyId)}
         />
       ))}

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import RemoveCard from "./components/RemoveCard";
 import PhoneInput from "./components/PhoneInput";
 import { LockKeyhole } from "lucide-react";
 import { indianMobile } from "./PropertyModel";
@@ -141,14 +142,17 @@ export function LocationRequestForm({ p, profile, onSubmit }) {
     </form>
   );
 }
-export function LocationRequests({ requests, items, onOpen }) {
+export function LocationRequests({ requests, items, onOpen, onRemove }) {
   return (
     <div className="location-requests">
       {requests.map((r) => {
         const p = items.find((p) => p.id === r.propertyId);
         return (
           <article className="request-card" key={r.id}>
-            <div>
+            <div className={onRemove ? "rq-head" : undefined}>
+              {onRemove && (
+                <RemoveCard title={p?.title} onClick={() => onRemove(r)} />
+              )}
               <strong>{p?.title || "Listing unavailable"}</strong>
               <span className={"request-status status-" + accessStatus(r)}>
                 {accessStatus(r)}

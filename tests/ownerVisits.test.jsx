@@ -118,3 +118,21 @@ it("says when requests could not be loaded and tries again", async () => {
   expect(await screen.findByText("No new visit requests.")).toBeTruthy();
   expect(onRefresh).toHaveBeenCalledTimes(2);
 });
+
+it("offers Visit done on accepted and missed visits, not on new or declined ones", () => {
+  const onDone = vi.fn();
+  const visits = [
+    visit("new"),
+    visit("yes", { status: "accepted" }),
+    visit("no", { status: "declined" }),
+    visit("late", { date: "2020-01-05" }),
+  ];
+  render(<Page visits={visits} onDone={onDone} />);
+  expect(screen.queryByRole("button", { name: "Visit done" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Accepted/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Visit done" }));
+  expect(onDone).toHaveBeenLastCalledWith(visits[1]);
+  fireEvent.click(screen.getByRole("button", { name: /^Past/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Visit done" }));
+  expect(onDone).toHaveBeenLastCalledWith(visits[3]);
+});

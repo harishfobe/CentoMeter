@@ -1,4 +1,10 @@
 import { withPlotSize } from "./lib/plotSize";
+import {
+  hideRequest,
+  requestKey,
+  shownRequests,
+  stillOpen,
+} from "./lib/hiddenRequests";
 import { groupVisits, ownerVisits } from "./lib/ownerVisits";
 import "./styles/visit-requests.css";
 import CityPicker from "./components/CityPicker";
@@ -449,6 +455,10 @@ function signedInAgentHandle(profile) {
   return agent?.handle || "";
 }
 
+const VISIT_DONE = "Visit marked as done";
+const canUndo = (message) =>
+  message === VISIT_DONE || message.startsWith("Removed from your list");
+
 export default function App() {
   const agentState = useAgentStore();
   const intentFilters = useRef({ BUY: initialFilters, RENT: initialFilters });
@@ -546,6 +556,24 @@ export default function App() {
   const [activity, setActivity] = useState(() =>
     readLocal("centometer-activity", []),
   );
+  const [hiddenRequests, setHiddenRequests] = useState(() => {
+    const keys = readLocal("centometer-hidden-requests", []);
+    return Array.isArray(keys) ? keys : [];
+  });
+  useEffect(() => {
+    writeLocal("centometer-hidden-requests", hiddenRequests);
+  }, [hiddenRequests]);
+  // Visits this owner marked as done, kept apart from the buyer's own list.
+  const [doneVisits, setDoneVisits] = useState(() => {
+    const ids = readLocal("centometer-done-visits", []);
+    return Array.isArray(ids) ? ids : [];
+  });
+  useEffect(() => {
+    writeLocal("centometer-done-visits", doneVisits);
+  }, [doneVisits]);
+  // Puts the card removed last back; shown as Undo in the message.
+  const undoRemove = useRef(null);
+  const [removals, setRemovals] = useState(0);
   const [activityTab, setActivityTab] = useState("saved");
   const [editing, setEditing] = useState(null);
   const listingRef = useRef(null);
@@ -728,11 +756,12 @@ export default function App() {
     if (toast) {
       const t = setTimeout(
         () => setToast(""),
-        toast === "Added to saved properties" ? 6500 : 3200,
+        toast === "Added to saved properties" || canUndo(toast) ? 6500 : 3200,
       );
       return () => clearTimeout(t);
     }
-  }, [toast]);
+    // removals: removing another card repeats the message, so restart its time.
+  }, [toast, removals]);
   useEffect(() => {
     writeLocal("centometer-searches", savedSearches);
   }, [savedSearches]);
@@ -899,15 +928,56 @@ export default function App() {
     // catalog.version: re-read the live catalog after Supabase reloads it.
     [drafts, profile.name, agentState.overrides, catalog.version],
   );
-  const requestCount =
-    locationRequests.length +
-    agentState.visits.filter((v) => v.viewerId === viewerId).length;
+  const requestCount = shownRequests(
+    [
+      ...locationRequests,
+      ...agentState.visits.filter((v) => v.viewerId === viewerId),
+    ],
+    hiddenRequests,
+  ).length;
+  const sayRemoved = (item, undo, message) => {
+    undoRemove.current = undo;
+    setRemovals((n) => n + 1);
+    setToast(
+      message ||
+        (stillOpen(item)
+          ? "Removed from your list. It isn’t cancelled."
+          : "Removed from your list"),
+    );
+  };
+  const finishVisit = (v) => {
+    setDoneVisits((ids) =>
+      [v.id, ...ids.filter((id) => id !== v.id)].slice(0, 500),
+    );
+    sayRemoved(
+      v,
+      () => setDoneVisits((ids) => ids.filter((id) => id !== v.id)),
+      VISIT_DONE,
+    );
+  };
+  const removeRequest = (r) => {
+    setHiddenRequests((keys) => hideRequest(keys, r));
+    sayRemoved(r, () =>
+      setHiddenRequests((keys) => keys.filter((key) => key !== requestKey(r))),
+    );
+  };
+  const removeContacted = (entry) => {
+    const at = activity.findIndex((x) => x.id === entry.id);
+    setActivity((all) => all.filter((x) => x.id !== entry.id));
+    sayRemoved(entry, () =>
+      setActivity((all) =>
+        all.some((x) => x.id === entry.id)
+          ? all
+          : [...all.slice(0, at), entry, ...all.slice(at)],
+      ),
+    );
+  };
   const receivedVisits = signedIn
     ? ownerVisits(agentState.visits, {
         ownerId: viewerId,
         listingIds: drafts.map((d) => d.id),
         isAgent: accountRole === "agent",
-      })
+      }).filter((v) => !doneVisits.includes(v.id))
     : [];
   const newVisits = groupVisits(receivedVisits).new.length;
   // Saved ids whose listing still exists, so counts match the cards shown.
@@ -1159,6 +1229,8 @@ export default function App() {
       setNotes({});
       setCollections({});
       setActivity([]);
+      setHiddenRequests([]);
+      setDoneVisits([]);
       setLocationRequests([]);
       setDrafts([]);
       setProfile(emptyProfile);
@@ -2746,11 +2818,17 @@ export default function App() {
                   <AgentRequests
                     onNavigate={navigate}
                     items={[...allProperties, ...projects.map(projectListing)]}
+                    hidden={hiddenRequests}
+                    onRemove={removeRequest}
                   />
                   <LocationRequests
-                    requests={legacyLocationRequests.filter(
-                      (r) => r.viewerId === viewerId,
+                    requests={shownRequests(
+                      legacyLocationRequests.filter(
+                        (r) => r.viewerId === viewerId,
+                      ),
+                      hiddenRequests,
                     )}
+                    onRemove={removeRequest}
                     items={allProperties}
                     onOpen={open}
                   />
@@ -2769,6 +2847,7 @@ export default function App() {
                 contactedProperties.length > 0 && (
                   <Visits
                     items={contactedProperties.map(({ entry }) => entry)}
+                    onRemove={removeContacted}
                     onChange={(items) =>
                       setActivity((all) =>
                         all.map(
@@ -2843,6 +2922,7 @@ export default function App() {
               ...projects.filter((p) => p.mine).map(projectListing),
             ]}
             onRefresh={backendEnabled ? backend.refreshLeads : undefined}
+            onDone={finishVisit}
             onBack={() => goBack("profile")}
             onOpenListing={(id) =>
               open(
@@ -3170,6 +3250,17 @@ export default function App() {
               }}
             >
               Add note / list
+            </button>
+          )}
+          {canUndo(toast) && (
+            <button
+              onClick={() => {
+                undoRemove.current?.();
+                undoRemove.current = null;
+                setToast("");
+              }}
+            >
+              Undo
             </button>
           )}
         </LeaveBox>

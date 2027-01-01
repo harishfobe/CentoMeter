@@ -1,3 +1,5 @@
+import RemoveCard from "../RemoveCard";
+import { shownRequests } from "../../lib/hiddenRequests";
 import WhatsAppLink from "../WhatsAppLink";
 import { mergeListings } from "../../lib/agents";
 import useExpiryTick from "../../lib/useExpiryTick";
@@ -5,32 +7,40 @@ import React from "react";
 import { agents, listings } from "../../lib/agents";
 import { useAgentStore, viewerId, canRequest } from "../../lib/agentStore";
 import { accessStatus } from "../../lib/locationAccess";
-export function AgentRequests({ onNavigate, items = [] }) {
+export function AgentRequests({
+  onNavigate,
+  items = [],
+  hidden = [],
+  onRemove,
+}) {
   const s = useAgentStore();
   useExpiryTick(s.requests.filter((r) => r.viewerId === viewerId));
   return (
     <>
-      {s.visits
+      {shownRequests(s.visits, hidden)
         .filter((v) => v.viewerId === viewerId)
-        .map((v) => (
-          <article className="request-card" key={v.id}>
-            <h2>
-              Site visit ·{" "}
-              {
-                (
-                  mergeListings(listings, s.customListings || []).find(
-                    (p) => p.id === v.propertyId,
-                  ) ||
-                  // Owner listings are not in the agents' list.
-                  items.find((p) => String(p.id) === String(v.propertyId))
-                )?.title
-              }
-            </h2>
-            <p>{[v.date, v.slot].filter(Boolean).join(" · ")}</p>
-            <p role="status">{v.status}</p>
-          </article>
-        ))}
-      {s.requests
+        .map((v) => {
+          const title = (
+            mergeListings(listings, s.customListings || []).find(
+              (p) => p.id === v.propertyId,
+            ) ||
+            // Owner listings are not in the agents' list.
+            items.find((p) => String(p.id) === String(v.propertyId))
+          )?.title;
+          return (
+            <article className="request-card" key={v.id}>
+              <div className="rq-head">
+                {onRemove && (
+                  <RemoveCard title={title} onClick={() => onRemove(v)} />
+                )}
+                <h2>Site visit · {title}</h2>
+              </div>
+              <p>{[v.date, v.slot].filter(Boolean).join(" · ")}</p>
+              <p role="status">{v.status}</p>
+            </article>
+          );
+        })}
+      {shownRequests(s.requests, hidden)
         .filter((r) => r.viewerId === viewerId)
         .map((r) => {
           const p = mergeListings(listings, s.customListings || []).find(
@@ -39,7 +49,12 @@ export function AgentRequests({ onNavigate, items = [] }) {
           const status = accessStatus(r);
           return (
             <article className="request-card" key={r.id}>
-              <h2>{p?.title}</h2>
+              <div className="rq-head">
+                {onRemove && (
+                  <RemoveCard title={p?.title} onClick={() => onRemove(r)} />
+                )}
+                <h2>{p?.title}</h2>
+              </div>
               <p role="status">
                 {status}
                 {status === "approved" && r.expiresAt

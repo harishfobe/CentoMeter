@@ -1,3 +1,4 @@
+import RemoveCard from "./components/RemoveCard";
 import { visitDates } from "./JourneyUX";
 import { typeLabel } from "./PropertyTypes";
 import { SLOTS } from "./components/SiteVisit";
@@ -176,14 +177,17 @@ function visitDay(value) {
         year: "numeric",
       });
 }
-export function Visits({ items, onChange, onOpen }) {
+export function Visits({ items, onChange, onOpen, onRemove }) {
   const [editing, setEditing] = useState(null);
   return (
     <div className="form-stack">
       {items.length ? (
         items.map((a) => (
           <article className="library-item visit-request" key={a.id}>
-            <div className="vr-head">
+            <div className={"vr-head" + (onRemove ? " rq-head" : "")}>
+              {onRemove && (
+                <RemoveCard title={a.title} onClick={() => onRemove(a)} />
+              )}
               <h3>{a.title}</h3>
               <span className={"vr-status is-" + a.status.toLowerCase()}>
                 {a.status}
