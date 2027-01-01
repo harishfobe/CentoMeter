@@ -78,7 +78,7 @@ test("browse, property filters, save, and Finder filters remain usable", async (
   ).toBeVisible();
   await expect(page.locator(".explore-heading")).toHaveCount(0);
   await expect(page.locator(".bottom-nav")).toHaveCount(0);
-  const areas = searchPage.getByRole("group", { name: /Areas in / });
+  const areas = searchPage.getByRole("group", { name: /Localities in / });
   await expect(areas.getByRole("checkbox", { name: "RS Puram" })).toBeVisible();
   const searchBox = searchPage.getByRole("combobox", {
     name: "Search by locality, landmark or project",
@@ -411,7 +411,7 @@ test("picking several areas searches homes in any of them", async ({
   await page.goto("/#home");
   await page.getByRole("button", { name: "Open search" }).click();
   const searchPage = page.getByRole("region", { name: /Refine search in / });
-  const areas = searchPage.getByRole("group", { name: /Areas in / });
+  const areas = searchPage.getByRole("group", { name: /Localities in / });
   await areas.getByRole("checkbox", { name: "RS Puram" }).click();
   await areas.getByRole("checkbox", { name: "Peelamedu" }).click();
   await searchPage.getByRole("button", { name: /^Show .*propert/i }).click();

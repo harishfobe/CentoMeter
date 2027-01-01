@@ -52,7 +52,7 @@ import { useProjects } from "./lib/projectStore";
 import { projectListing } from "./data/projects";
 const MAX_AREAS = 5;
 const RADII = [
-  [0, "Exact area"],
+  [0, "Exact locality"],
   [2, "+2 km"],
   [5, "+5 km"],
   [10, "+10 km"],
@@ -312,7 +312,7 @@ export default function SearchDiscovery({
       return true;
     }
     if (areas.length >= MAX_AREAS) {
-      setNotice(`You can pick up to ${MAX_AREAS} areas.`);
+      setNotice(`You can pick up to ${MAX_AREAS} localities.`);
       return false;
     }
     setNotice(`${name} added.`);
@@ -374,7 +374,7 @@ export default function SearchDiscovery({
         setLocating(false);
         if (!place.label) {
           setLocated(false);
-          setNotice("No listed area near this location.");
+          setNotice("No listed locality near this location.");
           return;
         }
         if (place.city && place.city !== city) onCityChange?.(place.city);
@@ -725,9 +725,9 @@ export default function SearchDiscovery({
               enterKeyHint="search"
               placeholder={
                 areas.length >= MAX_AREAS
-                  ? `Max ${MAX_AREAS} areas`
+                  ? `Max ${MAX_AREAS} localities`
                   : areas.length
-                    ? "Add another area"
+                    ? "Add another locality"
                     : `Try “Villa${areaList[0] ? ` in ${areaList[0].name}` : ""} under ₹3Cr”`
               }
               value={text}
@@ -767,7 +767,7 @@ export default function SearchDiscovery({
         {areas.length > 0 && (
           <div className="sp-hint">
             <span>
-              {areas.length} of {MAX_AREAS} areas · homes in any of them
+              {areas.length} of {MAX_AREAS} localities · homes in any of them
             </span>
             <button type="button" onClick={() => setAreas([], 0)}>
               Clear
@@ -808,7 +808,7 @@ export default function SearchDiscovery({
           )}
           {suggestions.areas.length > 0 && (
             <div className="sp-sgroup">
-              <h3>Areas</h3>
+              <h3>Localities</h3>
               {suggestions.areas.map((a) => {
                 const on = areas.includes(a.name);
                 return (
@@ -912,7 +912,7 @@ export default function SearchDiscovery({
             !suggestions.landmarks.length &&
             !suggestions.projects.length && (
               <p className="sp-empty">
-                No matching places in {city}. Try an area name.
+                No matching places in {city}. Try a locality name.
               </p>
             )}
         </div>
@@ -944,16 +944,16 @@ export default function SearchDiscovery({
               <p className="sp-note">
                 {extraAreas.length
                   ? "Also includes " + extraAreas.join(", ")
-                  : `No other areas within ${radius} km`}
+                  : `No other localities within ${radius} km`}
               </p>
             )}
             {areas.length < MAX_AREAS && nearChoices.length > 0 && (
               <>
-                <p className="sp-label">Nearby areas to add</p>
+                <p className="sp-label">Nearby localities to add</p>
                 <div
                   className="sp-scroll"
                   role="group"
-                  aria-label="Nearby areas to add"
+                  aria-label="Nearby localities to add"
                 >
                   {nearChoices.map((a) => (
                     <button
@@ -1003,11 +1003,11 @@ export default function SearchDiscovery({
         )}
 
         <section className="sp-sec" hidden={!areaList.length}>
-          <h2>Areas in {city}</h2>
+          <h2>Localities in {city}</h2>
           <div
             className="sp-areas"
             role="group"
-            aria-label={`Areas in ${city}`}
+            aria-label={`Localities in ${city}`}
           >
             {areaList.map((a) => {
               const on = areas.includes(a.name);
@@ -1199,7 +1199,7 @@ export default function SearchDiscovery({
           <div className="sp-sh">
             <h2>
               {areas.length
-                ? "In your areas"
+                ? "In your localities"
                 : projectsOnly
                   ? "Suggested projects"
                   : "Suggested properties"}
