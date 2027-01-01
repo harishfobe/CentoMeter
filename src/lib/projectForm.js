@@ -1,5 +1,48 @@
 import { cityForLocation, indianMobile } from "../PropertyModel";
 
+const HOME_AMENITIES = {
+  "Sports and fitness": [
+    "Gym",
+    "Pool",
+    "Kids pool",
+    "Jogging track",
+    "Cycling track",
+    "Yoga deck",
+    "Indoor games",
+    "Badminton court",
+    "Basketball court",
+    "Tennis court",
+  ],
+  "Family and community": [
+    "Clubhouse",
+    "Park",
+    "Kids play area",
+    "Party hall",
+    "Amphitheatre",
+    "Library",
+    "Co-working space",
+    "Senior citizen area",
+    "Pet park",
+    "Temple",
+  ],
+  "Safety and services": [
+    "Security",
+    "CCTV",
+    "Power backup",
+    "Fire safety",
+    "Visitor parking",
+    "EV charging",
+    "Piped gas",
+    "Rainwater harvesting",
+    "Solar lighting",
+    "Sewage treatment",
+  ],
+};
+const withServices = (...extra) => ({
+  ...HOME_AMENITIES,
+  "Safety and services": [...extra, ...HOME_AMENITIES["Safety and services"]],
+});
+
 /** What each kind of project asks for; the project page shows the same. */
 export const PROJECT_FORMS = {
   apartment: {
@@ -8,8 +51,8 @@ export const PROJECT_FORMS = {
     units: "flats",
     statuses: ["New launch", "Under construction", "Ready to move"],
     approvals: ["RERA"],
-    facts: ["Towers", "Open space", "Car parking", "Water"],
-    amenities: ["Clubhouse", "Pool", "Lift", "Power backup", "Security"],
+    facts: ["Car parking"],
+    amenities: withServices("Lift", "Intercom"),
   },
   villa: {
     label: "Villa",
@@ -17,8 +60,8 @@ export const PROJECT_FORMS = {
     units: "villas",
     statuses: ["New launch", "Under construction", "Ready to move"],
     approvals: ["RERA"],
-    facts: ["Floors", "Road width", "Car parking", "Water"],
-    amenities: ["Gated entry", "Park", "Clubhouse", "Wide roads", "Security"],
+    facts: ["Floors", "Balcony", "Road width", "Car parking", "Water"],
+    amenities: withServices("Gated entry", "Wide roads", "Street lights"),
   },
   land: {
     label: "Plot",
@@ -27,7 +70,30 @@ export const PROJECT_FORMS = {
     statuses: ["New launch", "Plots open"],
     approvals: ["DTCP", "RERA"],
     facts: ["Road width", "Water"],
-    amenities: ["Tar roads", "Street lights", "Water line", "Park"],
+    amenities: {
+      "Roads and utilities": [
+        "Tar roads",
+        "Street lights",
+        "Water line",
+        "Electricity line",
+        "Drainage",
+        "Underground cabling",
+        "Overhead tank",
+        "Rainwater harvesting",
+      ],
+      "Safety and community": [
+        "Gated entry",
+        "Compound wall",
+        "Security",
+        "CCTV",
+        "Park",
+        "Kids play area",
+        "Clubhouse",
+        "Jogging track",
+        "Avenue trees",
+        "Temple",
+      ],
+    },
   },
 };
 
@@ -40,6 +106,25 @@ export const chosenSizes = ({ image, sizes }) =>
   image === "land"
     ? sizes.filter((s) => s.bhk === PLOT)
     : sizes.filter((s) => s.on && s.bhk !== PLOT);
+
+export const MAX_OWN_AMENITIES = 10;
+export const amenityList = (image) =>
+  Object.values(PROJECT_FORMS[image].amenities).flat();
+/** Amenities the builder typed in. */
+export const ownAmenities = ({ image, amenities }) =>
+  amenities.filter((a) => !amenityList(image).includes(a));
+
+/** Adds a typed amenity; a known or repeated one is not added twice. */
+export function addAmenity(data, text) {
+  const name = text.trim().replace(/\s+/g, " ");
+  if (!name) return data.amenities;
+  const same = (a) => a.toLowerCase() === name.toLowerCase();
+  if (data.amenities.some(same)) return data.amenities;
+  const known = amenityList(data.image).find(same);
+  if (!known && ownAmenities(data).length >= MAX_OWN_AMENITIES)
+    return data.amenities;
+  return [...data.amenities, known || name[0].toUpperCase() + name.slice(1)];
+}
 
 /** Turns the form into the record the project page reads. */
 export function buildProject(data, id = `prj-my-${Date.now()}`) {
@@ -73,7 +158,10 @@ export function buildProject(data, id = `prj-my-${Date.now()}`) {
     facts: form.facts
       .map((label) => [label, (data.facts[label] || "").trim()])
       .filter(([, value]) => value),
-    amenities: form.amenities.filter((a) => data.amenities.includes(a)),
+    amenities: [
+      ...amenityList(data.image).filter((a) => data.amenities.includes(a)),
+      ...ownAmenities(data),
+    ],
     about: data.about.trim(),
     photos: data.photos,
     phone: indianMobile(data.phone),

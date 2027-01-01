@@ -27,12 +27,15 @@ import { cityForLocation } from "../PropertyModel";
 import { useStepMotion } from "../lib/appMotion";
 import {
   MAX_PROJECT_PHOTOS,
+  MAX_OWN_AMENITIES,
   PROJECT_FORMS,
   PROJECT_STEPS,
+  addAmenity,
   BHKS,
   blankProject,
   buildProject,
   chosenSizes,
+  ownAmenities,
   stepErrors,
 } from "../lib/projectForm";
 import {
@@ -84,6 +87,7 @@ export default function ProjectPostForm({
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [typed, setTyped] = useState("");
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState("");
   const [draftNote, setDraftNote] = useState(draft ? "all" : "");
@@ -125,7 +129,14 @@ export default function ProjectPostForm({
     setErrors((e) => ({ ...e, [`${key}-${bhk}`]: "" }));
   };
 
+  const addTyped = () => {
+    if (!typed.trim()) return;
+    set("amenities", addAmenity(data, typed));
+    setTyped("");
+  };
   const move = (next) => {
+    // A typed amenity counts even when Add was not tapped.
+    addTyped();
     setStep(next);
     setErrors({});
     setNotice("");
@@ -334,6 +345,7 @@ export default function ProjectPostForm({
     </section>
   );
 
+  const own = ownAmenities(data);
   const [month = "", year = ""] = data.possession.split(" ");
   const thisYear = new Date().getFullYear();
   const project = step === LAST ? buildProject(data, "prj-preview") : null;
@@ -632,12 +644,69 @@ export default function ProjectPostForm({
                   </section>
                   <section className="pj-box">
                     <h2>Amenities</h2>
-                    {chips(
-                      "Amenities",
-                      form.amenities,
-                      (v) => data.amenities.includes(v),
-                      (v) => toggle("amenities", v),
-                    )}
+                    <p className="pj-note-text">
+                      {data.amenities.length
+                        ? `${data.amenities.length} selected`
+                        : "Tap everything the project has."}
+                    </p>
+                    {Object.entries(form.amenities).map(([title, names]) => (
+                      <div className="pj-group" key={title}>
+                        <h3>{title}</h3>
+                        {chips(
+                          title,
+                          names,
+                          (v) => data.amenities.includes(v),
+                          (v) => toggle("amenities", v),
+                        )}
+                      </div>
+                    ))}
+                    <div className="pj-group">
+                      <h3>Add your own</h3>
+                      {own.length > 0 && (
+                        <div className="options">
+                          {own.map((name) => (
+                            <button
+                              type="button"
+                              key={name}
+                              className="chip selected pj-own"
+                              aria-label={`Remove ${name}`}
+                              onClick={() => toggle("amenities", name)}
+                            >
+                              {name}
+                              <X size={14} aria-hidden="true" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {own.length < MAX_OWN_AMENITIES ? (
+                        <div className="pj-type">
+                          <input
+                            aria-label="Add an amenity"
+                            placeholder="e.g. Mini theatre"
+                            maxLength={30}
+                            value={typed}
+                            onChange={(e) => setTyped(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key !== "Enter") return;
+                              e.preventDefault();
+                              addTyped();
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="secondary"
+                            disabled={!typed.trim()}
+                            onClick={addTyped}
+                          >
+                            Add
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="pj-note-text">
+                          You can add up to {MAX_OWN_AMENITIES}.
+                        </p>
+                      )}
+                    </div>
                   </section>
                   <section className="pj-box">
                     <h2>More details</h2>

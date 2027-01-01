@@ -1076,3 +1076,33 @@
   font-size: 12px;
   font-weight: 500;
 }
+.project-post .pj-group {
+  margin-top: 16px;
+}
+.project-post .pj-group h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.project-post .pj-own {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.project-post .pj-own svg {
+  color: inherit;
+}
+.project-post .pj-type {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.project-post .pj-type input {
+  flex: 1;
+}
+.project-post .pj-pair > .field:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}

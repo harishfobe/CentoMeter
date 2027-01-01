@@ -3,7 +3,7 @@ import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import ProjectPage from "../src/components/ProjectPage";
-import { buildProject, stepErrors } from "../src/lib/projectForm";
+import { addAmenity, buildProject, stepErrors } from "../src/lib/projectForm";
 import {
   clearProjectDraft,
   readProjectDraft,
@@ -119,4 +119,19 @@ it("asks for at least one BHK, and gives plots one area range", () => {
   expect(buildProject(plots).options).toEqual([
     { label: "Plot", area: 1200, areaMax: 2400, price: 3000000 },
   ]);
+});
+it("adds typed amenities once and lists them last", () => {
+  let amenities = addAmenity(form, "  mini   theatre ");
+  expect(amenities).toEqual(["Park", "Mini theatre"]);
+  amenities = addAmenity({ ...form, amenities }, "MINI THEATRE");
+  amenities = addAmenity({ ...form, amenities }, "gym");
+  expect(amenities).toEqual(["Park", "Mini theatre", "Gym"]);
+  expect(buildProject({ ...form, amenities }).amenities).toEqual([
+    "Gym",
+    "Park",
+    "Mini theatre",
+  ]);
+  for (let i = 0; i < 12; i++)
+    amenities = addAmenity({ ...form, amenities }, `Extra ${i}`);
+  expect(amenities).toHaveLength(12);
 });

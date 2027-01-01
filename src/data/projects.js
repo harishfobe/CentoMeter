@@ -22,12 +22,7 @@ const kinds = [
     amenities: ["Clubhouse", "Pool", "Lift", "Power backup", "Security"],
     about:
       "A mid-rise apartment community with open courtyards, covered parking and shared spaces for families.",
-    facts: [
-      ["Towers", "3 towers, 10 floors"],
-      ["Open space", "60%"],
-      ["Car parking", "Covered"],
-      ["Water", "Borewell and corporation"],
-    ],
+    facts: [["Car parking", "Covered"]],
   },
   {
     kind: "Gated community",
@@ -46,6 +41,7 @@ const kinds = [
       "Independent villas inside one compound, with a shared park, clubhouse and a single guarded entry.",
     facts: [
       ["Floors", "Ground + 1"],
+      ["Balcony", "2 per villa"],
       ["Road width", "30 ft"],
       ["Car parking", "2 per villa"],
       ["Water", "Borewell and corporation"],
