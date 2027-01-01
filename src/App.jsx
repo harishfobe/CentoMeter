@@ -1261,9 +1261,13 @@ export default function App() {
     filters,
   });
   const projectsOnly = filters.type === "Projects";
-  const projectPins = useMemo(
-    () => (projectsOnly ? foundProjects.map(projectListing) : null),
-    [projectsOnly, foundProjects.map((p) => p.id).join()],
+  // The map shows projects beside the properties, in the results page's order.
+  const mapItems = useMemo(
+    () =>
+      mixProjects(filtered, foundProjects).map(
+        ({ item, project }) => item || projectListing(project),
+      ),
+    [filtered, foundProjects.map((p) => p.id).join()],
   );
   const noun = (count) =>
     (projectsOnly ? "project" : "propert") +
@@ -1525,7 +1529,7 @@ export default function App() {
             onFiltersChange={(next) => {
               setFilters(next);
             }}
-            items={projectPins ?? filtered}
+            items={mapItems}
             requests={locationRequests}
             saved={[...saved, ...savedProjects]}
             onSave={save}
@@ -1538,7 +1542,10 @@ export default function App() {
                 !entry.bounds &&
                 searchKey(entry) === searchKey({ city, mode, query, filters }),
             )}
-            savedHomes={allProperties.filter((p) => saved.includes(p.id))}
+            savedHomes={[
+              ...allProperties.filter((p) => saved.includes(p.id)),
+              ...savedProjectList.map(projectListing),
+            ]}
             onSaveSearch={saveCurrentSearch}
             viewport={mapViewport.current}
             onViewport={(v) => {
@@ -1998,6 +2005,8 @@ export default function App() {
           <ProjectPage
             key={project.id}
             project={project}
+            saved={savedProjects}
+            onSave={save}
             onRemove={() => {
               removeProject(project.id);
               setSavedProjects((ids) => ids.filter((x) => x !== project.id));

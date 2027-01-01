@@ -18,7 +18,7 @@ import PostPhotos from "./PostPhotos";
 import VillaIcon from "./VillaIcon";
 import LoadingSkeleton from "./LoadingSkeleton";
 import ProjectResultCard from "./ProjectResultCard";
-import { projectPrice, sqftText } from "./ProjectCard";
+import { priceRange, sqftText } from "./ProjectCard";
 import { areaText } from "../data/projects";
 import useOverlayBack from "../OverlayHistory";
 import { compressPhotos } from "../JourneyUX";
@@ -60,7 +60,7 @@ const TITLES = [
 ];
 const INTROS = [
   "One listing covers the whole project.",
-  "Enter the smallest and largest area you sell, and the starting price.",
+  "Enter the smallest and largest area you sell, and their prices.",
   "Add what you know. Everything here can stay blank.",
   `Add 1–${MAX_PROJECT_PHOTOS} clear photos. The first photo becomes the cover.`,
   "Place the pin where the project is, then enter the locality.",
@@ -295,7 +295,7 @@ export default function ProjectPostForm({
         type="number"
         inputMode="numeric"
         aria-label={plot ? label : `${s.bhk} BHK ${label}`}
-        value={s[key]}
+        value={s[key] ?? ""}
         onChange={(e) => setSize(s.bhk, key, e.target.value)}
         {...invalid(`${key}-${s.bhk}`)}
         {...props}
@@ -594,14 +594,30 @@ export default function ProjectPostForm({
                             placeholder: "1800",
                           })}
                         </div>
-                        {sizeField(s, "price", "Starting price (₹)", {
-                          placeholder: "6000000",
-                        })}
+                        <div className="pj-pair">
+                          {sizeField(s, "price", "Min price (₹)", {
+                            placeholder: "6000000",
+                          })}
+                          {sizeField(s, "priceMax", "Max price (₹)", {
+                            placeholder: "Optional",
+                          })}
+                        </div>
                         {min >= 100 && price >= 100000 && (
                           <p className="pj-sum">
-                            <b>{projectPrice(price)} onwards</b>
+                            <b>
+                              {priceRange({
+                                options: [
+                                  {
+                                    price,
+                                    priceMax: Number(s.priceMax),
+                                    area: min,
+                                    areaMax: Number(s.max),
+                                  },
+                                ],
+                              })}
+                            </b>
                             <span>
-                              ₹{sqftText(Math.round(price / min))}/sq ft
+                              from ₹{sqftText(Math.round(price / min))}/sq ft
                             </span>
                           </p>
                         )}
@@ -832,7 +848,7 @@ export default function ProjectPostForm({
                   {summary("Sizes", 1, Ruler, [
                     ...project.options.map((o) => [
                       o.label,
-                      `${areaText({ options: [o] })} sq ft · ${projectPrice(o.price)}`,
+                      `${areaText({ options: [o] })} sq ft · ${priceRange({ options: [o] })}`,
                     ]),
                     ["Total", project.units],
                     ["Land", project.land],

@@ -152,6 +152,7 @@ export const projectListing = (project) =>
     lat: project.point[0],
     lng: project.point[1],
     line: `Project · ${areaText(project)} sq ft`,
+    postedAt: project.postedAt,
     contactName: project.builder,
     seller: "Builder",
     listedBy: "Builder",

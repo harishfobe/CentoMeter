@@ -8,13 +8,14 @@ import { areaText, projectPhotos } from "../data/projects";
 export const projectPrice = (price) => bigPrice({ price, mode: "BUY" });
 export const sqftText = (n) => n.toLocaleString("en-IN");
 
-/** Lowest to highest price across the sizes of the project. */
-export const priceRange = (project) => {
-  const prices = project.options.map((o) => o.price);
-  const low = projectPrice(Math.min(...prices));
-  // A size with an area range has only its starting price.
-  if (project.options.some((o) => o.areaMax > o.area)) return `${low} onwards`;
-  const high = projectPrice(Math.max(...prices));
+/** Lowest to highest price, or "onwards" when a top price is not given. */
+export const priceRange = ({ options }) => {
+  const low = projectPrice(Math.min(...options.map((o) => o.price)));
+  if (options.some((o) => o.areaMax > o.area && !o.priceMax))
+    return `${low} onwards`;
+  const high = projectPrice(
+    Math.max(...options.map((o) => o.priceMax || o.price)),
+  );
   return low === high ? low : `${low} – ${high}`;
 };
 

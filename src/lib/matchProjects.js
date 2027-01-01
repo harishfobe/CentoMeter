@@ -56,7 +56,7 @@ export function matchProjects(
       // One size has to satisfy price, bedrooms and area together.
       p.options.some(
         (o) =>
-          (!f.min || o.price >= f.min) &&
+          (!f.min || (o.priceMax || o.price) >= f.min) &&
           (!f.max || o.price <= f.max) &&
           (f.beds === "Any" ||
             String(f.beds)

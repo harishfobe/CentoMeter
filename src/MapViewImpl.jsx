@@ -19,6 +19,9 @@ import { pinPrice, plotBoundary, plotStyle } from "./PlotUI";
 import { mobileQuery, bindMapInteractions } from "./MapInteractions";
 import "leaflet.markercluster";
 import { reducedMotion } from "./lib/agentMotion";
+// lucide "building", so a whole project reads differently from one home.
+const PROJECT_ICON =
+  '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M8 10h.01M16 10h.01"/></svg>';
 const NO_ITEMS = Object.freeze([]),
   NO_HOTSPOTS = Object.freeze([]);
 
@@ -241,8 +244,9 @@ export default function MapView({
           });
         }
       }
-      const label =
-        p.type === "Land" && p.mode === "BUY"
+      const label = p.isProject
+        ? shortMoney(p.price).replace(/\s/g, "") + "+"
+        : p.type === "Land" && p.mode === "BUY"
           ? shortMoney(landPrice(p, priceUnit).amount).replace(/\s/g, "") +
             { total: "", sqft: "/sqft" }[priceUnit]
           : pinPrice(p, shortMoney);
@@ -260,14 +264,18 @@ export default function MapView({
         icon: L.divIcon({
           className:
             (locked ? "agent-radius-marker " : "price-marker ") +
-            (p.type === "Land" ? "type-land " : "type-home ") +
+            (p.isProject
+              ? "type-project "
+              : p.type === "Land"
+                ? "type-land "
+                : "type-home ") +
             (p.id === selected ? "selected" : "") +
             (p.id !== selected && seen.includes(p.id) ? " seen" : ""),
           html: locked
             ? '<span><img alt="" src="' +
               publicAsset(agent?.avatar || "/agent-ananya.svg") +
               '"/></span>'
-            : "<span>" + label + "</span>",
+            : "<span>" + (p.isProject ? PROJECT_ICON : "") + label + "</span>",
           iconSize: [94, 38],
           iconAnchor: [47, 40],
         }),
@@ -275,11 +283,11 @@ export default function MapView({
         bubblingMouseEvents: false,
         keyboard: !staticView,
         interactive: !staticView,
-        zIndexOffset: p.id === selected ? 1000 : 0,
+        zIndexOffset: p.id === selected ? 1000 : p.isProject ? 500 : 0,
         cmProperty: p,
       }).addTo(
-        // The chosen home always shows on its own, never inside a group.
-        priceClusters && p.id === selected
+        // The chosen home and every project show on their own, never in a group.
+        p.isProject || (priceClusters && p.id === selected)
           ? markers.current
           : clusters.current || markers.current,
       );

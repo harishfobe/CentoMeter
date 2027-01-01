@@ -112,18 +112,6 @@
   background: var(--ink);
   color: #fff;
 }
-/* Project page: the shared property page look, plus its unit list */
-.pd2.pd2 .pd-head .pj-range {
-  margin: 14px 0 0;
-  color: var(--pd-ink);
-  font-size: 22px;
-  font-weight: 500;
-}
-.pd2.pd2 .pj-note {
-  margin: 24px 0 0;
-  color: var(--pd-mut);
-  font-size: 11px;
-}
 @media (max-width: 345px) {
   .pj-card {
     flex-basis: 84%;
@@ -136,26 +124,50 @@
   pointer-events: none;
 }
 
-/* Project page: one BHK at a time */
-.pd2.pd2 .pj-bhk {
+/* Project page: size cards that swipe to the screen edge */
+.pd2.pd2 .pj-sizes {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 6px;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding: 0 16px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
 }
-.pd2.pd2 .pj-bhk button {
-  min-height: 44px;
-  padding: 0 16px;
+.pd2.pd2 .pj-sizes::-webkit-scrollbar {
+  display: none;
+}
+.pd2.pd2 .pj-sizes li {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 148px;
+  padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--paper);
   color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
+  white-space: nowrap;
+  scroll-snap-align: start;
 }
-.pd2.pd2 .pj-bhk button[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #fff;
+.pd2.pd2 .pj-sizes b {
+  font-size: 15px;
+  font-weight: 500;
+}
+.pd2.pd2 .pj-sizes small {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pd2.pd2 .pj-sizes span {
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 14px;
+}
+.pd2.pd2 .pj-sizes strong {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 500;
 }

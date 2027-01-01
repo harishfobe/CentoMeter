@@ -13,8 +13,8 @@ const byId = (id) => projects.find((p) => p.id === id);
 it("shows sizes, BHK and RERA for apartments and villas", () => {
   for (const id of ["prj-coimbatore-1", "prj-coimbatore-2"]) {
     render(<ProjectPage project={byId(id)} onBack={vi.fn()} />);
-    expect(screen.getByRole("button", { name: "2 BHK" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "3 BHK" })).toBeTruthy();
+    expect(screen.getByText("2 BHK")).toBeTruthy();
+    expect(screen.getByText("3 BHK")).toBeTruthy();
     expect(screen.getByText("RERA approved")).toBeTruthy();
     expect(screen.queryByText("DTCP approved")).toBeNull();
     expect(screen.getByLabelText("EMI calculator")).toBeTruthy();
@@ -33,8 +33,9 @@ it("shows DTCP and RERA for plots and opens a similar project", () => {
     />,
   );
   expect(screen.getByText("DTCP approved")).toBeTruthy();
+  expect(screen.getByText("Listed by builder")).toBeTruthy();
   expect(screen.getByText("RERA approved")).toBeTruthy();
-  expect(screen.getByText("1,200 to 2,400 sq ft")).toBeTruthy();
+  expect(screen.getByText("1,200 – 2,400 sq ft")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Open " + other.name }));
   expect(onOpen).toHaveBeenCalledWith(other);
 });

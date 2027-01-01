@@ -99,7 +99,14 @@ export const PROJECT_FORMS = {
 
 export const BHKS = ["1", "2", "3", "4", "5"];
 const PLOT = "plot";
-const blankSize = (bhk) => ({ bhk, on: false, min: "", max: "", price: "" });
+const blankSize = (bhk) => ({
+  bhk,
+  on: false,
+  min: "",
+  max: "",
+  price: "",
+  priceMax: "",
+});
 
 /** The sizes on offer: one set for plots, one for each chosen BHK. */
 export const chosenSizes = ({ image, sizes }) =>
@@ -133,6 +140,7 @@ export function buildProject(data, id = `prj-my-${Date.now()}`) {
   return {
     id,
     mine: true,
+    postedAt: new Date().toISOString(),
     image: data.image,
     kind: form.kind,
     name: data.name.trim(),
@@ -153,6 +161,7 @@ export function buildProject(data, id = `prj-my-${Date.now()}`) {
       area: Number(s.min),
       areaMax: Number(s.max),
       price: Number(s.price),
+      ...(Number(s.priceMax) ? { priceMax: Number(s.priceMax) } : {}),
     })),
     approvals: form.approvals.filter((a) => data.approvals.includes(a)),
     facts: form.facts
@@ -219,6 +228,8 @@ export function stepErrors(data, step) {
         found[`max-${s.bhk}`] = "Must not be below the minimum.";
       if (!(Number(s.price) >= 100000))
         found[`price-${s.bhk}`] = "Enter ₹1,00,000 or more.";
+      if (s.priceMax && !(Number(s.priceMax) >= Number(s.price)))
+        found[`priceMax-${s.bhk}`] = "Must not be below the minimum.";
     }
     if (!(Number(data.units) > 0))
       found.units = `Enter the total ${PROJECT_FORMS[data.image].units}.`;

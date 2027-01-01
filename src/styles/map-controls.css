@@ -64,3 +64,9 @@
     bottom: calc(88px + env(safe-area-inset-bottom));
   }
 }
+
+/* Builder projects: a building icon beside the starting price */
+.price-marker.type-project > span > svg {
+  flex: none;
+  margin-right: 4px;
+}

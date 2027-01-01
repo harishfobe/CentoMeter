@@ -1,15 +1,28 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   ArrowUpRight,
+  BedDouble,
+  Building,
+  CalendarDays,
   CheckCircle2,
+  Heart,
+  LandPlot,
   MapPin,
   Navigation,
   Phone,
+  Scan,
+  Trash2,
 } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { ListedBy } from "./PropertyMore";
 import { contactProject } from "../lib/projectContact";
-import { areaText, projectListing, projectPhotos } from "../data/projects";
+import {
+  areaText,
+  projectListing,
+  projectPhotos,
+  projectTypes,
+} from "../data/projects";
+import { FadeSwap } from "../lib/motionUi";
 import DetailHero from "./DetailHero";
 import LoadingSkeleton from "./LoadingSkeleton";
 import NearView from "./NearView";
@@ -17,47 +30,50 @@ import MapView from "../MapView";
 import { EmiCalculator } from "../PropertyExtras";
 import { openExternal } from "../lib/externalLink";
 import { publicAsset } from "../lib/publicAsset";
-import { priceRange, projectMix, projectPrice } from "./ProjectCard";
+import { priceRange, projectMix, sqftText } from "./ProjectCard";
 import "../styles/project-card.css";
 
-/** Each BHK opens its own area range and starting price; plots have one set. */
+const perSqft = (options) =>
+  `₹${sqftText(Math.min(...options.map((o) => Math.round(o.price / o.area))))}/sq ft`;
+
+/** Everything the builder filled in, in the order the post form asks it. */
+function detailRows(project) {
+  const plot = project.image === "land";
+  const [, possession] = project.status.match(/^Possession (.+)/) || [];
+  const unit = project.units.replace(/^[\d,.]+ /, "");
+  return [
+    ["Project type", plot ? "Plot" : projectTypes[project.image]],
+    ["Builder", project.builder],
+    possession ? ["Possession", possession] : ["Status", project.status],
+    !plot && ["Configuration", projectMix(project)],
+    [`Total ${unit}`, project.units.slice(0, -unit.length - 1)],
+    ["Land area", project.land],
+    ...project.facts,
+    ...project.approvals.map((a) => [`${a} approval`, "Claimed by builder"]),
+  ].filter(Boolean);
+}
+
+/** One card for each BHK, or one for the plots: area range, then price. */
 function Sizes({ project }) {
+  const plot = project.image === "land";
   const groups = new Map();
   for (const o of project.options) {
-    const name =
-      project.image === "land" ? "Plot" : `${parseInt(o.label, 10)} BHK`;
+    const name = plot ? "Plots" : `${parseInt(o.label, 10)} BHK`;
     groups.set(name, [...(groups.get(name) || []), o]);
   }
-  const names = [...groups.keys()].sort();
-  const [picked, setPicked] = useState(names[0]);
-  const options = groups.get(picked) || project.options;
   return (
     <>
       <h2>Sizes and prices</h2>
-      {project.image !== "land" && (
-        <div className="pj-bhk" role="group" aria-label="Choose a BHK">
-          {names.map((name) => (
-            <button
-              type="button"
-              key={name}
-              aria-pressed={name === picked}
-              onClick={() => setPicked(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-      <dl className="land-details-list">
-        <div>
-          <dt>{project.image === "land" ? "Plot area" : "Built-up area"}</dt>
-          <dd>{areaText({ options }, " to ")} sq ft</dd>
-        </div>
-        <div>
-          <dt>Starting price</dt>
-          <dd>{projectPrice(Math.min(...options.map((o) => o.price)))}</dd>
-        </div>
-      </dl>
+      <ul className="pj-sizes" aria-label="Sizes and prices">
+        {[...groups].sort().map(([name, options]) => (
+          <li key={name}>
+            <b>{name}</b>
+            <small>{plot ? "Plot area" : "Built-up area"}</small>
+            <span>{areaText({ options }, " – ")} sq ft</span>
+            <strong>{priceRange({ options })}</strong>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
@@ -107,7 +123,7 @@ function ContactBar({ project }) {
   );
 }
 
-function SimilarProjects({ items, onOpen }) {
+function SimilarProjects({ items, saved, onSave, onOpen }) {
   if (!items.length) return null;
   return (
     <section
@@ -143,6 +159,23 @@ function SimilarProjects({ items, onOpen }) {
                 </span>
               </span>
             </button>
+            <button
+              type="button"
+              className="sc-heart save-button heart-btn"
+              aria-label={(saved.includes(p.id) ? "Unsave " : "Save ") + p.name}
+              aria-pressed={saved.includes(p.id)}
+              onClick={() => onSave(p.id)}
+            >
+              <FadeSwap
+                className="save-heart"
+                swapKey={saved.includes(p.id) ? "on" : "off"}
+              >
+                <Heart
+                  size={18}
+                  fill={saved.includes(p.id) ? "currentColor" : "none"}
+                />
+              </FadeSwap>
+            </button>
           </article>
         ))}
       </div>
@@ -154,6 +187,8 @@ function SimilarProjects({ items, onOpen }) {
 export default function ProjectPage({
   project,
   similar = [],
+  saved = [],
+  onSave,
   onOpen,
   onBack,
   onShare,
@@ -163,28 +198,47 @@ export default function ProjectPage({
   // The same pin the property map draws, at the project's starting price.
   const start = projectListing(project);
   const [lat, lng] = project.point;
+  const plot = project.image === "land";
+  const keyFacts = [
+    [Scan, `${areaText(project)} sq ft`],
+    !plot && [BedDouble, projectMix(project)],
+    [plot ? LandPlot : Building, project.units],
+    [CalendarDays, project.status],
+  ].filter(Boolean);
   return (
     <section className="page detail-page pd2 pj-page">
       <DetailHero
         photos={projectPhotos(project).map(publicAsset)}
         title={project.name}
         onBack={onBack}
+        saved={saved.includes(project.id)}
+        onSave={() => onSave(project.id)}
         onShare={onShare}
       />
       <div className="detail-columns">
         <div className="pd-main">
           <header className="pd-head">
-            <p className="detail-eyebrow">{project.kind}</p>
+            <p className="detail-eyebrow">{project.kind} · For sale</p>
             <h1>{project.name}</h1>
             <p className="muted location-line">
               <MapPin size={15} aria-hidden="true" />
               {project.locality}, {project.city}
             </p>
-            <p className="pj-range">{priceRange(project)}</p>
+            <div className="pd-price">
+              <div className="pd-price-top">
+                <strong>{priceRange(project)}</strong>
+              </div>
+              <p className="pd-rates">
+                <span>from {perSqft(project.options)}</span>
+              </p>
+            </div>
             <ul className="pd-chips" aria-label="Key details">
-              <li>{project.status}</li>
-              <li>{project.units}</li>
-              <li>{project.land}</li>
+              {keyFacts.map(([Icon, text]) => (
+                <li key={text}>
+                  <Icon size={15} aria-hidden="true" />
+                  {text}
+                </li>
+              ))}
             </ul>
             <div
               className="land-approval-banner"
@@ -203,7 +257,17 @@ export default function ProjectPage({
             </div>
           </header>
 
-          <Sizes key={project.id} project={project} />
+          <Sizes project={project} />
+
+          <h2>Project details</h2>
+          <dl className="land-details-list">
+            {detailRows(project).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
 
           {project.about && (
             <>
@@ -211,18 +275,6 @@ export default function ProjectPage({
               <p className="description">{project.about}</p>
             </>
           )}
-
-          <h2>Project details</h2>
-          <dl className="land-details-list">
-            {[["Builder", project.builder], ...project.facts].map(
-              ([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ),
-            )}
-          </dl>
 
           {project.amenities.length > 0 && (
             <>
@@ -280,23 +332,29 @@ export default function ProjectPage({
             <ArrowUpRight size={18} aria-hidden="true" />
           </a>
 
-          <EmiCalculator p={start} />
-
-          {project.mine ? (
-            <div className="pj-note">
-              Saved on this device. Other people cannot see it yet.
+          <div className="pd-report">
+            <small>
+              {project.mine
+                ? "Saved on this device. Other people cannot see it yet."
+                : "Sample project"}
+            </small>
+            {project.mine && (
               <button type="button" className="text-button" onClick={onRemove}>
-                Remove this project
+                <Trash2 size={14} aria-hidden="true" />
+                Remove project
               </button>
-            </div>
-          ) : (
-            <p className="pj-note">
-              Sample project. The details are for illustration only.
-            </p>
-          )}
+            )}
+          </div>
+
+          <EmiCalculator p={start} />
         </div>
       </div>
-      <SimilarProjects items={similar} onOpen={onOpen} />
+      <SimilarProjects
+        items={similar}
+        saved={saved}
+        onSave={onSave}
+        onOpen={onOpen}
+      />
       <ContactBar project={project} />
     </section>
   );

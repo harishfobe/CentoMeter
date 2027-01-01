@@ -48,7 +48,7 @@ export function ListedBy({ p, agent, onAgent }) {
         </span>
       </button>
     );
-  const role = posterRole(p);
+  const role = p.isProject ? "Builder" : posterRole(p);
   const name =
     p.contactName && !/^property owner$/i.test(p.contactName)
       ? p.contactName
