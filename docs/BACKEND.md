@@ -24,8 +24,11 @@ filename order. `supabase/seed.sql` loads the demo agents and listings for a fre
 | `listing_private` | Exact pin, boundary, address, phone numbers | The listing owner only |
 | `saved_listings`, `collections`, `collection_items`, `listing_notes`, `saved_searches`, `recent_views`, `agent_follows` | Buyer data | The person only |
 | `location_requests`, `visit_requests` | Leads | The buyer and the agent/owner they are for |
+| `projects` | Builder projects, written only through `post_project()` | Everyone, without the builder’s account id |
+| `project_private` | Builder phone and WhatsApp numbers | `get_project_contact()` only |
+| `saved_projects` | Projects a person saved | The person only |
 | `listing_reports`, `agent_reports` | Moderation reports | The reporter and admins |
-| `contact_reveals`, `agent_events` | Rate limits and agent analytics | Server functions only |
+| `contact_reveals`, `project_contact_reveals`, `agent_events` | Rate limits and agent analytics | Server functions only |
 
 Rules the database enforces (not the app):
 
@@ -33,6 +36,8 @@ Rules the database enforces (not the app):
   admin, or a buyer whose request is approved and not expired.
 - Phone numbers are returned only by `get_listing_contact`, to signed-in people, for at most
   60 listings a day.
+- Projects: at most 10 per account, one to four photos from the builder’s own folder, and the
+  same daily limits for numbers (60) and visits (10, shared with listings).
 - Location requests: one active per listing, 24 hours after a decline or revocation, five a day.
 - Contact numbers, location and visit requests, and reports need a real account; guest
   (anonymous) sessions can't use them.

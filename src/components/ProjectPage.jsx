@@ -347,9 +347,13 @@ export default function ProjectPage({
 
           <div className="pd-report">
             <small>
-              {project.mine
-                ? "Saved on this device. Other people cannot see it yet."
-                : "Sample project"}
+              {project.live
+                ? project.mine
+                  ? "Your project. Buyers can see it."
+                  : "Details come from the builder and are not verified by CentoMeter."
+                : project.mine
+                  ? "Saved on this device. Other people cannot see it yet."
+                  : "Sample project"}
             </small>
             {project.mine && (
               <button type="button" className="text-button" onClick={onRemove}>

@@ -156,7 +156,8 @@ export const projectListing = (project) =>
     contactName: project.builder,
     seller: "Builder",
     listedBy: "Builder",
-    // Not a listing on the server: requests stay on this device.
     isProject: true,
+    // Only projects on the server can receive requests.
+    live: !!project.live,
     source: project,
   };

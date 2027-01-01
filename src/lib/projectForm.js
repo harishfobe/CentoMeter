@@ -133,8 +133,11 @@ export function addAmenity(data, text) {
   return [...data.amenities, known || name[0].toUpperCase() + name.slice(1)];
 }
 
+export const newProjectId = () =>
+  `prj-my-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+
 /** Turns the form into the record the project page reads. */
-export function buildProject(data, id = `prj-my-${Date.now()}`) {
+export function buildProject(data, id = newProjectId()) {
   const form = PROJECT_FORMS[data.image];
   const plot = data.image === "land";
   return {
@@ -213,8 +216,9 @@ export const blankProject = (city, phone) => ({
 export function stepErrors(data, step) {
   const found = {};
   if (step === 0) {
-    if (!data.name.trim()) found.name = "Enter the project name.";
-    if (!data.builder.trim()) found.builder = "Enter the builder name.";
+    if (data.name.trim().length < 2) found.name = "Enter the project name.";
+    if (data.builder.trim().length < 2)
+      found.builder = "Enter the builder name.";
   }
   if (step === 1) {
     const sizes = chosenSizes(data);

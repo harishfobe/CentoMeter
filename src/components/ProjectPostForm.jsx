@@ -26,6 +26,7 @@ import useOverlayBack from "../OverlayHistory";
 import { compressPhotos } from "../JourneyUX";
 import CityPicker from "./CityPicker";
 import { cityForLocation } from "../PropertyModel";
+import { backendEnabled } from "../lib/supabase";
 import { useStepMotion } from "../lib/appMotion";
 import {
   MAX_PROJECT_PHOTOS,
@@ -37,6 +38,7 @@ import {
   blankProject,
   buildProject,
   chosenSizes,
+  newProjectId,
   ownAmenities,
   stepErrors,
 } from "../lib/projectForm";
@@ -93,6 +95,9 @@ export default function ProjectPostForm({
   const [editing, setEditing] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
   const [saved, setSaved] = useState("");
+  const [posting, setPosting] = useState(false);
+  // One id for this form, so trying again never posts the project twice.
+  const [id] = useState(newProjectId);
   const [draftNote, setDraftNote] = useState(draft ? "all" : "");
   const heading = useRef(null);
   const content = useRef(null);
@@ -177,9 +182,9 @@ export default function ProjectPostForm({
       } else window.scrollTo({ top: 0, behavior: "instant" });
     });
   };
-  const next = (e) => {
+  const next = async (e) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || posting) return;
     if (step < LAST) {
       const found = stepErrors(data, step);
       if (Object.keys(found).length) return showErrors(found);
@@ -196,18 +201,25 @@ export default function ProjectPostForm({
       }
       return showErrors(found);
     }
-    const project = buildProject(data);
-    // The draft holds the same photos, so free its space first.
-    clearProjectDraft();
+    const project = buildProject(data, id);
+    setPosting(true);
+    setNotice("");
+    // On this device the draft holds the same photos, so free its space first.
+    if (!backendEnabled) clearProjectDraft();
     try {
-      addProject(project);
-    } catch {
+      await addProject(project);
+      clearProjectDraft();
+    } catch (error) {
       setDraftNote(saveProjectDraft(data, step));
       setNotice(
-        "This device has no room for the project. Remove a photo and try again.",
+        backendEnabled
+          ? error.message || "Your project could not be posted. Try again."
+          : "This device has no room for the project. Remove a photo and try again.",
       );
       window.scrollTo({ top: 0, behavior: "instant" });
       return undefined;
+    } finally {
+      setPosting(false);
     }
     setSaved(project.id);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -433,8 +445,12 @@ export default function ProjectPostForm({
               <span className="success-icon">
                 <Check size={30} />
               </span>
-              <h1>Project saved</h1>
-              <p>Saved on this device. Other people cannot see it yet.</p>
+              <h1>{backendEnabled ? "Project posted" : "Project saved"}</h1>
+              <p>
+                {backendEnabled
+                  ? "Buyers can see it now. Visit requests appear in your Profile."
+                  : "Saved on this device. Other people cannot see it yet."}
+              </p>
               <button
                 className="primary"
                 type="button"
@@ -922,11 +938,19 @@ export default function ProjectPostForm({
                 Back
               </button>
             )}
-            <button type="submit" className="primary" disabled={busy}>
+            <button
+              type="submit"
+              className="primary"
+              disabled={busy || posting}
+            >
               {busy
                 ? "Preparing photos…"
                 : step === LAST
-                  ? "Save project"
+                  ? posting
+                    ? "Posting…"
+                    : backendEnabled
+                      ? "Post project"
+                      : "Save project"
                   : editing
                     ? "Back to review"
                     : step === LAST - 1

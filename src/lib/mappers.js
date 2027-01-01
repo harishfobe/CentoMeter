@@ -285,10 +285,38 @@ export function requestFromRow(row) {
   });
 }
 
+const PROJECT_COLUMNS = [
+  "id",
+  "image",
+  "kind",
+  "name",
+  "builder",
+  "city",
+  "locality",
+  "lat",
+  "lng",
+  "status",
+  "units",
+  "land",
+  "options",
+  "approvals",
+  "facts",
+  "amenities",
+  "about",
+  "photos",
+  "posted_at",
+];
+export const projectSelect = PROJECT_COLUMNS.join(",");
+
+/** A builder project on the server, in the shape buildProject() makes. */
+export function projectFromRow({ lat, lng, posted_at, ...row }, mine = false) {
+  return { ...row, point: [lat, lng], postedAt: posted_at, mine, live: true };
+}
+
 export function visitFromRow(row) {
   return clean({
     id: row.id,
-    propertyId: row.listing_id,
+    propertyId: row.listing_id || row.project_id,
     agentId: row.agent_id,
     ownerId: row.owner_id,
     viewerId: row.buyer_id,

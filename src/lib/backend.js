@@ -12,6 +12,8 @@ import {
   listingFromRow,
   listingSelect,
   listingToRow,
+  projectFromRow,
+  projectSelect,
   requestFromRow,
   sellerFromRow,
   visitFromRow,
@@ -332,6 +334,69 @@ export async function fetchCatalog() {
   };
 }
 
+// ---- Builder projects -------------------------------------------------------------------------
+
+export async function fetchProjects() {
+  const [rows, mine] = await Promise.all([
+    selectAll(() =>
+      supabase
+        .from("projects")
+        .select(projectSelect)
+        .order("posted_at", { ascending: false })
+        .order("id"),
+    ),
+    isRealUser()
+      ? supabase
+          .rpc("my_project_ids")
+          .then((r) => must(r, "Your projects could not be loaded."))
+      : [],
+  ]);
+  return rows.map((row) => projectFromRow(row, mine.includes(row.id)));
+}
+
+/** Uploads the photos, then saves the project and its numbers together. */
+export async function postProject(project) {
+  await ensureSession("post a project");
+  const photos = await uploadPhotos(project.id, project.photos);
+  const { phone, whatsapp, ...rest } = project;
+  must(
+    await supabase.rpc("post_project", {
+      p_project: { ...rest, photos },
+      p_phone: phone,
+      p_whatsapp: whatsapp || null,
+    }),
+    "Your project could not be posted.",
+  );
+  return { ...rest, photos, mine: true, live: true };
+}
+
+export async function deleteProject(id) {
+  must(
+    await supabase.from("projects").delete().eq("id", id),
+    "Your project could not be removed.",
+  );
+}
+
+export async function fetchProjectContact(id) {
+  await ensureSession("see contact details");
+  const rows = must(
+    await supabase.rpc("get_project_contact", { p_project: id }),
+    "Contact details could not be loaded.",
+  );
+  return rows?.[0] || null;
+}
+
+export async function fetchSavedProjects() {
+  if (!isRealUser()) return [];
+  return must(
+    await supabase
+      .from("saved_projects")
+      .select("project_id")
+      .order("created_at"),
+    "Your saved projects could not be loaded.",
+  ).map((r) => r.project_id);
+}
+
 // ---- My listings (owner posting flow) --------------------------------------------------------
 
 const pendingPrivate = new Map();
@@ -582,18 +647,20 @@ const diffIds = (prev = [], next = []) => ({
   removed: prev.filter((x) => !next.includes(x)),
 });
 
-export async function syncSaved(prev, next) {
+export const syncSaved = (prev, next) =>
+  syncSavedIn("saved_listings", "listing_id", prev, next);
+export const syncSavedProjects = (prev, next) =>
+  syncSavedIn("saved_projects", "project_id", prev, next);
+
+async function syncSavedIn(table, column, prev, next) {
   const { added, removed } = diffIds(prev, next);
   const fallback = "Saved properties could not be updated.";
   // Removals first, so a listing that cannot be added never blocks them.
   if (removed.length)
-    must(
-      await supabase.from("saved_listings").delete().in("listing_id", removed),
-      fallback,
-    );
+    must(await supabase.from(table).delete().in(column, removed), fallback);
   const add = (ids) =>
-    supabase.from("saved_listings").upsert(
-      ids.map((listing_id) => ({ listing_id })),
+    supabase.from(table).upsert(
+      ids.map((id) => ({ [column]: id })),
       { ignoreDuplicates: true },
     );
   if (!added.length) return;
@@ -811,15 +878,18 @@ export async function requestVisitRemote(p, buyer, date, extra = {}) {
   await ensureSession("request a visit");
   return visitFromRow(
     must(
-      await supabase.rpc("request_visit", {
-        p_listing: String(p.id),
-        p_name: buyer.name,
-        p_phone: buyer.phone,
-        p_date: date,
-        p_email: extra.email || null,
-        p_slot: extra.slot || null,
-        p_method: extra.method || null,
-      }),
+      await supabase.rpc(
+        p.isProject ? "request_project_visit" : "request_visit",
+        {
+          [p.isProject ? "p_project" : "p_listing"]: String(p.id),
+          p_name: buyer.name,
+          p_phone: buyer.phone,
+          p_date: date,
+          p_email: extra.email || null,
+          p_slot: extra.slot || null,
+          p_method: extra.method || null,
+        },
+      ),
       "Your visit request could not be sent.",
     ),
   );

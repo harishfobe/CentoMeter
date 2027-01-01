@@ -11,6 +11,8 @@ import {
   setViewer,
   snapshot as agentSnapshot,
 } from "./agentStore";
+import { reloadProjects } from "./projectStore";
+import { forgetProjectContacts } from "./projectContact";
 import { forgetExactLocations, loadRemoteLocations } from "./locationAccess";
 
 const EMPTY_PROFILE = { name: "", email: "", phone: "", photo: "" };
@@ -49,11 +51,15 @@ const union = (a = [], b = []) => [...new Set([...a, ...b])];
 // What the server had for this person last time, kept on this device. It tells a
 // property removed on one device apart from one newly saved on the other.
 const SAVED_BASE = "centometer-saved-base";
-const writeSavedBase = (user, ids) => writeLocal(SAVED_BASE, { user, ids });
-const readSavedBase = (user) => {
-  const base = readLocal(SAVED_BASE, null);
+const PROJECTS_BASE = "centometer-saved-projects-base";
+const writeSavedBase = (user, ids, key = SAVED_BASE) =>
+  writeLocal(key, { user, ids });
+const readSavedBase = (user, key = SAVED_BASE) => {
+  const base = readLocal(key, null);
   return base?.user === user && Array.isArray(base.ids) ? base.ids : [];
 };
+// Sample projects, and ones kept only on this device, have other ids.
+const onServer = (id) => /^prj-my-\d+-[a-z0-9]+$/.test(id);
 /** Server list, plus what was saved here since, minus what was removed here since. */
 export function mergeSaved(server = [], local = [], base = []) {
   return union(
@@ -65,6 +71,8 @@ export function mergeSaved(server = [], local = [], base = []) {
 export default function useBackendBridge({
   saved,
   setSaved,
+  savedProjects,
+  setSavedProjects,
   notes,
   setNotes,
   collections,
@@ -93,6 +101,16 @@ export default function useBackendBridge({
     useCallback(async (prev, next) => {
       await api.syncSaved(prev, next);
       writeSavedBase(api.sessionUser()?.id, next);
+    }, []),
+    report,
+  );
+  const baseProjects = useServerSync(
+    active,
+    savedProjects,
+    useCallback(async (prev, next) => {
+      const ids = next.filter(onServer);
+      await api.syncSavedProjects(prev.filter(onServer), ids);
+      writeSavedBase(api.sessionUser()?.id, ids, PROJECTS_BASE);
     }, []),
     report,
   );
@@ -144,9 +162,12 @@ export default function useBackendBridge({
         await refreshLeads().catch(() => {});
         return;
       }
-      let [acct, data] = await Promise.all([
+      forgetProjectContacts();
+      void reloadProjects().catch((e) => report(e.message));
+      let [acct, data, projectIds] = await Promise.all([
         api.loadAccount(),
         api.loadUserData(),
+        api.fetchSavedProjects(),
       ]);
       // Google sign-in can't carry the chosen role, so finish an agent sign-up here.
       let wantedRole = "";
@@ -195,6 +216,13 @@ export default function useBackendBridge({
         baseFollows(data.followed);
         setSaved((local) => mergeSaved(data.saved, local, base));
         writeSavedBase(user.id, data.saved);
+        const projectBase = readSavedBase(user.id, PROJECTS_BASE);
+        baseProjects(projectIds);
+        setSavedProjects((local) => [
+          ...mergeSaved(projectIds, local.filter(onServer), projectBase),
+          ...local.filter((id) => !onServer(id)),
+        ]);
+        writeSavedBase(user.id, projectIds, PROJECTS_BASE);
         setNotes((local) =>
           local && Object.keys(local).length
             ? { ...local, ...data.notes }
@@ -230,9 +258,11 @@ export default function useBackendBridge({
       setProfile,
       setRecent,
       setSaved,
+      setSavedProjects,
       setSavedSearches,
       setSignedIn,
       baseSaved,
+      baseProjects,
       baseNotes,
       baseCollections,
       baseSearches,
@@ -249,6 +279,10 @@ export default function useBackendBridge({
     setProfile(EMPTY_PROFILE);
     setSaved([]);
     writeLocal(SAVED_BASE, null);
+    setSavedProjects((local) => local.filter((id) => !onServer(id)));
+    writeLocal(PROJECTS_BASE, null);
+    forgetProjectContacts();
+    void reloadProjects().catch(() => {});
     setNotes({});
     setCollections({});
     setSavedSearches([]);
@@ -262,6 +296,7 @@ export default function useBackendBridge({
     setProfile,
     setRecent,
     setSaved,
+    setSavedProjects,
     setSavedSearches,
     setSignedIn,
   ]);
