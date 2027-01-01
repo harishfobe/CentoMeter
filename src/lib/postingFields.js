@@ -136,9 +136,10 @@ const access = (d) =>
     [
       ...(d.type === "Land" ? [] : dimensions()),
       n("roadWidth", "Road width (ft)", { max: 500, min: 0.01 }),
-      facing(),
+      // Houses and villas already ask for facing under "Building & parking".
       ...(d.type === "Land"
         ? [
+            facing(),
             s("roadAccess", "Road access", [
               "Public road",
               "Private road",
