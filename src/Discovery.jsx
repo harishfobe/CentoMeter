@@ -33,6 +33,8 @@ export const supportsFacing = (type) =>
   ["Land", "Independent House", "Villa", "Apartment"].includes(type); // house + villa stay distinct
 export const filterDefaults = {
   type: "All",
+  /** With type "Projects": "Land", "Apartment" or "Villa". */
+  projectType: "Any",
   min: 0,
   max: 0,
   beds: "Any",

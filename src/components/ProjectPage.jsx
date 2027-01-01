@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { ListedBy } from "./PropertyMore";
-import { notifyAgent } from "../lib/agentStore";
-import { projectListing } from "../data/projects";
+import { contactProject } from "../lib/projectContact";
+import { projectListing, projectPhotos } from "../data/projects";
 import DetailHero from "./DetailHero";
 import LoadingSkeleton from "./LoadingSkeleton";
 import NearView from "./NearView";
@@ -20,15 +20,11 @@ import { publicAsset } from "../lib/publicAsset";
 import { priceRange, projectMix, projectPrice, sqftText } from "./ProjectCard";
 import "../styles/project-card.css";
 
-// Sample photos: the project's own first, then the shared interior shot.
-const photos = (project) =>
-  (project.image === "land" ? ["land"] : [project.image, "interior"]).map(
-    (name) => publicAsset(`/${name}.jpg`),
-  );
-
 const areaRange = (project) => {
   const areas = project.options.map((o) => o.area);
-  return `${sqftText(Math.min(...areas))} to ${sqftText(Math.max(...areas))} sq ft`;
+  const low = sqftText(Math.min(...areas));
+  const high = sqftText(Math.max(...areas));
+  return low === high ? `${low} sq ft` : `${low} to ${high} sq ft`;
 };
 
 const bedrooms = (project) =>
@@ -36,11 +32,9 @@ const bedrooms = (project) =>
     " and ",
   );
 
-const noNumber = () =>
-  notifyAgent("Sample project. No phone number is listed yet.");
-
-/** The property page's contact bar; sample builders have no numbers. */
-function ContactBar({ builder }) {
+/** The property page's contact bar. */
+function ContactBar({ project }) {
+  const { builder } = project;
   return (
     <div
       className="sticky-contact-bar"
@@ -64,7 +58,7 @@ function ContactBar({ builder }) {
           <button
             type="button"
             className="sticky-contact-whatsapp"
-            onClick={noNumber}
+            onClick={() => contactProject(project, "whatsapp")}
           >
             <WhatsAppIcon size={18} />
             <span>WhatsApp</span>
@@ -73,7 +67,7 @@ function ContactBar({ builder }) {
             type="button"
             className="sticky-contact-call"
             aria-label="Call now"
-            onClick={noNumber}
+            onClick={() => contactProject(project, "call")}
           >
             <Phone size={20} aria-hidden="true" />
           </button>
@@ -102,7 +96,7 @@ function SimilarProjects({ items, onOpen }) {
             >
               <span className="sc-photo">
                 <img
-                  src={publicAsset(`/${p.image}.jpg`)}
+                  src={publicAsset(projectPhotos(p)[0])}
                   width="300"
                   height="220"
                   loading="lazy"
@@ -134,19 +128,16 @@ export default function ProjectPage({
   onBack,
   onShare,
   onVisit,
+  onRemove,
 }) {
   const plot = project.image === "land";
   // The same pin the property map draws, at the project's starting price.
-  const start = {
-    ...projectListing(project),
-    lat: project.point[0],
-    lng: project.point[1],
-  };
+  const start = projectListing(project);
   const [lat, lng] = project.point;
   return (
     <section className="page detail-page pd2 pj-page">
       <DetailHero
-        photos={photos(project)}
+        photos={projectPhotos(project).map(publicAsset)}
         title={project.name}
         onBack={onBack}
         onShare={onShare}
@@ -166,7 +157,11 @@ export default function ProjectPage({
               <li>{project.units}</li>
               <li>{project.land}</li>
             </ul>
-            <div className="land-approval-banner" role="note">
+            <div
+              className="land-approval-banner"
+              role="note"
+              hidden={!project.approvals.length}
+            >
               <ul className="land-approval-chips">
                 {project.approvals.map((name) => (
                   <li key={name} className="land-approval-banner-item">
@@ -197,8 +192,12 @@ export default function ProjectPage({
             </div>
           </dl>
 
-          <h2>About the project</h2>
-          <p className="description">{project.about}</p>
+          {project.about && (
+            <>
+              <h2>About the project</h2>
+              <p className="description">{project.about}</p>
+            </>
+          )}
 
           <h2>Project details</h2>
           <dl className="land-details-list">
@@ -212,15 +211,19 @@ export default function ProjectPage({
             )}
           </dl>
 
-          <h2>Amenities</h2>
-          <div className="amenities">
-            {project.amenities.map((a) => (
-              <span key={a}>
-                <CheckCircle2 size={16} />
-                {a}
-              </span>
-            ))}
-          </div>
+          {project.amenities.length > 0 && (
+            <>
+              <h2>Amenities</h2>
+              <div className="amenities">
+                {project.amenities.map((a) => (
+                  <span key={a}>
+                    <CheckCircle2 size={16} />
+                    {a}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
 
           <button
             type="button"
@@ -266,13 +269,22 @@ export default function ProjectPage({
 
           <EmiCalculator p={start} />
 
-          <p className="pj-note">
-            Sample project. The details are for illustration only.
-          </p>
+          {project.mine ? (
+            <div className="pj-note">
+              Saved on this device. Other people cannot see it yet.
+              <button type="button" className="text-button" onClick={onRemove}>
+                Remove this project
+              </button>
+            </div>
+          ) : (
+            <p className="pj-note">
+              Sample project. The details are for illustration only.
+            </p>
+          )}
         </div>
       </div>
       <SimilarProjects items={similar} onOpen={onOpen} />
-      <ContactBar builder={project.builder} />
+      <ContactBar project={project} />
     </section>
   );
 }

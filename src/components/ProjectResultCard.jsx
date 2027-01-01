@@ -2,19 +2,16 @@ import React from "react";
 import { motion } from "motion/react";
 import { BedDouble, Check, LandPlot, MapPin, Phone, Scan } from "lucide-react";
 import { tapTransition } from "../lib/motionUi";
-import { notifyAgent } from "../lib/agentStore";
+import { contactProject } from "../lib/projectContact";
+import { areaText, projectPhotos } from "../data/projects";
 import { CardMedia } from "./CardParts";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { priceRange, projectMix, sqftText } from "./ProjectCard";
 import "../styles/project-card.css";
 
-const noNumber = () =>
-  notifyAgent("Sample project. No phone number is listed yet.");
-
 /** A builder project, drawn like the property cards around it. */
 export default function ProjectResultCard({ project, saved, onSave, onOpen }) {
   const plot = project.image === "land";
-  const areas = project.options.map((o) => o.area);
   const lowest = Math.min(
     ...project.options.map((o) => Math.round(o.price / o.area)),
   );
@@ -22,21 +19,16 @@ export default function ProjectResultCard({ project, saved, onSave, onOpen }) {
   const media = {
     id: project.id,
     title: project.name,
-    photos: (plot ? ["land"] : [project.image, "interior"]).map(
-      (name) => `/${name}.jpg`,
-    ),
+    photos: projectPhotos(project),
   };
   const facts = [
-    [
-      Scan,
-      `${sqftText(Math.min(...areas))}–${sqftText(Math.max(...areas))} sq ft`,
-    ],
+    [Scan, `${areaText(project)} sq ft`],
     [plot ? LandPlot : BedDouble, plot ? project.units : projectMix(project)],
   ];
   const ticks = [
     ...project.approvals.map((name) => `${name} Approved`),
     project.amenities[0],
-  ];
+  ].filter(Boolean);
   return (
     <motion.article
       className="property-card pf-card pj-result"
@@ -97,7 +89,7 @@ export default function ProjectResultCard({ project, saved, onSave, onOpen }) {
               type="button"
               className="pf-wa"
               aria-label={"WhatsApp " + project.name}
-              onClick={noNumber}
+              onClick={() => contactProject(project, "whatsapp")}
             >
               <WhatsAppIcon size={17} />
               WhatsApp
@@ -106,7 +98,7 @@ export default function ProjectResultCard({ project, saved, onSave, onOpen }) {
               type="button"
               className="pf-call"
               aria-label={"Call " + project.name}
-              onClick={noNumber}
+              onClick={() => contactProject(project, "call")}
             >
               <Phone size={16} aria-hidden="true" />
               Contact

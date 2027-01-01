@@ -5,6 +5,7 @@ import useOverlayBack from "../OverlayHistory";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  Building,
   Bookmark,
   BookmarkCheck,
   Building2,
@@ -27,6 +28,7 @@ import MapView from "../MapView";
 import VillaIcon from "../components/VillaIcon";
 import { money, sortProperties } from "../PropertyModel";
 import PropertyCard from "../components/PropertyCard";
+import ProjectResultCard from "../components/ProjectResultCard";
 import { publicAsset } from "../lib/publicAsset";
 import { mapPoint } from "../lib/locationAccess";
 import {
@@ -79,6 +81,7 @@ const TYPE_ICON = {
   Land: LandPlot,
   Commercial: Store,
   PG: BedDouble,
+  Projects: Building,
 };
 const shortType = (t) =>
   String(t).includes("|")
@@ -98,16 +101,25 @@ const typeName = (p) =>
     : p.type === "Commercial"
       ? cardTypeLabel(p.type, p)
       : shortType(p.type);
+const PROJECT_TYPES = [
+  ["Land", "Plot"],
+  ["Apartment", "Apartment"],
+  ["Villa", "Villa"],
+];
+const projectTypeLabel = (value) =>
+  PROJECT_TYPES.find(([v]) => v === value)?.[1];
 const detailLine = (p) =>
+  p.line ||
   [p.beds ? p.beds + " BHK" : "", p.area ? fmtArea(p.area) : ""]
     .filter(Boolean)
     .join(" | ") +
-  " - " +
-  typeName(p) +
-  " for " +
-  (p.mode === "RENT" ? "rent" : "sale");
+    " - " +
+    typeName(p) +
+    " for " +
+    (p.mode === "RENT" ? "rent" : "sale");
 const fmtArea = (a) => Number(a).toLocaleString("en-IN") + " sq ft";
-const tagFor = (p) => (p.facing ? p.facing + " facing" : shortType(p.type));
+const tagFor = (p) =>
+  p.isProject ? "Project" : p.facing ? p.facing + " facing" : shortType(p.type);
 const sellerFor = (p) => p.seller || (p.agentId ? "Agent" : "Owner");
 const perMonth = (p) => (p.mode === "RENT" ? "/month" : "");
 const distance = (a, b) =>
@@ -204,7 +216,10 @@ export function QuickFilterBar({
     if (!inline) setHost(anchor.current?.closest(".map-explorer") || null);
   }, [inline]);
   const budget = activeBudget(filters, mode);
-  const showBeds = !["Land", "Commercial", "PG"].includes(filters.type);
+  const projectsOnly = filters.type === "Projects";
+  const showBeds =
+    !["Land", "Commercial", "PG"].includes(filters.type) &&
+    !(projectsOnly && filters.projectType === "Land");
   const showFacing = FACING_TYPES.includes(filters.type);
   const active = activeFilterCount(filters);
   // Bring "Clear all" into view when the first filter goes on.
@@ -218,7 +233,13 @@ export function QuickFilterBar({
   const setType = (t) => onFiltersChange(retainFilters(filters, t || "All"));
   const chips = [
     ["budget", budget?.label || "Budget", !!budget],
-    ["type", shortType(filters.type), filters.type !== "All"],
+    projectsOnly
+      ? [
+          "projectType",
+          projectTypeLabel(filters.projectType) || "Project type",
+          filters.projectType !== "Any",
+        ]
+      : ["type", shortType(filters.type), filters.type !== "All"],
     ...(showBeds
       ? [
           [
@@ -228,11 +249,16 @@ export function QuickFilterBar({
           ],
         ]
       : []),
-    [
-      "seller",
-      filters.seller !== "Any" ? filters.seller : "Listed by",
-      filters.seller !== "Any",
-    ],
+    // Every project is listed by its builder.
+    ...(projectsOnly
+      ? []
+      : [
+          [
+            "seller",
+            filters.seller !== "Any" ? filters.seller : "Listed by",
+            filters.seller !== "Any",
+          ],
+        ]),
     ...(showFacing && filters.facing !== "Any"
       ? [["facing", filters.facing + " facing", true]]
       : []),
@@ -242,6 +268,8 @@ export function QuickFilterBar({
       onFiltersChange({ ...filters, min: 0, max: 0, pricePer: "" });
     if (key === "type") setType("All");
     if (key === "beds") onFiltersChange({ ...filters, beds: "Any" });
+    if (key === "projectType")
+      onFiltersChange({ ...filters, projectType: "Any" });
     if (key === "seller") onFiltersChange({ ...filters, seller: "Any" });
     if (key === "facing") onFiltersChange({ ...filters, facing: "Any" });
   };
@@ -281,6 +309,19 @@ export function QuickFilterBar({
         options: propertyTypesFor(mode).map((t) => [t, shortType(t)]),
         value: filters.type === "All" ? "" : filters.type,
         apply: (t) => setType(t),
+      };
+    if (key === "projectType")
+      return {
+        title: "Project type",
+        hint: "Pick one",
+        options: PROJECT_TYPES,
+        value: filters.projectType === "Any" ? "" : filters.projectType,
+        apply: (v) =>
+          onFiltersChange({
+            ...filters,
+            projectType: v || "Any",
+            beds: v === "Land" ? "Any" : filters.beds,
+          }),
       };
     if (key === "beds")
       return {
@@ -335,6 +376,21 @@ export function QuickFilterBar({
       {!inline && active > 0 && (
         <button type="button" className="mx-chip mx-clear" onClick={clearAll}>
           Clear all
+        </button>
+      )}
+      {mode === "BUY" && (
+        <button
+          type="button"
+          className={"mx-chip" + (projectsOnly ? " on" : "")}
+          aria-pressed={projectsOnly}
+          onClick={() => setType(projectsOnly ? "All" : "Projects")}
+        >
+          Projects
+          {projectsOnly && (
+            <span className="mx-chip-x">
+              <X size={14} aria-hidden="true" />
+            </span>
+          )}
         </button>
       )}
       {chips.map(([key, label, on]) => (
@@ -920,23 +976,35 @@ export default function MapExplorer({
           onPointerDown={(e) => sheet === "full" && startSheetDrag(e, true)}
         >
           <div className="property-grid property-grid-feature mx-results">
-            {listed.map((p) => (
-              <PropertyCard
-                key={p.id}
-                p={p}
-                layout="feature"
-                saved={saved.includes(p.id)}
-                onSave={onSave}
-                onOpen={(home) => {
-                  if (bodyRef.current?.dataset.dragged) return;
-                  onOpen(home);
-                }}
-              />
-            ))}
+            {listed.map((p) => {
+              const openHome = (home) => {
+                if (bodyRef.current?.dataset.dragged) return;
+                onOpen(home);
+              };
+              return p.isProject ? (
+                <ProjectResultCard
+                  key={p.id}
+                  project={p.source}
+                  saved={saved.includes(p.id)}
+                  onSave={onSave}
+                  onOpen={() => openHome(p)}
+                />
+              ) : (
+                <PropertyCard
+                  key={p.id}
+                  p={p}
+                  layout="feature"
+                  saved={saved.includes(p.id)}
+                  onSave={onSave}
+                  onOpen={openHome}
+                />
+              );
+            })}
           </div>
           {!listed.length && (
             <div className="mx-empty">
-              No homes match these filters.
+              No {filters.type === "Projects" ? "projects" : "homes"} match
+              these filters.
               <button type="button" onClick={clearAll}>
                 Clear filters
               </button>
@@ -1072,7 +1140,7 @@ function PickSheet({ title, hint, options, value, apply, onClose }) {
             onClose();
           }}
         >
-          Show properties
+          {/project/i.test(title) ? "Show projects" : "Show properties"}
         </button>
       </div>
     </Sheet>
@@ -1085,12 +1153,14 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
   const [f, setF] = useState(filters);
   const [s, setS] = useState(sort);
   const budget = activeBudget(f, mode);
+  const projectsOnly = f.type === "Projects";
   const types = f.type === "All" ? [] : pickedValues(f.type);
   const sellers = pickedValues(f.seller);
   // Type-specific rows show for one type, or for several home types together.
-  const detailType =
-    types.length === 1 ||
-    (types.length > 1 && types.every((t) => HOME_TYPES.includes(t)))
+  const detailType = projectsOnly
+    ? null
+    : types.length === 1 ||
+        (types.length > 1 && types.every((t) => HOME_TYPES.includes(t)))
       ? types[0]
       : null;
   const rows = detailType ? detailRows(detailType, mode) : [];
@@ -1152,7 +1222,10 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
       <section className="mx-fsec">
         <h4>Property type</h4>
         <div className="mx-tiles">
-          {propertyTypesFor(mode).map((t) => {
+          {[
+            ...propertyTypesFor(mode),
+            ...(mode === "BUY" ? ["Projects"] : []),
+          ].map((t) => {
             const Icon = TYPE_ICON[t] || House;
             const on = types.includes(t);
             return (
@@ -1170,6 +1243,17 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
           })}
         </div>
       </section>
+      {projectsOnly && (
+        <section className="mx-fsec">
+          <h4>Project type</h4>
+          {row(PROJECT_TYPES, f.projectType, (v) =>
+            setF((cur) => ({
+              ...cur,
+              projectType: cur.projectType === v ? "Any" : v,
+            })),
+          )}
+        </section>
+      )}
       {rows.map((r) => (
         <section className="mx-fsec" key={detailType + r.key}>
           <h4>{r.label}</h4>
@@ -1196,27 +1280,29 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
           </div>
         </section>
       ))}
-      <section className="mx-fsec last">
-        <h4>
-          Listed by <small>pick one or more</small>
-        </h4>
-        <div className="mx-opts">
-          {(mode === "RENT" ? ["Owner", "Agent"] : SELLERS).map((name) => {
-            const on = sellers.includes(name);
-            return (
-              <button
-                type="button"
-                key={name}
-                className={"mx-fopt" + (on ? " on" : "")}
-                aria-pressed={on}
-                onClick={() => toggleSeller(name)}
-              >
-                {name}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {!projectsOnly && (
+        <section className="mx-fsec last">
+          <h4>
+            Listed by <small>pick one or more</small>
+          </h4>
+          <div className="mx-opts">
+            {(mode === "RENT" ? ["Owner", "Agent"] : SELLERS).map((name) => {
+              const on = sellers.includes(name);
+              return (
+                <button
+                  type="button"
+                  key={name}
+                  className={"mx-fopt" + (on ? " on" : "")}
+                  aria-pressed={on}
+                  onClick={() => toggleSeller(name)}
+                >
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <div className="mx-actions sticky">
         <button
           type="button"
@@ -1237,7 +1323,7 @@ function FilterSheet({ mode, filters, sort, onClose, onApply }) {
           className="mx-primary"
           onClick={() => onApply(f, s)}
         >
-          Show properties
+          Show {projectsOnly ? "projects" : "properties"}
         </button>
       </div>
     </Sheet>

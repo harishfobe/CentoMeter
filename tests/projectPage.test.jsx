@@ -48,7 +48,7 @@ it("books a visit and shows the builder without a made-up number", () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Book a site visit" }));
   expect(onVisit).toHaveBeenCalledWith(
-    expect.objectContaining({ id: "prj-coimbatore-1", sampleProject: true }),
+    expect.objectContaining({ id: "prj-coimbatore-1", isProject: true }),
   );
   expect(screen.getByText("Listed by builder")).toBeTruthy();
   expect(screen.getByRole("region", { name: "Contact listing" })).toBeTruthy();

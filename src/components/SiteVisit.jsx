@@ -67,7 +67,7 @@ function PropertySummary({ p }) {
       <img src={photo} width="72" height="72" alt="" />
       <div>
         <b>{bigPrice(p)}</b>
-        <span>{p.sampleProject ? p.title : headline(p)}</span>
+        <span>{p.isProject ? p.title : headline(p)}</span>
         <small>
           <MapPin size={12} aria-hidden="true" />
           {[p.locality, p.city].filter(Boolean).join(", ")}

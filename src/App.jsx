@@ -143,7 +143,8 @@ import ProjectPage from "./components/ProjectPage";
 import ProjectResultCard from "./components/ProjectResultCard";
 import { mixProjects } from "./lib/mixProjects";
 import { matchProjects } from "./lib/matchProjects";
-import { projects, projectListing } from "./data/projects";
+import { projectListing } from "./data/projects";
+import { useProjects, removeProject, clearProjects } from "./lib/projectStore";
 import { Wordmark, PriceCaption } from "./MinimalUI";
 import SearchDiscovery from "./SearchDiscovery";
 import { developerFor } from "./SearchSuggestions";
@@ -840,7 +841,23 @@ export default function App() {
   };
   const savedRef = useRef(saved);
   savedRef.current = saved;
+  const projects = useProjects();
+  // Kept apart from saved properties: the account only stores real listings.
+  const [savedProjects, setSavedProjects] = useState(() =>
+    readLocal("centometer-saved-projects", []),
+  );
+  useEffect(() => {
+    writeLocal("centometer-saved-projects", savedProjects);
+  }, [savedProjects]);
   const save = useCallback((id) => {
+    if (String(id).startsWith("prj-")) {
+      setSavedProjects((ids) =>
+        ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
+      );
+      setSavedToastId(null);
+      setToast("Saved list updated on this device");
+      return;
+    }
     const had = savedRef.current.includes(id);
     const next = had
       ? savedRef.current.filter((x) => x !== id)
@@ -1111,6 +1128,7 @@ export default function App() {
       setSavedSearches([]);
       setRecent([]);
       setSavedProjects([]);
+      clearProjects();
       setNotes({});
       setCollections({});
       setActivity([]);
@@ -1227,7 +1245,7 @@ export default function App() {
   const open = useCallback(
     (p) => {
       // The page itself adds the property to "Viewed" once it is open.
-      navigate("property/" + p.id);
+      navigate((p.isProject ? "project/" : "property/") + p.id);
     },
     [navigate],
   );
@@ -1242,26 +1260,20 @@ export default function App() {
     agentPicks,
     filters,
   });
-  // Kept apart from saved properties: the account only stores real listings.
-  const [savedProjects, setSavedProjects] = useState(() =>
-    readLocal("centometer-saved-projects", []),
+  const projectsOnly = filters.type === "Projects";
+  const projectPins = useMemo(
+    () => (projectsOnly ? foundProjects.map(projectListing) : null),
+    [projectsOnly, foundProjects.map((p) => p.id).join()],
   );
-  useEffect(() => {
-    writeLocal("centometer-saved-projects", savedProjects);
-  }, [savedProjects]);
-  const toggleProject = (id) => {
-    const had = savedProjects.includes(id);
-    setSavedProjects(
-      had ? savedProjects.filter((x) => x !== id) : [...savedProjects, id],
-    );
-    notify(had ? "Removed from saved" : "Saved on this device");
-  };
+  const noun = (count) =>
+    (projectsOnly ? "project" : "propert") +
+    (projectsOnly ? (count === 1 ? "" : "s") : count === 1 ? "y" : "ies");
   const renderProject = (project) => (
     <ProjectResultCard
       key={project.id}
       project={project}
       saved={savedProjects.includes(project.id)}
-      onSave={toggleProject}
+      onSave={save}
       onOpen={(p) => navigate("project/" + p.id)}
     />
   );
@@ -1513,9 +1525,9 @@ export default function App() {
             onFiltersChange={(next) => {
               setFilters(next);
             }}
-            items={filtered}
+            items={projectPins ?? filtered}
             requests={locationRequests}
-            saved={saved}
+            saved={[...saved, ...savedProjects]}
             onSave={save}
             onOpen={open}
             sort={sort}
@@ -1823,9 +1835,7 @@ export default function App() {
                         <div className="rb-title">
                           <h2 aria-live="polite">
                             {sorted.length + listedProjects.length}{" "}
-                            {sorted.length + listedProjects.length === 1
-                              ? "property"
-                              : "properties"}
+                            {noun(sorted.length + listedProjects.length)}
                           </h2>
                           <p>
                             {typeLabel(filters.type)} · {city}
@@ -1988,6 +1998,11 @@ export default function App() {
           <ProjectPage
             key={project.id}
             project={project}
+            onRemove={() => {
+              removeProject(project.id);
+              setSavedProjects((ids) => ids.filter((x) => x !== project.id));
+              goBack("home");
+            }}
             similar={projects.filter(
               (p) => p.city === project.city && p.id !== project.id,
             )}
@@ -2367,6 +2382,7 @@ export default function App() {
               setEditing(null);
               goBack("home");
             }}
+            onViewProject={(id) => navigate("project/" + id)}
             onComplete={async (d) => {
               if (d.seller === "Agent" && !activePostingAgent)
                 throw new Error(
@@ -2670,7 +2686,7 @@ export default function App() {
                       const property = contactedProperties.find(
                         (x) => x.entry.id === entry.id,
                       )?.property;
-                      if (property?.sampleProject)
+                      if (property?.isProject)
                         navigate("project/" + property.id);
                       else if (property) open(property);
                     }}
@@ -3114,7 +3130,7 @@ export default function App() {
           {contactSent ? (
             <SiteVisitSent
               p={contactProperty}
-              live={backendEnabled && !contactProperty?.sampleProject}
+              live={backendEnabled && !contactProperty?.isProject}
               visit={lastVisit}
               onDone={() => setModal(null)}
             />
@@ -3122,7 +3138,7 @@ export default function App() {
             <SiteVisitForm
               p={contactProperty}
               profile={profile}
-              live={backendEnabled && !contactProperty?.sampleProject}
+              live={backendEnabled && !contactProperty?.isProject}
               firstDate={visitDates()[0].value}
               date={visitDate}
               onDate={setVisitDate}
@@ -3162,7 +3178,7 @@ export default function App() {
                 setContactSending(true);
                 setContactError("");
                 if (
-                  !contactProperty?.sampleProject &&
+                  !contactProperty?.isProject &&
                   (backendEnabled || contactProperty?.agentId)
                 ) {
                   try {

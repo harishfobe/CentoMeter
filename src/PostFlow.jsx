@@ -3,6 +3,7 @@ import useOverlayBack from "./OverlayHistory";
 import React, { useEffect, useRef, useState, lazy, Suspense } from "react";
 import PhoneInput from "./components/PhoneInput";
 import {
+  Building,
   ArrowLeft,
   X,
   Check,
@@ -38,6 +39,7 @@ import { builderMayList } from "./listingFit";
 import { publicAsset } from "./lib/publicAsset";
 import { Modal } from "./Modal";
 import PostPhotos from "./components/PostPhotos";
+import ProjectPostForm from "./components/ProjectPostForm";
 import {
   areaBasis,
   commercialTypes,
@@ -132,7 +134,9 @@ export default function PostFlow({
   agent,
   profile,
   accountRole,
+  onViewProject,
 }) {
+  const [asProject, setAsProject] = useState(false);
   const source = useRef(
     initialDraft
       ? { data: initialDraft, step: 1 }
@@ -656,6 +660,16 @@ export default function PostFlow({
       </button>
     </section>
   );
+  if (asProject)
+    return (
+      <ProjectPostForm
+        city={data.city || city}
+        phone={data.contactPhone || ""}
+        onBack={() => setAsProject(false)}
+        onExit={onExit}
+        onView={onViewProject}
+      />
+    );
   return (
     <section className="post-flow">
       <div className="shell">
@@ -822,6 +836,15 @@ export default function PostFlow({
                           </button>
                         );
                       })}
+                      {!rent && (
+                        <button
+                          type="button"
+                          onClick={() => setAsProject(true)}
+                        >
+                          <Building size={25} />
+                          <span>Project</span>
+                        </button>
+                      )}
                     </div>
                   </fieldset>
                   {data.type === "Land" &&

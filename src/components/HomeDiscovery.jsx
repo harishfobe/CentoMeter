@@ -6,7 +6,7 @@ import HomeAgentCard from "./HomeAgentCard";
 import "../styles/home-agents.css";
 import CarouselCard from "./CarouselCard";
 import ProjectCard from "./ProjectCard";
-import { projects as allProjects } from "../data/projects";
+import { useProjects } from "../lib/projectStore";
 import Empty from "./Empty";
 import { shortMoney } from "../PropertyModel";
 import { landPrice } from "../JourneyUX";
@@ -32,6 +32,7 @@ export default function HomeDiscovery({
   priceUnit,
   mode = "BUY",
 }) {
+  const allProjects = useProjects();
   // Developments are for sale, so renters don't see them.
   const projects =
     mode === "RENT" ? [] : allProjects.filter((p) => p.city === city);

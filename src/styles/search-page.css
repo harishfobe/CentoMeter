@@ -410,6 +410,10 @@
   grid-template-columns: repeat(5, 1fr);
   gap: 6px;
 }
+/* Six tiles (Projects included) sit better as two rows of three. */
+.sp-types:has(> :nth-child(6)) {
+  grid-template-columns: repeat(3, 1fr);
+}
 .search-page .sp-type {
   display: flex;
   flex-direction: column;

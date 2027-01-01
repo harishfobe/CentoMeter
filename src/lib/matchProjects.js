@@ -1,11 +1,12 @@
 import { filterDefaults, activeFilters } from "../Discovery";
 import { nearText, distanceKm } from "../Journeys";
 import { matchesPropertyType } from "../PropertyTypes";
+import { projectTypes as types } from "../data/projects";
 
-const types = { apartment: "Apartment", villa: "Villa", land: "Land" };
 // Filters a whole project can answer. With any other one set, none are shown.
 const known = [
   "type",
+  "projectType",
   "min",
   "max",
   "beds",
@@ -45,7 +46,9 @@ export function matchProjects(
           `${p.name} ${p.locality} ${p.city} ${p.builder} ${p.kind} ${types[p.image]}`,
           query,
         )) &&
-      matchesPropertyType(types[p.image], f.type) &&
+      (f.type === "Projects"
+        ? f.projectType === "Any" || f.projectType === types[p.image]
+        : matchesPropertyType(types[p.image], f.type)) &&
       (f.feature === "Any" ||
         list(f.feature).some((v) =>
           p.approvals.some((a) => `${a} Approved` === v),

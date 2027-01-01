@@ -118,22 +118,46 @@ export const projects = cities.flatMap((city) => {
   });
 });
 
-const visitTypes = { apartment: "Apartment", villa: "Villa", land: "Land" };
+export const projectTypes = {
+  apartment: "Apartment",
+  villa: "Villa",
+  land: "Land",
+};
 
-/** A project in the shape the site visit form and Activity understand. */
+/** Uploaded photos first, otherwise the sample pictures. */
+export const projectPhotos = (project) =>
+  project.photos?.length
+    ? project.photos
+    : (project.image === "land" ? ["land"] : [project.image, "interior"]).map(
+        (name) => `/${name}.jpg`,
+      );
+
+export const areaText = (project) => {
+  const areas = project.options.map((o) => o.area);
+  return [...new Set([Math.min(...areas), Math.max(...areas)])]
+    .map((a) => a.toLocaleString("en-IN"))
+    .join("–");
+};
+
+/** A project in the shape the map, site visit form and Activity understand. */
 export const projectListing = (project) =>
   project && {
     id: project.id,
     title: project.name,
-    type: visitTypes[project.image],
+    type: projectTypes[project.image],
     image: project.image,
+    photos: projectPhotos(project),
     mode: "BUY",
     price: Math.min(...project.options.map((o) => o.price)),
     city: project.city,
     locality: project.locality,
+    lat: project.point[0],
+    lng: project.point[1],
+    line: `Project · ${areaText(project)} sq ft`,
     contactName: project.builder,
     seller: "Builder",
     listedBy: "Builder",
-    // Sample projects have nobody to send a request to.
-    sampleProject: true,
+    // Not a listing on the server: requests stay on this device.
+    isProject: true,
+    source: project,
   };

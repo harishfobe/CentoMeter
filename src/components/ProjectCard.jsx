@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { publicAsset } from "../lib/publicAsset";
 import { bigPrice } from "../lib/listingSummary";
 import "../styles/project-card.css";
+import { areaText, projectPhotos } from "../data/projects";
 
 export const projectPrice = (price) => bigPrice({ price, mode: "BUY" });
 export const sqftText = (n) => n.toLocaleString("en-IN");
@@ -10,7 +11,9 @@ export const sqftText = (n) => n.toLocaleString("en-IN");
 /** Lowest to highest price across the sizes of the project. */
 export const priceRange = (project) => {
   const prices = project.options.map((o) => o.price);
-  return `${projectPrice(Math.min(...prices))} – ${projectPrice(Math.max(...prices))}`;
+  const low = projectPrice(Math.min(...prices));
+  const high = projectPrice(Math.max(...prices));
+  return low === high ? low : `${low} – ${high}`;
 };
 
 /** "2 & 3 BHK", "3 & 4 BHK villas" or "Plots": what a buyer can pick from. */
@@ -26,7 +29,6 @@ export const projectMix = (project) => {
 
 /** One whole development by a builder, not a single home. */
 export default function ProjectCard({ project, onOpen }) {
-  const sizes = project.options.map((o) => o.area);
   return (
     <article className="pj-card">
       <button
@@ -36,7 +38,7 @@ export default function ProjectCard({ project, onOpen }) {
         onClick={() => onOpen(project)}
       >
         <img
-          src={publicAsset(`/${project.image}.jpg`)}
+          src={publicAsset(projectPhotos(project)[0])}
           width="300"
           height="400"
           loading="lazy"
@@ -52,8 +54,7 @@ export default function ProjectCard({ project, onOpen }) {
             {project.locality} · {project.units} · {project.land}
           </span>
           <span className="pj-place">
-            {projectMix(project)} · {sqftText(Math.min(...sizes))}–
-            {sqftText(Math.max(...sizes))} sq ft
+            {projectMix(project)} · {areaText(project)} sq ft
           </span>
           <span className="pj-foot">
             <b>{priceRange(project)}</b>

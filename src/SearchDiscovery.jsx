@@ -2,6 +2,7 @@ import { SlidingIndicator } from "./lib/motionUi";
 import { usePageState } from "./lib/backStack";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Building,
   ArrowLeft,
   BedDouble,
   Building2,
@@ -45,6 +46,9 @@ import {
 import VillaIcon from "./components/VillaIcon";
 import "./styles/search-page.css";
 
+import { matchProjects } from "./lib/matchProjects";
+import { useProjects } from "./lib/projectStore";
+import { projectListing } from "./data/projects";
 const MAX_AREAS = 5;
 const RADII = [
   [0, "Exact area"],
@@ -60,8 +64,15 @@ const TYPE_ICON = {
   Apartment: Building2,
   Commercial: Store,
   PG: BedDouble,
+  Projects: Building,
 };
+const PROJECT_TYPES = [
+  ["Land", "Plot"],
+  ["Apartment", "Apartment"],
+  ["Villa", "Villa"],
+];
 const TILE_LABEL = {
+  Projects: "Projects",
   Land: "Plot",
   "Independent House": "House",
   Villa: "Villa",
@@ -245,7 +256,11 @@ export default function SearchDiscovery({
     [cityListings],
   );
   const centres = useMemo(() => areaCentres(cityListings), [cityListings]);
-  const types = propertyTypesFor(intent);
+  const types = [
+    ...propertyTypesFor(intent),
+    ...(intent === "BUY" ? ["Projects"] : []),
+  ];
+  const projectsOnly = f.type === "Projects";
   const areas = splitAreas(f.localities);
   const radius = Number(f.areaRadius) || 0;
 
@@ -438,15 +453,26 @@ export default function SearchDiscovery({
   };
 
   const draft = quick ? quickFilters(f) : { ...f };
+  const allProjects = useProjects();
+  const findProjects = (next) =>
+    matchProjects(allProjects, {
+      city,
+      mode: quickIntent,
+      query: quick || areas.length ? "" : term,
+      filters: next,
+    }).map(projectListing);
   const results = useMemo(
     () =>
-      cityListings.filter(
-        (p) =>
-          p.mode === quickIntent &&
-          matches(p, draft) &&
-          matchesSearchTerm(p, quick || areas.length ? "" : term),
-      ),
+      draft.type === "Projects"
+        ? findProjects(draft)
+        : cityListings.filter(
+            (p) =>
+              p.mode === quickIntent &&
+              matches(p, draft) &&
+              matchesSearchTerm(p, quick || areas.length ? "" : term),
+          ),
     [
+      allProjects,
       cityListings,
       quickIntent,
       quick,
@@ -458,8 +484,12 @@ export default function SearchDiscovery({
 
   const widen = useMemo(() => {
     if (results.length) return [];
-    const count = (patch) =>
-      modeListings.filter((p) => matches(p, { ...draft, ...patch })).length;
+    const count = (patch) => {
+      const next = { ...draft, ...patch };
+      return next.type === "Projects"
+        ? findProjects(next).length
+        : modeListings.filter((p) => matches(p, next)).length;
+    };
     const options = [];
     const detailsSet = DETAIL_KEYS.some(
       (k) => String(f[k] ?? filterDefaults[k]) !== String(filterDefaults[k]),
@@ -1022,7 +1052,32 @@ export default function SearchDiscovery({
               );
             })}
           </div>
-          {f.type !== "All" && (
+          {projectsOnly && (
+            <div className="sp-details">
+              <div className="sp-drow">
+                <p className="sp-label">Project type</p>
+                <div className="sp-wrap" role="group" aria-label="Project type">
+                  {PROJECT_TYPES.map(([value, label]) => {
+                    const on = f.projectType === value;
+                    return (
+                      <button
+                        type="button"
+                        key={value}
+                        aria-pressed={on}
+                        className={"sp-chip small" + (on ? " on" : "")}
+                        onClick={() =>
+                          setKey("projectType", on ? "Any" : value)
+                        }
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+          {f.type !== "All" && !projectsOnly && (
             <div className="sp-details" key={f.type + intent}>
               <div className="sp-details-head">
                 <b>{DETAILS_TITLE[f.type]}</b>
@@ -1111,7 +1166,7 @@ export default function SearchDiscovery({
           </div>
         </section>
 
-        <section className="sp-sec">
+        <section className="sp-sec" hidden={projectsOnly}>
           <h2>Listed by</h2>
           <div className="sp-even" role="group" aria-label="Listed by">
             {sellers.map((seller) => (
@@ -1132,7 +1187,13 @@ export default function SearchDiscovery({
 
         <section className="sp-sec">
           <div className="sp-sh">
-            <h2>{areas.length ? "In your areas" : "Suggested properties"}</h2>
+            <h2>
+              {areas.length
+                ? "In your areas"
+                : projectsOnly
+                  ? "Suggested projects"
+                  : "Suggested properties"}
+            </h2>
             {results.length > 0 && (
               <small>
                 {results.length} {results.length === 1 ? "match" : "matches"}
@@ -1216,7 +1277,7 @@ export default function SearchDiscovery({
           disabled={Boolean(f.min && f.max && Number(f.min) > Number(f.max))}
           onClick={apply}
         >
-          Show properties
+          Show {projectsOnly ? "projects" : "properties"}
         </button>
       </footer>
     </section>
