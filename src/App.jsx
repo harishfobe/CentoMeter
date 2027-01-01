@@ -2125,24 +2125,26 @@ export default function App() {
                   <PgHighlights p={detail} />
                 ) : null}
                 <section
-                  className="about-the-property"
+                  className="about-the-property pd-about"
                   aria-label="About the property"
                 >
-                  <h2>About the property</h2>
-                  <p className="description">
-                    {detail.description?.trim() ||
-                      (detail.type === "Land"
-                        ? `A well-connected plot in ${detail.locality || detail.city}. Ask about documents, access and visit timing.`
-                        : detail.type === "Commercial"
-                          ? detail.mode === "RENT"
-                            ? "Visible ground floor retail space with a wide frontage, suitable for shops, services or a compact showroom."
-                            : "A flexible commercial space with road access and a practical layout for a growing business. "
-                          : usesPgDetailLayout(detail)
-                            ? "Managed PG accommodation with furnished rooms, meals and essential services for a convenient stay."
-                            : usesHomeDetailLayout(detail)
-                              ? "A thoughtfully planned home with room for everyday living. Ask about visit timing and documents."
-                              : "A light-filled home with thoughtfully planned spaces, an airy living area and room for life to unfold. Enjoy the balance of a peaceful neighbourhood and easy access to the city’s everyday conveniences.")}
-                  </p>
+                  <div>
+                    <h2>About the property</h2>
+                    <p className="description">
+                      {detail.description?.trim() ||
+                        (detail.type === "Land"
+                          ? `A well-connected plot in ${detail.locality || detail.city}. Ask about documents, access and visit timing.`
+                          : detail.type === "Commercial"
+                            ? detail.mode === "RENT"
+                              ? "Visible ground floor retail space with a wide frontage, suitable for shops, services or a compact showroom."
+                              : "A flexible commercial space with road access and a practical layout for a growing business. "
+                            : usesPgDetailLayout(detail)
+                              ? "Managed PG accommodation with furnished rooms, meals and essential services for a convenient stay."
+                              : usesHomeDetailLayout(detail)
+                                ? "A thoughtfully planned home with room for everyday living. Ask about visit timing and documents."
+                                : "A light-filled home with thoughtfully planned spaces, an airy living area and room for life to unfold. Enjoy the balance of a peaceful neighbourhood and easy access to the city’s everyday conveniences.")}
+                    </p>
+                  </div>
                 </section>
                 {usesCommercialDetailLayout(detail) ? (
                   <CommercialFacilities p={detail} />

@@ -1439,3 +1439,28 @@
   color: var(--ink);
   font-size: 16px;
 }
+
+/* About the property / project: a section of its own, in an outlined box */
+.pd2.pd2 .pd-main .pd-about {
+  margin: 26px -16px 0;
+  padding: 20px 16px 0;
+  border-top: 8px solid var(--pd-band);
+}
+/* Buttons and the lister card have no band of their own, so close it here. */
+.pd2.pd2 .pd-main .pd-about:has(+ button, + .pd-lister) {
+  padding-bottom: 22px;
+  border-bottom: 8px solid var(--pd-band);
+}
+.pd2.pd2 .pd-about > div {
+  padding: 16px;
+  border: 1px solid var(--pd-line);
+  border-radius: 16px;
+}
+.pd2.pd2 .pd-main .pd-about h2 {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+.pd2.pd2 .pd-about .description {
+  overflow-wrap: anywhere;
+}

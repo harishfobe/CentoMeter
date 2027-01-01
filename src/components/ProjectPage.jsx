@@ -294,9 +294,13 @@ export default function ProjectPage({
             </>
           )}
 
-          <section className="pj-about" aria-label="About the project">
-            <h2>About the project</h2>
-            <p className="description">{project.about || aboutText(project)}</p>
+          <section className="pd-about" aria-label="About the project">
+            <div>
+              <h2>About the project</h2>
+              <p className="description">
+                {project.about || aboutText(project)}
+              </p>
+            </div>
           </section>
 
           <button
