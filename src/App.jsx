@@ -1,3 +1,4 @@
+import { withPlotSize } from "./lib/plotSize";
 import CityPicker from "./components/CityPicker";
 import { knowCities } from "./lib/indiaCities";
 import HomeDiscovery from "./components/HomeDiscovery";
@@ -880,7 +881,9 @@ export default function App() {
         drafts
           .map((d) => (d.agentId ? d : normalizePostedListing(d, profile.name)))
           .filter(Boolean),
-      ).map((p) => (p.agentId ? { ...p, ...agentState.overrides[p.id] } : p)),
+      ).map((p) =>
+        withPlotSize(p.agentId ? { ...p, ...agentState.overrides[p.id] } : p),
+      ),
     // catalog.version: re-read the live catalog after Supabase reloads it.
     [drafts, profile.name, agentState.overrides, catalog.version],
   );

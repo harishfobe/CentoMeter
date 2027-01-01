@@ -3,6 +3,7 @@
 // modules that import them always see the latest data after a reload.
 import { useSyncExternalStore } from "react";
 import { backendEnabled } from "./supabase";
+import { withPlotSize } from "./plotSize";
 
 export let properties = [];
 export let agentListings = [];
@@ -13,8 +14,8 @@ let error = "";
 const listeners = new Set();
 
 function publish(next) {
-  properties = next.properties;
-  agentListings = next.agentListings;
+  properties = next.properties.map(withPlotSize);
+  agentListings = next.agentListings.map(withPlotSize);
   agents = next.agents;
   version += 1;
   listeners.forEach((fn) => fn());
@@ -34,8 +35,8 @@ if (
     import("../data/agentListings.json"),
     import("../data/agents.json"),
   ]);
-  properties = p.default;
-  agentListings = l.default;
+  properties = p.default.map(withPlotSize);
+  agentListings = l.default.map(withPlotSize);
   agents = withLocalAgentEdits(a.default);
 }
 

@@ -1122,3 +1122,20 @@
   background: #fff;
   font-size: 16px;
 }
+.post-flow .plot-size {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+.post-flow .plot-size .field {
+  margin-bottom: 8px;
+}
+.post-flow .area-box .unit-fixed {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  cursor: default;
+}
+.post-flow .area-box input[readonly] {
+  background: var(--canvas);
+}

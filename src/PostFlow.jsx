@@ -40,7 +40,9 @@ import {
   commercialTypes,
   detailGroups,
   openLand,
+  measuredArea,
   priceExtras,
+  sizeFields,
   present,
   toSqft,
   factors,
@@ -55,6 +57,7 @@ import {
   pinAddress,
   postingSteps,
 } from "./lib/postingContext";
+import { areaFromDimensions } from "./lib/plotSize";
 import VillaIcon from "./components/VillaIcon";
 import CityPicker from "./components/CityPicker";
 import { cityNames } from "./data/cities";
@@ -398,7 +401,7 @@ export default function PostFlow({
       if (data.type === "PG" && !data.gender)
         found.gender = "Choose who the PG is suitable for.";
       const details = validateDetails(data);
-      for (const f of priceExtras(data))
+      for (const f of [...sizeFields(data), ...priceExtras(data)])
         if (details[f.key]) found[f.key] = details[f.key];
     }
     if (target === 2) Object.assign(found, validateDetails(data));
@@ -512,6 +515,7 @@ export default function PostFlow({
       readOnly = false,
       max,
       suffix = null,
+      value = data[key],
     } = {},
   ) => {
     const control = (
@@ -520,7 +524,7 @@ export default function PostFlow({
         aria-label={label}
         name={key}
         type={type}
-        value={data[key] ?? ""}
+        value={value ?? ""}
         placeholder={placeholder}
         readOnly={readOnly}
         autoComplete={
@@ -608,11 +612,27 @@ export default function PostFlow({
         onChange={(value) => set(f.key, value)}
       />
     ) : (
-      field(f.key, f.label, f)
+      field(
+        f.key,
+        f.label,
+        f.key === "plotArea" && housePlot
+          ? {
+              ...f,
+              value: housePlot,
+              readOnly: true,
+              hint: "Worked out from the plot width and length below.",
+            }
+          : f,
+      )
     );
   const rent = data.intent === "RENT",
     isLand = openLand(data),
+    measured = measuredArea(data),
     groups = detailGroups(data),
+    housePlot =
+      data.type !== "Land" &&
+      groups.some((g) => g.fields.some((f) => f.key === "width")) &&
+      areaFromDimensions(data),
     payload = listingFromPosting(data, draftId.current),
     busy = leaving || finishing || uploading || !photosReady;
   const basis = rent
@@ -918,6 +938,23 @@ export default function PostFlow({
                       ? `${money(data.price)} ${basis}`
                       : "Enter the amount in rupees."}
                   </p>
+                  {!!sizeFields(data).length && (
+                    <>
+                      <div className="plot-size">
+                        {sizeFields(data).map((f) =>
+                          field(f.key, f.label, {
+                            ...f,
+                            placeholder: "Optional",
+                            optional: false,
+                          }),
+                        )}
+                      </div>
+                      <p className="hint">
+                        The area is worked out from these. Leave both blank for
+                        a plot that is not a rectangle.
+                      </p>
+                    </>
+                  )}
                   {field(
                     "area",
                     isLand ? areaBasis(data) : `${areaBasis(data)} (sq ft)`,
@@ -925,7 +962,11 @@ export default function PostFlow({
                       type: "number",
                       min: 0.01,
                       placeholder: "Enter area",
-                      suffix: isLand ? (
+                      readOnly: !!measured,
+                      value: measured || data.area,
+                      suffix: measured ? (
+                        <span className="unit-select unit-fixed">sq ft</span>
+                      ) : isLand ? (
                         <select
                           className="unit-select"
                           aria-label="Area unit"
@@ -942,9 +983,11 @@ export default function PostFlow({
                     },
                   )}
                   <p className="hint">
-                    {Number(data.area) > 0
-                      ? `${sqft(toSqft(data))} sq ft`
-                      : "Use the measured property area; don’t guess."}
+                    {measured
+                      ? `${data.width} × ${data.length} ft = ${sqft(measured)} sq ft`
+                      : Number(data.area) > 0
+                        ? `${sqft(toSqft(data))} sq ft`
+                        : "Use the measured property area; don’t guess."}
                   </p>
                   {choices(
                     "negotiable",
@@ -1197,7 +1240,10 @@ export default function PostFlow({
                           </div>
                         )}
                       </dl>
-                      {reviewFields(priceExtras(data))}
+                      {reviewFields([
+                        ...sizeFields(data),
+                        ...priceExtras(data),
+                      ])}
                     </>,
                     LandPlot,
                   )}

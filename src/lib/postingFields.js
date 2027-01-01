@@ -12,6 +12,7 @@ import {
   VILLA_AMENITIES,
   WATER_SOURCES,
 } from "../propertyTypeIds";
+import { areaFromDimensions } from "./plotSize";
 // Posting UI descriptors mapped to existing repository fields, not a new property model.
 // Source: listingFit.js, HouseVillaDetails.jsx, LandDetails.jsx, CommercialDetails.jsx, PgDetails.jsx.
 export const present = (value) =>
@@ -39,7 +40,11 @@ export const factors = {
   acres: 43560,
   hectares: 107639.10417,
 };
+/** Width × length for a plot for sale; then the area is not typed by hand. */
+export const measuredArea = (d) =>
+  d.type === "Land" ? areaFromDimensions(d) : null;
 export const toSqft = (d) =>
+  measuredArea(d) ||
   Number(d.area) * (openLand(d) ? factors[d.areaUnit] || 1 : 1);
 const n = (key, label, extra = {}) => ({
   key,
@@ -119,12 +124,17 @@ const rentRules = () =>
     [available(), tenant(), s("pets", "Pets allowed", ["Yes", "No"])],
     { open: true },
   );
+const dimensions = () => [
+  n("width", "Plot width (ft)", { max: 20000, min: 0.01 }),
+  n("length", "Plot length (ft)", { max: 20000, min: 0.01 }),
+];
+/** Plots give their size beside the price, where the area is worked out. */
+export const sizeFields = (d) => (d.type === "Land" ? dimensions() : []);
 const access = (d) =>
   g(
-    "Dimensions & access",
+    d.type === "Land" ? "Road & facing" : "Dimensions & access",
     [
-      n("width", "Plot width (ft)", { max: 20000, min: 0.01 }),
-      n("length", "Plot length (ft)", { max: 20000, min: 0.01 }),
+      ...(d.type === "Land" ? [] : dimensions()),
       n("roadWidth", "Road width (ft)", { max: 500, min: 0.01 }),
       facing(),
       ...(d.type === "Land"
@@ -532,7 +542,11 @@ export function detailGroups(d) {
 }
 
 export function applicableFields(d) {
-  return [...priceExtras(d), ...detailGroups(d).flatMap((g) => g.fields)];
+  return [
+    ...sizeFields(d),
+    ...priceExtras(d),
+    ...detailGroups(d).flatMap((g) => g.fields),
+  ];
 }
 const numericKeys = new Set([
   "beds",
@@ -603,6 +617,9 @@ export function buildPayload(d) {
         ? [...v]
         : v;
   }
+  // A house plot with both sides measured has exactly that plot area.
+  if (home(d) && result.width && result.length)
+    result.plotArea = areaFromDimensions(result);
   if (
     applicableFields(d).some((f) => f.key === "carParking") &&
     present(d.carParking) &&

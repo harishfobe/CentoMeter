@@ -1,3 +1,5 @@
+import { agentListings, properties } from "../src/lib/catalog";
+import { withPlotSize } from "../src/lib/plotSize";
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import {
@@ -83,13 +85,39 @@ test("Agricultural land converts acres without bedroom/furnishing leakage", () =
     area: "1.2",
     areaUnit: "acres",
     furnishing: "Fully furnished",
-    width: "40",
-    length: "60",
   });
   assert.equal(p.area, 52272);
-  assert.equal(p.width, 40);
   assert.ok(!("beds" in p));
   assert.ok(!("furnishing" in p));
+});
+test("Plot area follows width and length when both are given", () => {
+  const plot = {
+    ...base,
+    type: "Land",
+    landType: "Residential",
+    area: "5",
+    areaUnit: "cents",
+  };
+  const p = buildPayload({ ...plot, width: "40", length: "62" });
+  assert.deepEqual([p.area, p.width, p.length], [2480, 40, 62]);
+  assert.equal(buildPayload({ ...plot, width: "40" }).area, 2178);
+  const house = buildPayload({
+    ...base,
+    type: "Independent House",
+    plotArea: "2400",
+    width: "35",
+    length: "57",
+  });
+  assert.equal(house.plotArea, 1995);
+});
+test("every sample plot agrees with its dimensions", () => {
+  const plots = [...properties, ...agentListings].filter(
+    (x) => x.type === "Land" && x.width && x.length,
+  );
+  assert.ok(plots.length > 10);
+  for (const x of plots) assert.equal(x.area, x.width * x.length, x.id);
+  const typed = { type: "Land", area: 1000 };
+  assert.equal(withPlotSize(typed), typed);
 });
 test("every plot area unit is saved in sq ft", () => {
   const sqft = (areaUnit) =>

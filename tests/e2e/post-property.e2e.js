@@ -255,7 +255,9 @@ test("all 17 property contexts keep inputs and review in sync without dropdowns"
     );
     await page.reload();
     const flow = page.locator(".post-flow");
-    for (const key of included)
+    // A plot's width and length sit with the price, where they set the area.
+    const sized = (key) => type === "Land" && ["width", "length"].includes(key);
+    for (const key of included.filter((k) => !sized(k)))
       await expect(
         flow.locator("#post-" + key),
         name + " input " + key,
