@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import ProjectPage from "../src/components/ProjectPage";
 import { buildProject, stepErrors } from "../src/lib/projectForm";
 import {
@@ -26,7 +26,12 @@ const form = {
   possession: "Dec 2028",
   units: "40",
   land: "3",
-  sizes: [{ bhk: "3", size: "", area: "2000", price: "12000000" }],
+  sizes: [
+    { bhk: "2", on: true, min: "1500", max: "1500", price: "9000000" },
+    { bhk: "3", on: true, min: "2000", max: "2400", price: "12000000" },
+    { bhk: "4", on: false, min: "", max: "", price: "" },
+    { bhk: "plot", on: false, min: "1200", max: "2400", price: "3000000" },
+  ],
   approvals: ["RERA", "DTCP"],
   facts: { Floors: "Ground + 1", Water: "" },
   amenities: ["Park"],
@@ -42,7 +47,7 @@ it("checks each step for what the project page needs", () => {
   const bad = {
     ...form,
     name: "",
-    sizes: [{ bhk: "2", size: "", area: "", price: "5" }],
+    sizes: [{ bhk: "2", on: true, min: "900", max: "800", price: "5" }],
     photos: [],
     point: null,
     phone: "1",
@@ -51,7 +56,7 @@ it("checks each step for what the project page needs", () => {
     [0, 1, 2, 3, 4, 5].map((s) => Object.keys(stepErrors(bad, s))),
   ).toEqual([
     ["name"],
-    ["area-0", "price-0"],
+    ["max-2", "price-2"],
     [],
     ["photos"],
     ["point"],
@@ -94,10 +99,24 @@ it("keeps properties out when Projects is picked", () => {
   }).map((p) => p.name);
   expect(names).toEqual(["Green Meadows"]);
 });
-it("shows one size as one figure, not a range", () => {
-  render(
-    <ProjectPage project={buildProject(form, "prj-my-2")} onBack={vi.fn()} />,
-  );
-  expect(screen.getByText("2,000 sq ft", { selector: "dd" })).toBeTruthy();
-  expect(screen.queryByText(/₹1\.2Cr – ₹1\.2Cr/)).toBeNull();
+it("opens the area range and price of the BHK that is tapped", () => {
+  const p = buildProject(form, "prj-my-2");
+  expect(p.options).toHaveLength(2);
+  render(<ProjectPage project={p} onBack={vi.fn()} />);
+  expect(screen.getByText("₹90L onwards")).toBeTruthy();
+  expect(screen.getByText("1,500 sq ft", { selector: "dd" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "3 BHK" }));
+  expect(screen.getByText("2,000 to 2,400 sq ft")).toBeTruthy();
+  expect(screen.getByText("₹1.2Cr", { selector: "dd" })).toBeTruthy();
+});
+it("asks for at least one BHK, and gives plots one area range", () => {
+  const sizes = form.sizes.map((s) => ({ ...s, on: false }));
+  expect(stepErrors({ ...form, sizes }, 1)).toEqual({
+    sizes: "Choose at least one BHK.",
+  });
+  const plots = { ...form, sizes, image: "land" };
+  expect(stepErrors(plots, 1)).toEqual({});
+  expect(buildProject(plots).options).toEqual([
+    { label: "Plot", area: 1200, areaMax: 2400, price: 3000000 },
+  ]);
 });

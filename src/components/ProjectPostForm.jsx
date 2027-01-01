@@ -10,9 +10,7 @@ import {
   LandPlot,
   LocateFixed,
   MapPin,
-  Plus,
   Ruler,
-  Trash2,
   X,
 } from "lucide-react";
 import PhoneInput from "./PhoneInput";
@@ -21,6 +19,7 @@ import VillaIcon from "./VillaIcon";
 import LoadingSkeleton from "./LoadingSkeleton";
 import ProjectResultCard from "./ProjectResultCard";
 import { projectPrice, sqftText } from "./ProjectCard";
+import { areaText } from "../data/projects";
 import useOverlayBack from "../OverlayHistory";
 import { compressPhotos } from "../JourneyUX";
 import { cities } from "../data/cities";
@@ -30,9 +29,10 @@ import {
   MAX_PROJECT_PHOTOS,
   PROJECT_FORMS,
   PROJECT_STEPS,
+  BHKS,
   blankProject,
-  blankSize,
   buildProject,
+  chosenSizes,
   stepErrors,
 } from "../lib/projectForm";
 import {
@@ -57,7 +57,7 @@ const TITLES = [
 ];
 const INTROS = [
   "One listing covers the whole project.",
-  "Add each size you sell. Buyers see the lowest and highest price.",
+  "Enter the smallest and largest area you sell, and the starting price.",
   "Add what you know. Everything here can stay blank.",
   `Add 1–${MAX_PROJECT_PHOTOS} clear photos. The first photo becomes the cover.`,
   "Place the pin where the project is, then enter the locality.",
@@ -117,12 +117,12 @@ export default function ProjectPostForm({
         ? data[key].filter((x) => x !== value)
         : [...data[key], value],
     );
-  const setSize = (i, key, value) => {
+  const setSize = (bhk, key, value) => {
     set(
       "sizes",
-      data.sizes.map((s, n) => (n === i ? { ...s, [key]: value } : s)),
+      data.sizes.map((s) => (s.bhk === bhk ? { ...s, [key]: value } : s)),
     );
-    setErrors((e) => ({ ...e, [`${key}-${i}`]: "" }));
+    setErrors((e) => ({ ...e, [`${key}-${bhk}`]: "" }));
   };
 
   const move = (next) => {
@@ -276,20 +276,19 @@ export default function ProjectPostForm({
         {...props}
       />,
     );
-  const sizeField = (i, key, label, props = {}) =>
+  const sizeField = (s, key, label, props = {}) =>
     wrap(
-      `${key}-${i}`,
+      `${key}-${s.bhk}`,
       label,
       <input
         type="number"
         inputMode="numeric"
-        aria-label={`${label} ${i + 1}`}
-        value={data.sizes[i][key]}
-        onChange={(e) => setSize(i, key, e.target.value)}
-        {...invalid(`${key}-${i}`)}
+        aria-label={plot ? label : `${s.bhk} BHK ${label}`}
+        value={s[key]}
+        onChange={(e) => setSize(s.bhk, key, e.target.value)}
+        {...invalid(`${key}-${s.bhk}`)}
         {...props}
       />,
-      key === "size",
     );
   const chips = (label, options, selected, choose) => (
     <div className="options" role="group" aria-label={label}>
@@ -540,89 +539,63 @@ export default function ProjectPostForm({
 
               {step === 1 && (
                 <>
-                  {data.sizes.map((s, i) => {
-                    const area = Number(s.area);
-                    const price = Number(s.price);
-                    return (
-                      <section className="pj-box" key={i}>
-                        <div className="pj-box-head">
-                          <h2>
-                            {plot ? "Plot size" : "Home size"} {i + 1}
-                          </h2>
-                          {data.sizes.length > 1 && (
+                  {!plot && (
+                    <section className="pj-box">
+                      <h2>Which homes do you sell?</h2>
+                      <p className="pj-note-text">
+                        Tap each BHK to add its area and price.
+                      </p>
+                      <div className="pj-beds" role="group" aria-label="BHK">
+                        {BHKS.map((n) => {
+                          const on = data.sizes.find((s) => s.bhk === n).on;
+                          return (
                             <button
                               type="button"
-                              className="pj-remove"
-                              aria-label={`Remove size ${i + 1}`}
-                              onClick={() => {
-                                setErrors({});
-                                set(
-                                  "sizes",
-                                  data.sizes.filter((_, n) => n !== i),
-                                );
-                              }}
+                              key={n}
+                              className={`chip ${on ? "selected" : ""}`}
+                              aria-pressed={on}
+                              onClick={() => setSize(n, "on", !on)}
                             >
-                              <Trash2 size={18} />
+                              {n} BHK
                             </button>
-                          )}
-                        </div>
-                        {plot ? (
-                          sizeField(i, "size", "Dimensions (ft)", {
-                            type: "text",
-                            inputMode: "text",
-                            placeholder: "30 × 40",
-                            maxLength: 20,
-                          })
-                        ) : (
-                          <div
-                            className="pj-beds"
-                            role="group"
-                            aria-label={`Bedrooms ${i + 1}`}
-                          >
-                            {["1", "2", "3", "4", "5"].map((n) => (
-                              <button
-                                type="button"
-                                key={n}
-                                className={`chip ${s.bhk === n ? "selected" : ""}`}
-                                aria-pressed={s.bhk === n}
-                                onClick={() => setSize(i, "bhk", n)}
-                              >
-                                {n} BHK
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                          );
+                        })}
+                      </div>
+                      {errors.sizes && (
+                        <p className="error pj-note-text" role="alert">
+                          {errors.sizes}
+                        </p>
+                      )}
+                    </section>
+                  )}
+                  {chosenSizes(data).map((s) => {
+                    const min = Number(s.min);
+                    const price = Number(s.price);
+                    return (
+                      <section className="pj-box" key={s.bhk}>
+                        <h2>{plot ? "Plot area and price" : `${s.bhk} BHK`}</h2>
                         <div className="pj-pair">
-                          {sizeField(
-                            i,
-                            "area",
-                            plot ? "Area (sq ft)" : "Built-up (sq ft)",
-                            { placeholder: "1200" },
-                          )}
-                          {sizeField(i, "price", "Price (₹)", {
-                            placeholder: "6000000",
+                          {sizeField(s, "min", "Min area (sq ft)", {
+                            placeholder: "1200",
+                          })}
+                          {sizeField(s, "max", "Max area (sq ft)", {
+                            placeholder: "1800",
                           })}
                         </div>
-                        {area >= 100 && price >= 100000 && (
+                        {sizeField(s, "price", "Starting price (₹)", {
+                          placeholder: "6000000",
+                        })}
+                        {min >= 100 && price >= 100000 && (
                           <p className="pj-sum">
-                            <b>{projectPrice(price)}</b>
+                            <b>{projectPrice(price)} onwards</b>
                             <span>
-                              ₹{sqftText(Math.round(price / area))}/sq ft
+                              ₹{sqftText(Math.round(price / min))}/sq ft
                             </span>
                           </p>
                         )}
                       </section>
                     );
                   })}
-                  {data.sizes.length < 6 && (
-                    <button
-                      type="button"
-                      className="secondary pj-add"
-                      onClick={() => set("sizes", [...data.sizes, blankSize()])}
-                    >
-                      <Plus size={16} aria-hidden="true" /> Add another size
-                    </button>
-                  )}
                   <section className="pj-box">
                     <h2>Whole project</h2>
                     <div className="pj-pair">
@@ -790,7 +763,7 @@ export default function ProjectPostForm({
                   {summary("Sizes", 1, Ruler, [
                     ...project.options.map((o) => [
                       o.label,
-                      `${sqftText(o.area)} sq ft · ${projectPrice(o.price)}`,
+                      `${areaText({ options: [o] })} sq ft · ${projectPrice(o.price)}`,
                     ]),
                     ["Total", project.units],
                     ["Land", project.land],

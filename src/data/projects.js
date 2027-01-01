@@ -132,11 +132,13 @@ export const projectPhotos = (project) =>
         (name) => `/${name}.jpg`,
       );
 
-export const areaText = (project) => {
-  const areas = project.options.map((o) => o.area);
-  return [...new Set([Math.min(...areas), Math.max(...areas)])]
+/** Smallest to largest area: "1,080–1,860", or one figure when they match. */
+export const areaText = ({ options }, between = "–") => {
+  const low = Math.min(...options.map((o) => o.area));
+  const high = Math.max(...options.map((o) => o.areaMax || o.area));
+  return [...new Set([low, high])]
     .map((a) => a.toLocaleString("en-IN"))
-    .join("–");
+    .join(between);
 };
 
 /** A project in the shape the map, site visit form and Activity understand. */

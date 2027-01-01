@@ -979,17 +979,9 @@
   border-radius: 16px;
   background: var(--paper);
 }
-.project-post .pj-box > h2,
-.project-post .pj-box-head h2 {
+.project-post .pj-box > h2 {
   font-size: 15px;
   font-weight: 500;
-}
-.project-post .pj-box-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 24px;
 }
 .project-post .pj-box fieldset {
   margin: 16px 0 0;
@@ -998,6 +990,10 @@
 .project-post .pj-box > h2 + .type-grid,
 .project-post .pj-box > h2 + .pj-note-text + .options {
   margin-top: 12px;
+}
+.project-post .pj-box .error.pj-note-text {
+  margin-top: 10px;
+  color: var(--danger);
 }
 .project-post .pj-note-text {
   margin-top: 4px;
@@ -1027,14 +1023,6 @@
   padding: 0;
   white-space: nowrap;
 }
-.project-post .pj-remove {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -10px -10px -10px 0;
-  color: var(--muted);
-}
 .project-post .pj-sum {
   display: flex;
   justify-content: space-between;
@@ -1048,11 +1036,6 @@
 }
 .project-post .pj-sum b {
   font-weight: 500;
-}
-.project-post .pj-add {
-  width: 100%;
-  margin-top: 12px;
-  border-style: dashed;
 }
 .project-post .pj-preview {
   margin-top: 16px;

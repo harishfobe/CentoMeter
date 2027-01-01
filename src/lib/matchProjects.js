@@ -62,7 +62,8 @@ export function matchProjects(
             String(f.beds)
               .split(",")
               .includes(String(parseInt(o.label, 10)))) &&
-          (!f.minArea || o.area >= f.minArea * (sqft[f.unit] || 1)),
+          (!f.minArea ||
+            (o.areaMax || o.area) >= f.minArea * (sqft[f.unit] || 1)),
       ),
   );
 }

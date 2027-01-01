@@ -41,7 +41,8 @@ const DRAFT = "centometer-project-draft";
 export const readProjectDraft = () => {
   try {
     const draft = JSON.parse(localStorage.getItem(DRAFT));
-    return draft?.data?.sizes?.length ? draft : null;
+    // Drafts from before area ranges cannot be filled back in.
+    return draft?.data?.sizes?.every((s) => "min" in s) ? draft : null;
   } catch {
     return null;
   }

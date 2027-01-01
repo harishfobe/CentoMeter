@@ -12,6 +12,8 @@ export const sqftText = (n) => n.toLocaleString("en-IN");
 export const priceRange = (project) => {
   const prices = project.options.map((o) => o.price);
   const low = projectPrice(Math.min(...prices));
+  // A size with an area range has only its starting price.
+  if (project.options.some((o) => o.areaMax > o.area)) return `${low} onwards`;
   const high = projectPrice(Math.max(...prices));
   return low === high ? low : `${low} – ${high}`;
 };

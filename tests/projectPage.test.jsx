@@ -13,7 +13,8 @@ const byId = (id) => projects.find((p) => p.id === id);
 it("shows sizes, BHK and RERA for apartments and villas", () => {
   for (const id of ["prj-coimbatore-1", "prj-coimbatore-2"]) {
     render(<ProjectPage project={byId(id)} onBack={vi.fn()} />);
-    expect(screen.getByText("2 BHK and 3 BHK")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "2 BHK" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "3 BHK" })).toBeTruthy();
     expect(screen.getByText("RERA approved")).toBeTruthy();
     expect(screen.queryByText("DTCP approved")).toBeNull();
     expect(screen.getByLabelText("EMI calculator")).toBeTruthy();

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -9,7 +9,7 @@ import {
 import WhatsAppIcon from "./WhatsAppIcon";
 import { ListedBy } from "./PropertyMore";
 import { contactProject } from "../lib/projectContact";
-import { projectListing, projectPhotos } from "../data/projects";
+import { areaText, projectListing, projectPhotos } from "../data/projects";
 import DetailHero from "./DetailHero";
 import LoadingSkeleton from "./LoadingSkeleton";
 import NearView from "./NearView";
@@ -17,20 +17,50 @@ import MapView from "../MapView";
 import { EmiCalculator } from "../PropertyExtras";
 import { openExternal } from "../lib/externalLink";
 import { publicAsset } from "../lib/publicAsset";
-import { priceRange, projectMix, projectPrice, sqftText } from "./ProjectCard";
+import { priceRange, projectMix, projectPrice } from "./ProjectCard";
 import "../styles/project-card.css";
 
-const areaRange = (project) => {
-  const areas = project.options.map((o) => o.area);
-  const low = sqftText(Math.min(...areas));
-  const high = sqftText(Math.max(...areas));
-  return low === high ? `${low} sq ft` : `${low} to ${high} sq ft`;
-};
-
-const bedrooms = (project) =>
-  [...new Set(project.options.map((o) => `${parseInt(o.label, 10)} BHK`))].join(
-    " and ",
+/** Each BHK opens its own area range and starting price; plots have one set. */
+function Sizes({ project }) {
+  const groups = new Map();
+  for (const o of project.options) {
+    const name =
+      project.image === "land" ? "Plot" : `${parseInt(o.label, 10)} BHK`;
+    groups.set(name, [...(groups.get(name) || []), o]);
+  }
+  const names = [...groups.keys()].sort();
+  const [picked, setPicked] = useState(names[0]);
+  const options = groups.get(picked) || project.options;
+  return (
+    <>
+      <h2>Sizes and prices</h2>
+      {project.image !== "land" && (
+        <div className="pj-bhk" role="group" aria-label="Choose a BHK">
+          {names.map((name) => (
+            <button
+              type="button"
+              key={name}
+              aria-pressed={name === picked}
+              onClick={() => setPicked(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      <dl className="land-details-list">
+        <div>
+          <dt>{project.image === "land" ? "Plot area" : "Built-up area"}</dt>
+          <dd>{areaText({ options }, " to ")} sq ft</dd>
+        </div>
+        <div>
+          <dt>Starting price</dt>
+          <dd>{projectPrice(Math.min(...options.map((o) => o.price)))}</dd>
+        </div>
+      </dl>
+    </>
   );
+}
 
 /** The property page's contact bar. */
 function ContactBar({ project }) {
@@ -130,7 +160,6 @@ export default function ProjectPage({
   onVisit,
   onRemove,
 }) {
-  const plot = project.image === "land";
   // The same pin the property map draws, at the project's starting price.
   const start = projectListing(project);
   const [lat, lng] = project.point;
@@ -174,23 +203,7 @@ export default function ProjectPage({
             </div>
           </header>
 
-          <h2>Sizes</h2>
-          <dl className="land-details-list">
-            {!plot && (
-              <div>
-                <dt>Configuration</dt>
-                <dd>{bedrooms(project)}</dd>
-              </div>
-            )}
-            <div>
-              <dt>{plot ? "Plot area" : "Built-up area"}</dt>
-              <dd>{areaRange(project)}</dd>
-            </div>
-            <div>
-              <dt>Starting price</dt>
-              <dd>{projectPrice(start.price)}</dd>
-            </div>
-          </dl>
+          <Sizes key={project.id} project={project} />
 
           {project.about && (
             <>

@@ -31,7 +31,15 @@ export const PROJECT_FORMS = {
   },
 };
 
-export const blankSize = () => ({ bhk: "2", size: "", area: "", price: "" });
+export const BHKS = ["1", "2", "3", "4", "5"];
+const PLOT = "plot";
+const blankSize = (bhk) => ({ bhk, on: false, min: "", max: "", price: "" });
+
+/** The sizes on offer: one set for plots, one for each chosen BHK. */
+export const chosenSizes = ({ image, sizes }) =>
+  image === "land"
+    ? sizes.filter((s) => s.bhk === PLOT)
+    : sizes.filter((s) => s.on && s.bhk !== PLOT);
 
 /** Turns the form into the record the project page reads. */
 export function buildProject(data, id = `prj-my-${Date.now()}`) {
@@ -53,16 +61,14 @@ export function buildProject(data, id = `prj-my-${Date.now()}`) {
         : data.status,
     units: `${Number(data.units)} ${form.units}`,
     land: `${Number(data.land)} acres`,
-    options: data.sizes.map((s) => {
-      const area = Number(s.area);
-      return {
-        label: plot
-          ? `${s.size.trim() || `${area} sq ft`} plot`
-          : `${s.bhk} BHK${data.image === "villa" ? " villa" : ""}`,
-        area,
-        price: Number(s.price),
-      };
-    }),
+    options: chosenSizes(data).map((s) => ({
+      label: plot
+        ? "Plot"
+        : `${s.bhk} BHK${data.image === "villa" ? " villa" : ""}`,
+      area: Number(s.min),
+      areaMax: Number(s.max),
+      price: Number(s.price),
+    })),
     approvals: form.approvals.filter((a) => data.approvals.includes(a)),
     facts: form.facts
       .map((label) => [label, (data.facts[label] || "").trim()])
@@ -96,7 +102,7 @@ export const blankProject = (city, phone) => ({
   possession: "",
   units: "",
   land: "",
-  sizes: [blankSize()],
+  sizes: [...BHKS, PLOT].map(blankSize),
   approvals: [],
   facts: {},
   amenities: [],
@@ -114,12 +120,18 @@ export function stepErrors(data, step) {
     if (!data.builder.trim()) found.builder = "Enter the builder name.";
   }
   if (step === 1) {
-    data.sizes.forEach((s, i) => {
-      if (!(Number(s.area) >= 100))
-        found[`area-${i}`] = "Enter 100 sq ft or more.";
+    const sizes = chosenSizes(data);
+    if (!sizes.length) found.sizes = "Choose at least one BHK.";
+    for (const s of sizes) {
+      if (!(Number(s.min) >= 100))
+        found[`min-${s.bhk}`] = "Enter 100 sq ft or more.";
+      if (!(Number(s.max) >= 100))
+        found[`max-${s.bhk}`] = "Enter 100 sq ft or more.";
+      else if (Number(s.max) < Number(s.min))
+        found[`max-${s.bhk}`] = "Must not be below the minimum.";
       if (!(Number(s.price) >= 100000))
-        found[`price-${i}`] = "Enter ₹1,00,000 or more.";
-    });
+        found[`price-${s.bhk}`] = "Enter ₹1,00,000 or more.";
+    }
     if (!(Number(data.units) > 0))
       found.units = `Enter the total ${PROJECT_FORMS[data.image].units}.`;
     if (!(Number(data.land) > 0)) found.land = "Enter the land area in acres.";
