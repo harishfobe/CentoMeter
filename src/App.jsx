@@ -1,3 +1,5 @@
+import CityPicker from "./components/CityPicker";
+import { knowCities } from "./lib/indiaCities";
 import HomeDiscovery from "./components/HomeDiscovery";
 import Empty from "./components/Empty";
 import { savePostedListing } from "./lib/savePostedListing";
@@ -268,11 +270,13 @@ function PropertySearch({ city, value, onChange, onSearch, inputRef }) {
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(-1);
   const suggestions = useMemo(() => {
-    const landmarks = landmarkSuggestions[city].map(([name, locality]) => ({
-      name,
-      locality,
-      kind: "Landmark",
-    }));
+    const landmarks = (landmarkSuggestions[city] || []).map(
+      ([name, locality]) => ({
+        name,
+        locality,
+        kind: "Landmark",
+      }),
+    );
     const localities = [
       ...new Set(
         properties.filter((p) => p.city === city).map((p) => p.locality),
@@ -1234,6 +1238,25 @@ export default function App() {
       setCompareIds(activityView.compareIds);
     }
   };
+  const [cityOpen, setCityOpen] = useState(false);
+  const cityCounts = useMemo(() => {
+    const counts = { BUY: {}, RENT: {} };
+    const add = (of, name) => (of[name] = (of[name] || 0) + 1);
+    for (const p of openProperties)
+      if (counts[p.mode]) add(counts[p.mode], p.city);
+    // Projects are for sale only, and the results list them too.
+    for (const p of projects) add(counts.BUY, p.city);
+    return counts;
+  }, [openProperties, projects]);
+  // A listing posted in another city needs that city's place on the map.
+  useEffect(() => {
+    const unknown = Object.keys({
+      ...cityCounts.BUY,
+      ...cityCounts.RENT,
+    }).filter((name) => !centers[name]);
+    if (unknown.length) knowCities(unknown).catch(() => {});
+  }, [cityCounts]);
+  const emptyCity = !cityCounts[mode]?.[city];
   const selectCity = (c) => {
     setNearPlace(null);
     mapViewport.current = null;
@@ -1521,6 +1544,7 @@ export default function App() {
             onOpen={open}
             onOpenAgents={() => navigate("agents")}
             onCityChange={selectCity}
+            cityCounts={cityCounts}
             onApply={(nextFilters, area, intent) => {
               const nextMode = intent === "RENT" ? "RENT" : "BUY";
               intentFilters.current[nextMode] = nextFilters;
@@ -1575,22 +1599,29 @@ export default function App() {
             priceUnit={priceUnit}
           />
         )}
+        {cityOpen && (
+          <CityPicker
+            city={city}
+            title={`Where do you want to ${mode === "RENT" ? "rent" : "buy"}?`}
+            counts={cityCounts[mode]}
+            onPick={selectCity}
+            onClose={() => setCityOpen(false)}
+          />
+        )}
         {browse && view !== "map" && (
           <>
             <section className="explore-heading" aria-label="Property search">
-              <div className="header-location">
-                <MapPin size={17} />
-                <select
-                  aria-label="Select city"
-                  value={city}
-                  onChange={(e) => selectCity(e.target.value)}
-                >
-                  {Object.keys(centers).map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-                <ChevronDown size={15} />
-              </div>
+              <button
+                type="button"
+                className="header-location"
+                aria-label={`${city}. Change city`}
+                aria-haspopup="dialog"
+                onClick={() => setCityOpen(true)}
+              >
+                <MapPin size={17} aria-hidden="true" />
+                <b>{city}</b>
+                <ChevronDown size={15} aria-hidden="true" />
+              </button>
               <div className="search-controls">
                 <PropertySearch
                   city={city}
@@ -1818,6 +1849,7 @@ export default function App() {
                   onOpen={open}
                   priceUnit={priceUnit}
                   mode={mode}
+                  onCities={emptyCity ? () => setCityOpen(true) : null}
                   onProjects={() => openType("Projects")}
                   onBrowse={() => {
                     setFilters(initialFilters);
@@ -1988,7 +2020,15 @@ export default function App() {
                             ),
                     )}
                   </MotionList>
-                  {!sorted.length && !listedProjects.length && (
+                  {!sorted.length && !listedProjects.length && emptyCity && (
+                    <Empty
+                      title={`No properties in ${city} yet`}
+                      description="Be the first to list one here, or choose another city."
+                      action="Choose another city"
+                      onAction={() => setCityOpen(true)}
+                    />
+                  )}
+                  {!sorted.length && !listedProjects.length && !emptyCity && (
                     <Empty
                       title="No properties found"
                       description={

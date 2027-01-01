@@ -102,7 +102,7 @@ export default function MapView({
       keyboard: !staticView,
       tapHold: !staticView,
     }).setView(
-      viewport?.center || centers[city],
+      viewport?.center || focusPoint || centers[city] || centers.Coimbatore,
       viewport?.zoom || (window.innerWidth < 700 ? 11 : 12),
     );
     map.current = m;
@@ -206,7 +206,7 @@ export default function MapView({
   );
   useEffect(() => {
     map.current.setView(
-      focusPoint || viewport?.center || centers[city],
+      focusPoint || viewport?.center || centers[city] || centers.Coimbatore,
       focusPoint ? 14 : viewport?.zoom || (window.innerWidth < 700 ? 11 : 12),
     );
   }, [city, resetKey, focusPoint?.[0], focusPoint?.[1]]);

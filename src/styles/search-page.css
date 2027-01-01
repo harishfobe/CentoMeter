@@ -68,7 +68,7 @@
   font-weight: 500;
   letter-spacing: 0;
 }
-.sp-city {
+.search-page .sp-city {
   position: relative;
   display: flex;
   align-items: center;
@@ -79,13 +79,6 @@
   background: var(--sp-soft);
   font-size: 12px;
   font-weight: 500;
-}
-.sp-city select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
 }
 .sp-seg {
   display: flex;

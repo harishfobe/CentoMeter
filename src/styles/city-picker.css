@@ -1,0 +1,324 @@
+/* City names that open the page */
+.app-shell .explore-heading button.header-location:not(#_) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.header-location b {
+  padding: 0 4px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Choose a city: full-screen page */
+.city-page {
+  position: fixed;
+  z-index: 2500;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.city-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 16px
+    calc(28px + env(safe-area-inset-bottom));
+}
+.city-page button {
+  margin: 0;
+  border: 0;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.city-page .city-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.06);
+}
+.city-page h1 {
+  margin: 20px 0 0;
+  outline: none;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+.city-page .city-sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.city-page h2 {
+  margin: 22px 0 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.city-page .city-locate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.city-locate > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.city-locate i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.city-page .city-notice {
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.city-page .city-notice:empty {
+  display: none;
+}
+.city-art {
+  flex: none;
+  width: 64px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.city-art .sun {
+  fill: var(--brand);
+  stroke: none;
+}
+.city-page .city-now {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--brand);
+  border-radius: 18px;
+  background: var(--brand-soft);
+}
+.city-now > span {
+  display: grid;
+  gap: 2px;
+}
+.city-now i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+}
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.city-page .city-grid button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.city-grid .city-art {
+  margin-bottom: 10px;
+}
+.city-page :is(.city-now, .city-grid) b {
+  font-size: 16px;
+  font-weight: 500;
+}
+.city-page small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.city-page button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .city-page:not(.is-leaving) {
+    animation: city-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .city-page button {
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .city-page button:active {
+    transform: scale(0.97);
+  }
+}
+@keyframes city-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.city-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 20px;
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+.city-search:focus-within {
+  border-color: var(--brand);
+}
+.city-search > svg {
+  flex: none;
+  color: var(--brand);
+}
+.city-page .city-search input:not(#_) {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+}
+.city-search button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+.city-page .city-search + .city-locate {
+  margin-top: 12px;
+}
+.city-page .city-retry {
+  padding: 8px 4px;
+  background: none;
+  color: var(--brand-text);
+  font-weight: 500;
+}
+.city-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.city-page .city-chips button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+}
+.city-list,
+.city-states {
+  margin: 14px 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  list-style: none;
+}
+.city-states {
+  margin-top: 0;
+}
+.city-states ul {
+  margin: 0;
+  padding: 0 0 8px;
+  background: var(--canvas);
+  list-style: none;
+}
+.city-states > div + div,
+.city-list li + li {
+  border-top: 1px solid var(--line);
+}
+.city-page :is(.city-row, .city-state) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 16px;
+  background: none;
+}
+.city-page .city-states .city-row {
+  min-height: 44px;
+  padding-left: 24px;
+}
+.city-row > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.city-page :is(.city-row, .city-state) b {
+  font-size: 14px;
+  font-weight: 400;
+}
+.city-page .city-state b {
+  flex: 1;
+  font-weight: 500;
+}
+.city-page .city-state small {
+  margin: 0;
+}
+.city-state svg {
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+.city-state[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.city-row em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+}
+.city-row > svg,
+.city-page .city-row[aria-current] b {
+  color: var(--brand-text);
+}
+.city-page .city-none,
+.city-page .city-credit {
+  margin: 20px 2px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.city-page .city-credit {
+  font-size: 11px;
+}

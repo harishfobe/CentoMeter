@@ -1,8 +1,7 @@
-import { centers as cityCenters, cityListLabel } from "./data/cities";
+import { centers as cityCenters } from "./data/cities";
 import { canonicalizePropertyType } from "./propertyTypeIds";
 import { listedByRole } from "./listingFit";
 export const centers = cityCenters;
-export { cityListLabel };
 export { PROPERTY_TYPE, canonicalizePropertyType } from "./propertyTypeIds";
 export function money(value) {
   if (value == null || (typeof value === "string" && !value.trim())) return "—";

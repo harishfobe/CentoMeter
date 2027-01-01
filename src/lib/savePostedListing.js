@@ -1,8 +1,4 @@
-import {
-  cityForLocation,
-  cityListLabel,
-  normalizePostedListing,
-} from "../PropertyModel";
+import { cityForLocation, normalizePostedListing } from "../PropertyModel";
 import { registerExactLocation } from "./locationAccess";
 import { updateStore } from "./agentStore";
 import { stagePrivateDetails } from "./backend";
@@ -16,7 +12,7 @@ export async function savePostedListing({
 }) {
   const pinCity = cityForLocation(d.location);
   if (!pinCity)
-    throw new Error("Choose a pin within 60 km of " + cityListLabel + ".");
+    throw new Error("Choose a pin within 60 km of the city you picked.");
   const id = agent
     ? editing?.agentId === agent.id
       ? editing.id

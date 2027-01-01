@@ -239,7 +239,7 @@ export function stepErrors(data, step) {
     found.photos = "Add at least one photo.";
   if (step === 4) {
     if (!data.point || !cityForLocation(data.point))
-      found.point = "Place the map pin in a listed city.";
+      found.point = "Place the map pin within 60 km of the city.";
     if (!data.locality.trim()) found.locality = "Enter the locality.";
   }
   if (step === 5) {

@@ -5,6 +5,7 @@ import {
   Building2,
   Camera,
   Check,
+  ChevronDown,
   ChevronRight,
   ClipboardList,
   LandPlot,
@@ -23,7 +24,7 @@ import { priceRange, sqftText } from "./ProjectCard";
 import { areaText } from "../data/projects";
 import useOverlayBack from "../OverlayHistory";
 import { compressPhotos } from "../JourneyUX";
-import { cities } from "../data/cities";
+import CityPicker from "./CityPicker";
 import { cityForLocation } from "../PropertyModel";
 import { useStepMotion } from "../lib/appMotion";
 import {
@@ -90,6 +91,7 @@ export default function ProjectPostForm({
   const [busy, setBusy] = useState(false);
   const [typed, setTyped] = useState("");
   const [editing, setEditing] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
   const [saved, setSaved] = useState("");
   const [draftNote, setDraftNote] = useState(draft ? "all" : "");
   const heading = useRef(null);
@@ -353,6 +355,14 @@ export default function ProjectPostForm({
 
   return (
     <section className="post-flow project-post">
+      {cityOpen && (
+        <CityPicker
+          city={data.city}
+          title="Where is the project?"
+          onPick={(name) => setData((d) => ({ ...d, city: name, point: null }))}
+          onClose={() => setCityOpen(false)}
+        />
+      )}
       <form className="shell" onSubmit={next} noValidate>
         <header>
           <button
@@ -787,21 +797,16 @@ export default function ProjectPostForm({
                     {wrap(
                       "city",
                       "City",
-                      <select
-                        aria-label="City"
-                        value={data.city}
-                        onChange={(e) =>
-                          setData((d) => ({
-                            ...d,
-                            city: e.target.value,
-                            point: null,
-                          }))
-                        }
+                      <button
+                        type="button"
+                        className="pj-city"
+                        aria-label={`City: ${data.city}. Change`}
+                        aria-haspopup="dialog"
+                        onClick={() => setCityOpen(true)}
                       >
-                        {cities.map((c) => (
-                          <option key={c.name}>{c.name}</option>
-                        ))}
-                      </select>,
+                        {data.city}
+                        <ChevronDown size={18} aria-hidden="true" />
+                      </button>,
                     )}
                     <Suspense fallback={<LoadingSkeleton kind="map" />}>
                       <PostLocationMap

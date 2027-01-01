@@ -342,3 +342,8 @@
     font-size: 14px;
   }
 }
+
+/* A short list still fills the screen with its own background. */
+.app-shell.view-results .listing-panel {
+  min-height: calc(100dvh - 280px);
+}

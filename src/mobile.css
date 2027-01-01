@@ -2162,14 +2162,6 @@ a:focus-visible {
 .app-shell .explore-heading .header-location > svg:first-child {
   color: var(--brand);
 }
-.app-shell .explore-heading .header-location select {
-  min-height: 44px;
-  max-width: 100%;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink);
-  padding: 8px 4px;
-}
 .app-shell .explore-heading .search-controls {
   width: 100%;
   max-width: none;
@@ -2295,9 +2287,6 @@ a:focus-visible {
   .app-shell .explore-heading .header-location {
     min-height: 44px;
     margin: 0 2px;
-  }
-  .app-shell .explore-heading .header-location select {
-    font-size: 12px;
   }
   .agent-page .page-intro {
     margin-top: 8px;
@@ -2931,8 +2920,6 @@ a:focus-visible {
   .app-shell .search-box input,
   .app-shell .search-discovery-form input,
   .app-shell .sort-row select,
-  .app-shell .header-location select,
-  .app-shell .explore-heading .header-location select,
   .app-shell .agent-filter-bar select,
   .app-shell .agent-finder > .agent-filter-bar > input,
   .app-shell .agent-finder > .agent-filter-bar > select {

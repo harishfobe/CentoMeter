@@ -77,7 +77,19 @@ it("hides projects for renters and gives empty results a recovery action", () =>
     <HomeDiscovery {...defaults} items={[home]} mode="RENT" />,
   );
   expect(screen.queryByRole("heading", { name: "Projects" })).toBeNull();
+  // A city with only projects shows those instead of an empty message.
   app.rerender(<HomeDiscovery {...defaults} items={[]} />);
+  expect(screen.getByRole("heading", { name: "Projects" })).toBeTruthy();
+  const onCities = vi.fn();
+  app.rerender(
+    <HomeDiscovery {...defaults} items={[]} city="Pune" onCities={onCities} />,
+  );
+  expect(
+    screen.getByRole("heading", { name: "No properties in Pune yet" }),
+  ).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Choose another city" }));
+  expect(onCities).toHaveBeenCalledOnce();
+  app.rerender(<HomeDiscovery {...defaults} items={[]} mode="RENT" />);
   expect(
     screen.getByRole("heading", { name: "No properties found" }),
   ).toBeTruthy();

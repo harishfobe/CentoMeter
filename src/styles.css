@@ -139,16 +139,6 @@ img {
   border-left: 1px solid var(--line);
   padding-left: 27px;
 }
-.header-location select {
-  border: 0;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 500;
-  appearance: none;
-  padding: 10px 4px;
-  cursor: pointer;
-  color: var(--ink);
-}
 .header-end {
   margin-left: auto;
   display: flex;
@@ -2135,11 +2125,6 @@ textarea {
   .header-location > svg:first-child {
     width: 14px;
   }
-  .header-location select {
-    font-size: 12px;
-    padding: 10px 0;
-    max-width: 106px;
-  }
   .header-end {
     margin-left: 0;
     gap: 0;
@@ -2546,9 +2531,6 @@ textarea {
   .compact .property-specs span:nth-child(2) {
     display: none;
   }
-  .header-location select {
-    max-width: 94px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -2689,11 +2671,6 @@ textarea {
   padding: 0;
   border: 0;
   gap: 6px;
-}
-.explore-heading .header-location select {
-  max-width: none;
-  font-size: 14px;
-  padding: 6px 0;
 }
 .header-end {
   margin-left: auto;

@@ -118,6 +118,38 @@ export const centers = Object.fromEntries(
   cities.map((c) => [c.name, c.center]),
 );
 
+// Cities chosen from the full India list join the same map centres, so the map
+// and posting work there. Chosen ones are kept for the next visit.
+const PLACES = "centometer-places";
+const isPoint = (p) =>
+  Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+const readPlaces = () => {
+  try {
+    const kept = JSON.parse(localStorage.getItem(PLACES)) || {};
+    return Object.fromEntries(
+      Object.entries(kept).filter(([, point]) => isPoint(point)),
+    );
+  } catch {
+    return {};
+  }
+};
+for (const [name, point] of Object.entries(readPlaces()))
+  centers[name] ??= point;
+
+export function addCity(name, center, keep = false) {
+  if (!isPoint(center) || cityNames.includes(name)) return;
+  centers[name] = center;
+  if (!keep) return;
+  try {
+    localStorage.setItem(
+      PLACES,
+      JSON.stringify({ ...readPlaces(), [name]: center }),
+    );
+  } catch {
+    /* Storage is blocked: the city works until the app is closed. */
+  }
+}
+
 export const featuredAreas = Object.fromEntries(
   cities.map((c) => [c.name, c.localities.slice(0, 5)]),
 );
@@ -129,5 +161,3 @@ export const landmarkSuggestions = Object.fromEntries(
 export const sampleBuilders = Object.fromEntries(
   cities.map((c) => [c.name, c.builders]),
 );
-
-export const cityListLabel = cityNames.join(", ");

@@ -39,6 +39,7 @@ export default function HomeDiscovery({
   onOpen,
   onBrowse,
   onProjects,
+  onCities = null,
   priceUnit,
   mode = "BUY",
 }) {
@@ -143,15 +144,40 @@ export default function HomeDiscovery({
       )}
     </div>
   );
+  const projectRow = projects.length > 0 && (
+    <section aria-label="Property projects">
+      {heading("Projects", "Apartments, communities and plots", onProjects)}
+      <div className="pj-row">
+        {projects.map((p) => (
+          <ProjectCard
+            key={p.id}
+            project={p}
+            onOpen={() => onNavigate("project/" + p.id)}
+          />
+        ))}
+      </div>
+    </section>
+  );
   if (!items.length)
     return (
       <div className="home-discovery">
-        <Empty
-          title="No properties found"
-          description="Try another property type or adjust your filters."
-          action="Browse all properties"
-          onAction={onBrowse}
-        />
+        {projectRow ? (
+          projectRow
+        ) : onCities ? (
+          <Empty
+            title={`No properties in ${city} yet`}
+            description="Be the first to list one here, or choose another city."
+            action="Choose another city"
+            onAction={onCities}
+          />
+        ) : (
+          <Empty
+            title="No properties found"
+            description="Try another property type or adjust your filters."
+            action="Browse all properties"
+            onAction={onBrowse}
+          />
+        )}
         {topAgents}
       </div>
     );
@@ -223,20 +249,7 @@ export default function HomeDiscovery({
           </motion.article>
         </section>
       )}
-      {projects.length > 0 && (
-        <section aria-label="Property projects">
-          {heading("Projects", "Apartments, communities and plots", onProjects)}
-          <div className="pj-row">
-            {projects.map((p) => (
-              <ProjectCard
-                key={p.id}
-                project={p}
-                onOpen={() => onNavigate("project/" + p.id)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+      {projectRow}
       <section aria-label="Popular properties">
         {heading(
           "Most popular",

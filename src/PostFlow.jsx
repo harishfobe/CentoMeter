@@ -19,6 +19,7 @@ import {
   Store,
   Info,
   LocateFixed,
+  Search,
 } from "lucide-react";
 import {
   restorePhotos,
@@ -28,13 +29,7 @@ import {
 import useDraftStorage from "./useDraftStorage";
 import { readLocal } from "./Discovery";
 import { compressPhotos } from "./JourneyUX";
-import {
-  centers,
-  cityListLabel,
-  cityForLocation,
-  money,
-  indianMobile,
-} from "./PropertyModel";
+import { centers, cityForLocation, money, indianMobile } from "./PropertyModel";
 import { builderMayList } from "./listingFit";
 import { publicAsset } from "./lib/publicAsset";
 import { Modal } from "./Modal";
@@ -61,6 +56,8 @@ import {
   postingSteps,
 } from "./lib/postingContext";
 import VillaIcon from "./components/VillaIcon";
+import CityPicker from "./components/CityPicker";
+import { cityNames } from "./data/cities";
 import "./styles/post-flow.css";
 
 const PostLocationMap = lazy(() => import("./components/PostLocationMap"));
@@ -375,6 +372,18 @@ export default function PostFlow({
       { timeout: 10000 },
     );
   };
+  const [cityOpen, setCityOpen] = useState(false);
+  const startNear = (value) => {
+    setData((current) => ({
+      ...current,
+      city: value,
+      location: null,
+      locality: "",
+      address: "",
+    }));
+    setLookupPoint(null);
+    setLookup({ busy: false, message: "" });
+  };
   const check = (target) => {
     const found = {};
     if (target === 1) {
@@ -397,7 +406,7 @@ export default function PostFlow({
       found.photos = "Add at least one property photo.";
     if (target === 4) {
       if (!data.location || !cityForLocation(data.location))
-        found.location = `Choose a pin within 60 km of ${cityListLabel}.`;
+        found.location = "Choose a pin within 60 km of the city you picked.";
       if (!data.locality?.trim())
         found.locality = "Enter the locality or village for this pin.";
     }
@@ -1023,19 +1032,27 @@ export default function PostFlow({
                     id="post-near-city"
                     label="Start near"
                     value={data.city}
-                    values={Object.keys(centers)}
-                    onChange={(value) => {
-                      setData((current) => ({
-                        ...current,
-                        city: value,
-                        location: null,
-                        locality: "",
-                        address: "",
-                      }));
-                      setLookupPoint(null);
-                      setLookup({ busy: false, message: "" });
-                    }}
+                    values={[...new Set([...cityNames, data.city])].filter(
+                      (name) => centers[name],
+                    )}
+                    onChange={startNear}
                   />
+                  <button
+                    type="button"
+                    className="secondary post-other-city"
+                    onClick={() => setCityOpen(true)}
+                  >
+                    <Search size={17} aria-hidden="true" />
+                    Choose another city
+                  </button>
+                  {cityOpen && (
+                    <CityPicker
+                      city={data.city}
+                      title="Where is the property?"
+                      onPick={startNear}
+                      onClose={() => setCityOpen(false)}
+                    />
+                  )}
                   <Suspense
                     fallback={
                       <div className="skeleton-line" aria-label="Loading map" />

@@ -1106,3 +1106,19 @@
 .project-post .pj-pair > .field:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
+.post-flow .post-other-city {
+  width: 100%;
+  margin-top: 10px;
+}
+.project-post .pj-city {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 16px;
+}

@@ -21,7 +21,8 @@ import {
   X,
 } from "lucide-react";
 import { properties } from "./lib/catalog";
-import { cityNames, landmarkSuggestions } from "./data/cities";
+import CityPicker from "./components/CityPicker";
+import { landmarkSuggestions } from "./data/cities";
 import {
   filterDefaults,
   matches,
@@ -209,6 +210,7 @@ export default function SearchDiscovery({
   onApply,
   onOpen,
   onCityChange,
+  cityCounts = { BUY: {}, RENT: {} },
   query,
 }) {
   const source = catalog || properties;
@@ -261,6 +263,7 @@ export default function SearchDiscovery({
     ...(intent === "BUY" ? ["Projects"] : []),
   ];
   const projectsOnly = f.type === "Projects";
+  const [cityOpen, setCityOpen] = useState(false);
   const areas = splitAreas(f.localities);
   const radius = Number(f.areaRadius) || 0;
 
@@ -621,6 +624,24 @@ export default function SearchDiscovery({
 
   return (
     <section className="search-page" aria-label={`Refine search in ${city}`}>
+      {cityOpen && (
+        <CityPicker
+          city={city}
+          title={`Where do you want to ${intent === "RENT" ? "rent" : "buy"}?`}
+          counts={cityCounts[intent]}
+          onPick={(name) => {
+            onCityChange?.(name);
+            // Areas belong to the old city.
+            setF((cur) => ({
+              ...cur,
+              localities: "",
+              nearAreas: "",
+              areaRadius: 0,
+            }));
+          }}
+          onClose={() => setCityOpen(false)}
+        />
+      )}
       <header className="sp-head" ref={headerRef}>
         <div className="sp-row">
           <button
@@ -632,28 +653,17 @@ export default function SearchDiscovery({
             <ArrowLeft size={22} aria-hidden="true" />
           </button>
           <h1>Search</h1>
-          <label className="sp-city">
+          <button
+            type="button"
+            className="sp-city"
+            aria-label={`${city}. Change city`}
+            aria-haspopup="dialog"
+            onClick={() => setCityOpen(true)}
+          >
             <MapPin size={14} aria-hidden="true" />
             <span>{city}</span>
             <ChevronDown size={14} aria-hidden="true" />
-            <select
-              aria-label="Select city"
-              value={city}
-              onChange={(e) => {
-                onCityChange?.(e.target.value);
-                setF((cur) => ({
-                  ...cur,
-                  localities: "",
-                  nearAreas: "",
-                  areaRadius: 0,
-                }));
-              }}
-            >
-              {cityNames.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          </label>
+          </button>
         </div>
         <div className="sp-seg" role="tablist" aria-label="Buy or rent">
           {[
@@ -718,7 +728,7 @@ export default function SearchDiscovery({
                   ? `Max ${MAX_AREAS} areas`
                   : areas.length
                     ? "Add another area"
-                    : "Try “Villa in RS Puram under ₹3Cr”"
+                    : `Try “Villa${areaList[0] ? ` in ${areaList[0].name}` : ""} under ₹3Cr”`
               }
               value={text}
               onFocus={() => setFocused(true)}
@@ -992,7 +1002,7 @@ export default function SearchDiscovery({
           </section>
         )}
 
-        <section className="sp-sec">
+        <section className="sp-sec" hidden={!areaList.length}>
           <h2>Areas in {city}</h2>
           <div
             className="sp-areas"
