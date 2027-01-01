@@ -13,6 +13,7 @@ import {
   listingSelect,
   listingToRow,
   requestFromRow,
+  sellerFromRow,
   visitFromRow,
 } from "./mappers";
 import { indianMobile, normalizePostedListing } from "../PropertyModel";
@@ -367,7 +368,7 @@ function draftFromRow(row, priv) {
     beds: row.beds,
     baths: row.baths,
     contactName: row.contact_name || d.contactName,
-    seller: row.seller,
+    seller: sellerFromRow(row),
     status: row.status,
     photos: row.photos || [],
     description: row.description,

@@ -639,11 +639,17 @@ export default function App() {
     ? agents.find((a) => a.id === backend.account.agent.id) ||
       backend.account.agent
     : null;
+  // Only an agent account posts under an agent profile. For everyone else
+  // Owner, Builder and Agent are just the role shown on the listing.
+  const dedicatedAgent = signedIn && accountRole === "agent";
   const activePostingAgent =
-    postingAgent ||
-    (editing?.agentId ? agents.find((a) => a.id === editing.agentId) : null) ||
-    (backendEnabled && signedIn ? myAgent : null) ||
-    (!backendEnabled && signedIn && accountRole === "agent"
+    (dedicatedAgent &&
+      (postingAgent ||
+        (editing?.agentId
+          ? agents.find((a) => a.id === editing.agentId)
+          : null) ||
+        (backendEnabled ? myAgent : null))) ||
+    (!backendEnabled && dedicatedAgent
       ? agents.find(
           (a) =>
             a.name.toLowerCase() === profile.name.trim().toLowerCase() ||
@@ -2461,13 +2467,15 @@ export default function App() {
             }}
             onViewProject={(id) => navigate("project/" + id)}
             onComplete={async (d) => {
-              if (d.seller === "Agent" && !activePostingAgent)
+              const underProfile =
+                dedicatedAgent && (!editing || !!editing.agentId);
+              if (underProfile && !activePostingAgent)
                 throw new Error(
                   "Choose your agent profile from the agent dashboard before saving an agent listing.",
                 );
               const { next, result } = await savePostedListing({
                 data: d,
-                agent: d.seller === "Agent" ? activePostingAgent : null,
+                agent: underProfile ? activePostingAgent : null,
                 editing,
                 drafts,
                 saveListings,

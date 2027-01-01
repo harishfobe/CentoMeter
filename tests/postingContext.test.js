@@ -7,9 +7,7 @@ import {
 
 it("fills login contact fields but preserves edits and legacy square-foot areas", () => {
   const profile = { name: "Login name", phone: "9876543210" };
-  expect(
-    initialPostingData({}, { profile, accountRole: "agent" }),
-  ).toMatchObject({
+  expect(initialPostingData({}, { profile, dedicated: true })).toMatchObject({
     contactName: profile.name,
     contactPhone: profile.phone,
     seller: "Agent",
@@ -83,7 +81,8 @@ it("agent outputs keep gating and disclose brokerage without changing exact pin 
     shareDefault: { mode: "radius", radiusM: 500 },
     location: [11, 77],
   });
-  expect(listingFromPosting(data, 2)).toMatchObject({
+  const dedicated = { dedicated: true };
+  expect(listingFromPosting(data, 2, dedicated)).toMatchObject({
     brokerage: 80000,
     brokerageRate: 2,
     shareDefault: { mode: "radius", radiusM: 500 },

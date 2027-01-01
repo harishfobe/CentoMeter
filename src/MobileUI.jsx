@@ -202,7 +202,7 @@ function WhatsAppGlyph() {
 }
 
 function contactStatus(contact) {
-  if (contact.isAgent) return "Agent";
+  if (contact.isAgent || contact.role === "Agent") return "Agent";
   if (contact.role === "Builder") return "Builder";
   return "Owner";
 }
