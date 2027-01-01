@@ -119,6 +119,15 @@ textarea:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
+/* City picker: no ring on phones; a soft one remains for keyboard use. */
+select[aria-label="Select city"]:focus-visible {
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  select[aria-label="Select city"]:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent);
+  }
+}
 .header {
   background: var(--paper);
   border-bottom: 1px solid var(--line);
@@ -261,9 +270,9 @@ textarea:focus-visible {
 .search-controls .search-box input:focus {
   outline: none;
 }
+/* The typing cursor already shows the search box is active. */
 .search-controls:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  outline: none;
 }
 .search-controls .search-submit {
   display: none;
