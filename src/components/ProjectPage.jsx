@@ -53,6 +53,10 @@ function detailRows(project) {
   ].filter(Boolean);
 }
 
+/** Used when the builder left the description blank: only what they filled in. */
+const aboutText = (p) =>
+  `${p.name} is ${{ apartment: "an apartment", villa: "a villa", land: "a plot" }[p.image]} project by ${p.builder} in ${p.locality}, ${p.city}, with ${p.units} on ${p.land}.`;
+
 /** One card for each BHK, or one for the plots: area range, then price. */
 function Sizes({ project }) {
   const plot = project.image === "land";
@@ -269,13 +273,6 @@ export default function ProjectPage({
             ))}
           </dl>
 
-          {project.about && (
-            <>
-              <h2>About the project</h2>
-              <p className="description">{project.about}</p>
-            </>
-          )}
-
           {project.amenities.length > 0 && (
             <>
               <h2>Amenities</h2>
@@ -289,6 +286,11 @@ export default function ProjectPage({
               </div>
             </>
           )}
+
+          <section className="pj-about" aria-label="About the project">
+            <h2>About the project</h2>
+            <p className="description">{project.about || aboutText(project)}</p>
+          </section>
 
           <button
             type="button"

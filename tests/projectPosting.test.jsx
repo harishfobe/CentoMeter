@@ -88,7 +88,16 @@ it("builds a project the page and filters understand", () => {
   expect(screen.getByText("3 BHK", { selector: "b" })).toBeTruthy();
   expect(screen.getByText("40 villas")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Remove project" })).toBeTruthy();
-  expect(screen.queryByText("About the project")).toBeNull();
+  expect(
+    screen.getByText(
+      "Lake View is a villa project by Test Homes in Peelamedu, Coimbatore, with 40 villas on 3 acres.",
+    ),
+  ).toBeTruthy();
+  const titles = screen.getAllByRole("heading", { level: 2 });
+  const names = titles.map((h) => h.textContent);
+  expect(names.indexOf("About the project")).toBe(
+    names.indexOf("Amenities") + 1,
+  );
   const found = matchProjects([p, ...projects], {
     city: "Coimbatore",
     mode: "BUY",

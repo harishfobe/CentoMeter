@@ -171,3 +171,20 @@
   font-size: 17px;
   font-weight: 500;
 }
+
+/* Project page: the description in an outlined box */
+.pd2.pd2 .pj-about {
+  margin: 22px 0 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+.pd2.pd2 .pd-main .pj-about h2 {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+.pd2.pd2 .pj-about .description {
+  overflow-wrap: anywhere;
+}
