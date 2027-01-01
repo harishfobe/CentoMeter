@@ -168,14 +168,13 @@ it("ends Home with local agents, without a full-list footer or invented ratings"
   expect(onNavigate).toHaveBeenCalledWith("agent/local.expert");
 });
 
-it("lists whole developments and opens their sizes and prices", () => {
-  render(<HomeDiscovery {...defaults} />);
+it("lists whole developments and opens the project page", () => {
+  const onNavigate = vi.fn();
+  render(<HomeDiscovery {...defaults} onNavigate={onNavigate} />);
   const region = screen.getByRole("region", { name: "Property projects" });
   expect(within(region).getAllByRole("button")).toHaveLength(3);
   fireEvent.click(
     within(region).getByRole("button", { name: /^View Green Meadows/ }),
   );
-  const sheet = screen.getByRole("dialog", { name: "Green Meadows" });
-  expect(within(sheet).getByText("40 × 60 plot")).toBeTruthy();
-  expect(within(sheet).getByText(/Sample project/)).toBeTruthy();
+  expect(onNavigate).toHaveBeenCalledWith("project/prj-coimbatore-3");
 });

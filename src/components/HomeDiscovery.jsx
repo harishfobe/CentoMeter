@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Heart, MapPin, Sparkles } from "lucide-react";
 import { FadeSwap, TapButton, tapTransition } from "../lib/motionUi";
@@ -6,7 +6,6 @@ import HomeAgentCard from "./HomeAgentCard";
 import "../styles/home-agents.css";
 import CarouselCard from "./CarouselCard";
 import ProjectCard from "./ProjectCard";
-import ProjectSheet from "./ProjectSheet";
 import { projects as allProjects } from "../data/projects";
 import Empty from "./Empty";
 import { shortMoney } from "../PropertyModel";
@@ -33,7 +32,6 @@ export default function HomeDiscovery({
   priceUnit,
   mode = "BUY",
 }) {
-  const [openProject, setOpenProject] = useState(null);
   // Developments are for sale, so renters don't see them.
   const projects =
     mode === "RENT" ? [] : allProjects.filter((p) => p.city === city);
@@ -219,15 +217,13 @@ export default function HomeDiscovery({
           {heading("Projects", "Apartments, communities and plots", false)}
           <div className="pj-row">
             {projects.map((p) => (
-              <ProjectCard key={p.id} project={p} onOpen={setOpenProject} />
+              <ProjectCard
+                key={p.id}
+                project={p}
+                onOpen={() => onNavigate("project/" + p.id)}
+              />
             ))}
           </div>
-          {openProject && (
-            <ProjectSheet
-              project={openProject}
-              onClose={() => setOpenProject(null)}
-            />
-          )}
         </section>
       )}
       <section aria-label="Popular properties">

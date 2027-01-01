@@ -178,11 +178,12 @@ test("Spotlight, Projects, popular rows and BUY/RENT use existing listing action
     .locator(".pj-open")
     .first()
     .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Close project" })
-    .click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const project = page.locator(".pj-page");
+  await expect(
+    project.getByRole("heading", { name: "Similar projects" }),
+  ).toBeVisible();
+  await shot(page, info, "project");
+  await project.getByRole("button", { name: "Back", exact: true }).click();
   const popular = page.getByRole("region", { name: "Popular properties" });
   await popular.scrollIntoViewIfNeeded();
   await shot(page, info, "popular");

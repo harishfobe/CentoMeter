@@ -7,6 +7,12 @@ import "../styles/project-card.css";
 export const projectPrice = (price) => bigPrice({ price, mode: "BUY" });
 export const sqftText = (n) => n.toLocaleString("en-IN");
 
+/** Lowest to highest price across the sizes of the project. */
+export const priceRange = (project) => {
+  const prices = project.options.map((o) => o.price);
+  return `${projectPrice(Math.min(...prices))} – ${projectPrice(Math.max(...prices))}`;
+};
+
 /** "2 & 3 BHK", "3 & 4 BHK villas" or "Plots": what a buyer can pick from. */
 export const projectMix = (project) => {
   if (project.kind === "Plot layout") return "Plots";
@@ -20,16 +26,13 @@ export const projectMix = (project) => {
 
 /** One whole development by a builder, not a single home. */
 export default function ProjectCard({ project, onOpen }) {
-  const { options } = project;
-  const sizes = options.map((o) => o.area);
-  const prices = options.map((o) => o.price);
+  const sizes = project.options.map((o) => o.area);
   return (
     <article className="pj-card">
       <button
         type="button"
         className="pj-open"
         aria-label={`View ${project.name}, ${project.locality}`}
-        aria-haspopup="dialog"
         onClick={() => onOpen(project)}
       >
         <img
@@ -53,10 +56,7 @@ export default function ProjectCard({ project, onOpen }) {
             {sqftText(Math.max(...sizes))} sq ft
           </span>
           <span className="pj-foot">
-            <b>
-              {projectPrice(Math.min(...prices))} –{" "}
-              {projectPrice(Math.max(...prices))}
-            </b>
+            <b>{priceRange(project)}</b>
             <span className="pj-go" aria-hidden="true">
               <ArrowRight size={16} />
             </span>

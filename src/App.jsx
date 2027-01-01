@@ -139,6 +139,8 @@ import {
 } from "./PropertyContact";
 import PropertyTypes, { typeLabel } from "./PropertyTypes";
 import { DetailPrice, StickyContactBar } from "./MobileUI";
+import ProjectPage from "./components/ProjectPage";
+import { projects, projectListing } from "./data/projects";
 import { Wordmark, PriceCaption } from "./MinimalUI";
 import SearchDiscovery from "./SearchDiscovery";
 import { developerFor } from "./SearchSuggestions";
@@ -909,11 +911,13 @@ export default function App() {
       activity
         .map((entry) => ({
           entry,
-          property: allProperties.find((p) =>
-            entry.propertyId
-              ? String(p.id) === String(entry.propertyId)
-              : p.title === entry.title,
-          ),
+          property:
+            allProperties.find((p) =>
+              entry.propertyId
+                ? String(p.id) === String(entry.propertyId)
+                : p.title === entry.title,
+            ) ||
+            projectListing(projects.find((p) => p.id === entry.propertyId)),
         }))
         .filter(({ property }) => property),
     [activity, allProperties],
@@ -970,6 +974,7 @@ export default function App() {
   const detail = backend.withContact(
     allProperties.find((p) => route === "property/" + p.id),
   );
+  const project = projects.find((p) => route === "project/" + p.id);
   // Owner/builder numbers are private on the server; fetch them for signed-in viewers.
   const detailId = detail?.id;
   // Count shared links and other direct visits as viewed too.
@@ -1069,7 +1074,9 @@ export default function App() {
     [detail, locationRequests],
   );
   const contactProperty =
-    allProperties.find((p) => p.id === contactTarget) || detail;
+    allProperties.find((p) => p.id === contactTarget) ||
+    projectListing(projects.find((p) => p.id === contactTarget)) ||
+    detail;
   const requestVisit = (p) => {
     setContactTarget(p.id);
     setContactSent(false);
@@ -1277,6 +1284,7 @@ export default function App() {
       privacy: "Privacy policy",
       terms: "Terms of use",
     }[route] ||
+    project?.name ||
     "Page not found";
   useEffect(() => {
     document.title = routeTitle + " | CentoMeter";
@@ -1313,9 +1321,23 @@ export default function App() {
     setModal("share");
   };
 
+  const shareProject = async () => {
+    const url = location.origin + location.pathname + "#project/" + project.id;
+    try {
+      if (navigator.share) await navigator.share({ title: project.name, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setToast("Project link copied");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") setToast("Could not share this link");
+    }
+  };
+
   const activeNav =
     ["home", "results", "search"].includes(route) ||
-    route.startsWith("property/")
+    route.startsWith("property/") ||
+    route.startsWith("project/")
       ? "home"
       : agentRoute
         ? "agents"
@@ -1332,7 +1354,7 @@ export default function App() {
         "app-shell view-" +
         view.split("/")[0] +
         (browse ? " is-browsing" : "") +
-        (detail ? " has-detail" : "")
+        (detail || project ? " has-detail" : "")
       }
     >
       {view !== "search" &&
@@ -1391,6 +1413,7 @@ export default function App() {
       <main>
         {!browse &&
           !detail &&
+          !project &&
           !agentRoute &&
           ![
             "post",
@@ -1915,6 +1938,19 @@ export default function App() {
               )}
             </section>
           </>
+        )}
+        {project && (
+          <ProjectPage
+            key={project.id}
+            project={project}
+            similar={projects.filter(
+              (p) => p.city === project.city && p.id !== project.id,
+            )}
+            onOpen={(p) => navigate("project/" + p.id)}
+            onVisit={requestVisit}
+            onBack={() => goBack("home")}
+            onShare={shareProject}
+          />
         )}
         {detail && (
           <section className="page detail-page pd2">
@@ -2590,7 +2626,9 @@ export default function App() {
                       const property = contactedProperties.find(
                         (x) => x.entry.id === entry.id,
                       )?.property;
-                      if (property) open(property);
+                      if (property?.sampleProject)
+                        navigate("project/" + property.id);
+                      else if (property) open(property);
                     }}
                   />
                 )}
@@ -3032,7 +3070,7 @@ export default function App() {
           {contactSent ? (
             <SiteVisitSent
               p={contactProperty}
-              live={backendEnabled}
+              live={backendEnabled && !contactProperty?.sampleProject}
               visit={lastVisit}
               onDone={() => setModal(null)}
             />
@@ -3040,7 +3078,7 @@ export default function App() {
             <SiteVisitForm
               p={contactProperty}
               profile={profile}
-              live={backendEnabled}
+              live={backendEnabled && !contactProperty?.sampleProject}
               firstDate={visitDates()[0].value}
               date={visitDate}
               onDate={setVisitDate}
@@ -3079,7 +3117,10 @@ export default function App() {
                 contactLock.current = true;
                 setContactSending(true);
                 setContactError("");
-                if (backendEnabled || contactProperty?.agentId) {
+                if (
+                  !contactProperty?.sampleProject &&
+                  (backendEnabled || contactProperty?.agentId)
+                ) {
                   try {
                     await recordVisitRequest(
                       contactProperty,
