@@ -35,14 +35,22 @@ function PhotoDots({ count, index }) {
 }
 
 /** Swipeable photo with heart, share and photo dots. */
-export function CardMedia({ p, title, saved, onSave, onOpen, children }) {
+export function CardMedia({
+  p,
+  title,
+  saved,
+  onSave,
+  onOpen,
+  path = "property/" + p.id,
+  children,
+}) {
   const photos = (
     p.photos?.length ? p.photos : [`/${p.image || "apartment"}.jpg`]
   ).slice(0, 8);
   const [index, setIndex] = useState(0);
   const swipe = useRef(null);
   const share = async () => {
-    const url = `${location.origin}${location.pathname}#property/${p.id}`;
+    const url = `${location.origin}${location.pathname}#${path}`;
     try {
       if (navigator.share) await navigator.share({ title, url });
       else {

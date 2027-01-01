@@ -129,3 +129,9 @@
     flex-basis: 84%;
   }
 }
+
+/* A project in the property card design: only the photo label is its own */
+.pf-media .pj-status {
+  z-index: 1;
+  pointer-events: none;
+}

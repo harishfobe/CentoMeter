@@ -62,8 +62,9 @@ test("the Back button returns to the same place in the results", async ({
   await page.goto("/#results");
   await expect(page.locator(".pf-card").nth(8)).toBeAttached();
   await page.evaluate(() => scrollTo(0, 1600));
+  // Project cards sit in the same list; this opens a property card.
   await page.evaluate(() =>
-    [...document.querySelectorAll(".pf-card h3")]
+    [...document.querySelectorAll(".pf-card:not(.pj-result) h3")]
       .find((el) => el.getBoundingClientRect().top > 100)
       .click(),
   );

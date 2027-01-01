@@ -140,6 +140,9 @@ import {
 import PropertyTypes, { typeLabel } from "./PropertyTypes";
 import { DetailPrice, StickyContactBar } from "./MobileUI";
 import ProjectPage from "./components/ProjectPage";
+import ProjectResultCard from "./components/ProjectResultCard";
+import { mixProjects } from "./lib/mixProjects";
+import { matchProjects } from "./lib/matchProjects";
 import { projects, projectListing } from "./data/projects";
 import { Wordmark, PriceCaption } from "./MinimalUI";
 import SearchDiscovery from "./SearchDiscovery";
@@ -1107,6 +1110,7 @@ export default function App() {
       setSaved([]);
       setSavedSearches([]);
       setRecent([]);
+      setSavedProjects([]);
       setNotes({});
       setCollections({});
       setActivity([]);
@@ -1230,6 +1234,40 @@ export default function App() {
   // The first cards show at once; the rest follow right after, so a tap on
   // Buy, Rent or a filter answers immediately.
   const feed = useFeed(sorted);
+  const foundProjects = matchProjects(projects, {
+    city,
+    mode,
+    query,
+    nearPlace,
+    agentPicks,
+    filters,
+  });
+  // Kept apart from saved properties: the account only stores real listings.
+  const [savedProjects, setSavedProjects] = useState(() =>
+    readLocal("centometer-saved-projects", []),
+  );
+  useEffect(() => {
+    writeLocal("centometer-saved-projects", savedProjects);
+  }, [savedProjects]);
+  const toggleProject = (id) => {
+    const had = savedProjects.includes(id);
+    setSavedProjects(
+      had ? savedProjects.filter((x) => x !== id) : [...savedProjects, id],
+    );
+    notify(had ? "Removed from saved" : "Saved on this device");
+  };
+  const renderProject = (project) => (
+    <ProjectResultCard
+      key={project.id}
+      project={project}
+      saved={savedProjects.includes(project.id)}
+      onSave={toggleProject}
+      onOpen={(p) => navigate("project/" + p.id)}
+    />
+  );
+  const listedProjects = view === "results" ? foundProjects : [];
+  const savedProjectList = projects.filter((p) => savedProjects.includes(p.id));
+  const savedCount = savedProperties.length + savedProjectList.length;
   const renderCard = (p, compact = false, layout = "row", entrance = null) => (
     <PropertyCard
       key={p.id}
@@ -1784,8 +1822,10 @@ export default function App() {
                       <div className="rb-top">
                         <div className="rb-title">
                           <h2 aria-live="polite">
-                            {sorted.length}{" "}
-                            {sorted.length === 1 ? "property" : "properties"}
+                            {sorted.length + listedProjects.length}{" "}
+                            {sorted.length + listedProjects.length === 1
+                              ? "property"
+                              : "properties"}
                           </h2>
                           <p>
                             {typeLabel(filters.type)} · {city}
@@ -1901,25 +1941,30 @@ export default function App() {
                     </>
                   )}
                   <MotionList
-                    ids={sorted.map((p) => p.id).join()}
+                    ids={[...sorted, ...listedProjects].map((p) => p.id).join()}
                     className={
                       view === "results"
                         ? "property-grid property-grid-feature"
                         : "property-grid"
                     }
                   >
-                    {feed.map((p, index) =>
-                      renderCard(
-                        p,
-                        false,
-                        view === "results" ? "feature" : "row",
-                        view === "results" && !feedEntered.current && index < 6
-                          ? index
-                          : null,
-                      ),
+                    {mixProjects(feed, listedProjects, sort).map(
+                      ({ item: p, project: found }, index) =>
+                        found
+                          ? renderProject(found)
+                          : renderCard(
+                              p,
+                              false,
+                              view === "results" ? "feature" : "row",
+                              view === "results" &&
+                                !feedEntered.current &&
+                                index < 6
+                                ? index
+                                : null,
+                            ),
                     )}
                   </MotionList>
-                  {!sorted.length && (
+                  {!sorted.length && !listedProjects.length && (
                     <Empty
                       title="No properties found"
                       description={
@@ -2355,13 +2400,7 @@ export default function App() {
               aria-label="Property activity"
             >
               {[
-                [
-                  "saved",
-                  "Saved",
-                  "Saved properties",
-                  Heart,
-                  savedProperties.length,
-                ],
+                ["saved", "Saved", "Saved properties", Heart, savedCount],
                 ["seen", "Viewed", "Seen properties", Eye, recent.length],
                 [
                   "contacted",
@@ -2531,7 +2570,7 @@ export default function App() {
                         />
                       )}
                     </>
-                  ) : (
+                  ) : savedProjectList.length ? null : (
                     <ActivityEmpty
                       icon={Heart}
                       title="No saved properties yet"
@@ -2539,6 +2578,11 @@ export default function App() {
                       onBrowse={() => navigate("results")}
                       onMap={openMap}
                     />
+                  )}
+                  {savedProjectList.length > 0 && (
+                    <div className="saved-grid ac-list">
+                      {savedProjectList.map(renderProject)}
+                    </div>
                   )}
                 </>
               )}
