@@ -3,7 +3,12 @@ import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import ProjectPage from "../src/components/ProjectPage";
-import { buildProject, projectErrors } from "../src/components/ProjectPostForm";
+import { buildProject, stepErrors } from "../src/lib/projectForm";
+import {
+  clearProjectDraft,
+  readProjectDraft,
+  saveProjectDraft,
+} from "../src/lib/projectStore";
 import { matchProjects } from "../src/lib/matchProjects";
 import { projects } from "../src/data/projects";
 
@@ -31,11 +36,36 @@ const form = {
   whatsapp: "",
 };
 
-it("asks for everything the project page shows", () => {
-  expect(projectErrors(form)).toEqual([]);
+it("checks each step for what the project page needs", () => {
+  for (let step = 0; step < 6; step++)
+    expect(stepErrors(form, step)).toEqual({});
+  const bad = {
+    ...form,
+    name: "",
+    sizes: [{ bhk: "2", size: "", area: "", price: "5" }],
+    photos: [],
+    point: null,
+    phone: "1",
+  };
   expect(
-    projectErrors({ ...form, name: "", photos: [], phone: "1" }),
-  ).toHaveLength(3);
+    [0, 1, 2, 3, 4, 5].map((s) => Object.keys(stepErrors(bad, s))),
+  ).toEqual([
+    ["name"],
+    ["area-0", "price-0"],
+    [],
+    ["photos"],
+    ["point"],
+    ["phone"],
+  ]);
+});
+it("keeps a draft until it is cleared", () => {
+  expect(saveProjectDraft(form, 3)).toBe("all");
+  expect(readProjectDraft()).toMatchObject({
+    step: 3,
+    data: { name: "Lake View" },
+  });
+  clearProjectDraft();
+  expect(readProjectDraft()).toBeNull();
 });
 it("builds a project the page and filters understand", () => {
   const p = buildProject(form, "prj-my-1");

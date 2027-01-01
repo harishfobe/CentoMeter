@@ -965,45 +965,131 @@
   gap: 8px;
 }
 
-/* Post a builder project */
-.project-post .pj-size {
-  display: grid;
-  gap: 12px;
-  margin: 0 0 12px;
-  padding: 12px;
+/* Post a builder project: outlined boxes, one topic in each */
+.project-post .pj-intro {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.project-post .pj-box {
+  margin-top: 16px;
+  padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
+  background: var(--paper);
 }
-.project-post .pj-size .field {
-  margin: 0;
+.project-post .pj-box > h2,
+.project-post .pj-box-head h2 {
+  font-size: 15px;
+  font-weight: 500;
 }
-.project-post .pj-photos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+.project-post .pj-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  min-height: 24px;
 }
-.project-post .pj-photos div {
-  position: relative;
+.project-post .pj-box fieldset {
+  margin: 16px 0 0;
 }
-.project-post .pj-photos img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 12px;
+.project-post .pj-box > h2 + .options,
+.project-post .pj-box > h2 + .type-grid,
+.project-post .pj-box > h2 + .pj-note-text + .options {
+  margin-top: 12px;
 }
-.project-post .pj-photos button {
-  position: absolute;
-  top: 4px;
-  right: 4px;
+.project-post .pj-note-text {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.project-post .field {
+  margin: 14px 0 0;
+}
+.project-post .pj-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  align-items: start;
+}
+.project-post .pj-beds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.project-post .pj-beds .chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  white-space: nowrap;
+}
+.project-post .pj-remove {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+  color: var(--muted);
+}
+.project-post .pj-sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--canvas);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.project-post .pj-sum b {
+  font-weight: 500;
+}
+.project-post .pj-add {
+  width: 100%;
+  margin-top: 12px;
+  border-style: dashed;
+}
+.project-post .pj-preview {
+  margin-top: 16px;
+}
+.project-post .pj-preview .property-card {
+  margin: 0;
+}
+.project-post .review-section {
+  position: relative;
+  margin: 12px 0 0;
+}
+.project-post .review-section .edit {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  margin: 0;
+}
+.project-post .review-values > div {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.project-post .review-values > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.project-post .pj-box .post-location-map {
+  height: 240px;
+  margin: 14px 0 0;
+}
+.project-post .pj-box .location-button {
+  margin-top: 12px;
+}
+.project-post .pj-fresh {
+  display: block;
+  min-height: 44px;
+  margin: 12px auto 0;
+  padding: 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
 }

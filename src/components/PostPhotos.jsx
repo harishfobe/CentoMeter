@@ -28,6 +28,8 @@ export default function PostPhotos({
   onFiles,
   uploading = false,
   disabled = false,
+  max = MAX_POST_PHOTOS,
+  subject = "property",
 }) {
   const [sheet, setSheet] = useState(null); // { kind: "photo", index } | { kind: "add" }
   const [undo, setUndo] = useState(null); // { photo, index, cover }
@@ -36,7 +38,7 @@ export default function PostPhotos({
   const camera = useRef(null);
   const replaceAt = useRef(null);
   const count = photos.length;
-  const free = MAX_POST_PHOTOS - count;
+  const free = max - count;
 
   useEffect(() => {
     if (!undo) return undefined;
@@ -61,7 +63,7 @@ export default function PostPhotos({
     if (!undo) return;
     const next = [...photos];
     next.splice(Math.min(undo.index, next.length), 0, undo.photo);
-    onChange(next.slice(0, MAX_POST_PHOTOS));
+    onChange(next.slice(0, max));
     setUndo(null);
     setStatus("Photo restored.");
   };
@@ -99,8 +101,8 @@ export default function PostPhotos({
           <span className="pp-empty-icon">
             <Camera size={30} aria-hidden="true" />
           </span>
-          <b>{uploading ? "Preparing photos…" : "Add property photos"}</b>
-          <p>1–6 photos · JPG, PNG or WebP · up to 10 MB each</p>
+          <b>{uploading ? "Preparing photos…" : `Add ${subject} photos`}</b>
+          <p>1–{max} photos · JPG, PNG or WebP · up to 10 MB each</p>
           <div className="pp-empty-actions">
             <button
               type="button"
@@ -127,17 +129,22 @@ export default function PostPhotos({
           <div className="pp-meta">
             <span>
               <b>
-                {count} of {MAX_POST_PHOTOS} photos
+                {count} of {max} photos
               </b>
               <span className="pp-dots" aria-hidden="true">
-                {Array.from({ length: MAX_POST_PHOTOS }, (_, i) => (
+                {Array.from({ length: max }, (_, i) => (
                   <i key={i} className={i < count ? "on" : ""} />
                 ))}
               </span>
             </span>
             <small>Tap a photo for options</small>
           </div>
-          <ul className="pp-list" aria-label="Property photos">
+          <ul
+            className="pp-list"
+            aria-label={
+              subject === "project" ? "Project photos" : "Property photos"
+            }
+          >
             {photos.map((photo, i) => (
               <li
                 key={`${i}-${photo.slice(-24)}`}
@@ -145,7 +152,7 @@ export default function PostPhotos({
               >
                 <img
                   src={publicAsset(photo)}
-                  alt={`Property photo ${i + 1}${i === 0 ? ", cover" : ""}`}
+                  alt={`${subject === "project" ? "Project" : "Property"} photo ${i + 1}${i === 0 ? ", cover" : ""}`}
                   width={i === 0 ? 400 : 200}
                   height={i === 0 ? 300 : 200}
                 />
@@ -210,7 +217,7 @@ export default function PostPhotos({
           </ul>
           {free === 0 && (
             <p className="pp-full">
-              All 6 photos added. Delete one to add another.
+              All {max} photos added. Delete one to add another.
             </p>
           )}
         </>
@@ -246,7 +253,7 @@ export default function PostPhotos({
         accept={ACCEPT}
         multiple
         hidden
-        aria-label="Upload property photos"
+        aria-label={`Upload ${subject} photos`}
         onChange={filesChosen}
       />
       <input
@@ -255,7 +262,7 @@ export default function PostPhotos({
         accept={ACCEPT}
         capture="environment"
         hidden
-        aria-label="Take a property photo"
+        aria-label={`Take a ${subject} photo`}
         onChange={filesChosen}
       />
 

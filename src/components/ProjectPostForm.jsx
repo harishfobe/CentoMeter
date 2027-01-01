@@ -1,116 +1,73 @@
-import React, { lazy, Suspense, useState } from "react";
-import { ArrowLeft, Check, Plus, Trash2, X } from "lucide-react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Building,
+  Building2,
+  Camera,
+  Check,
+  ChevronRight,
+  ClipboardList,
+  LandPlot,
+  LocateFixed,
+  MapPin,
+  Plus,
+  Ruler,
+  Trash2,
+  X,
+} from "lucide-react";
 import PhoneInput from "./PhoneInput";
+import PostPhotos from "./PostPhotos";
+import VillaIcon from "./VillaIcon";
 import LoadingSkeleton from "./LoadingSkeleton";
+import ProjectResultCard from "./ProjectResultCard";
+import { projectPrice, sqftText } from "./ProjectCard";
+import useOverlayBack from "../OverlayHistory";
 import { compressPhotos } from "../JourneyUX";
 import { cities } from "../data/cities";
-import { cityForLocation, indianMobile } from "../PropertyModel";
-import { addProject } from "../lib/projectStore";
+import { cityForLocation } from "../PropertyModel";
+import { useStepMotion } from "../lib/appMotion";
+import {
+  MAX_PROJECT_PHOTOS,
+  PROJECT_FORMS,
+  PROJECT_STEPS,
+  blankProject,
+  blankSize,
+  buildProject,
+  stepErrors,
+} from "../lib/projectForm";
+import {
+  addProject,
+  clearProjectDraft,
+  readProjectDraft,
+  saveProjectDraft,
+} from "../lib/projectStore";
 import "../styles/post-flow.css";
 
 const PostLocationMap = lazy(() => import("./PostLocationMap"));
-
-const MAX_PHOTOS = 4;
-
-/** What each kind of project asks for; the project page shows the same. */
-export const PROJECT_FORMS = {
-  apartment: {
-    label: "Apartment",
-    kind: "Apartments",
-    units: "flats",
-    statuses: ["New launch", "Under construction", "Ready to move"],
-    approvals: ["RERA"],
-    facts: ["Towers", "Open space", "Car parking", "Water"],
-    amenities: ["Clubhouse", "Pool", "Lift", "Power backup", "Security"],
-  },
-  villa: {
-    label: "Villa",
-    kind: "Gated community",
-    units: "villas",
-    statuses: ["New launch", "Under construction", "Ready to move"],
-    approvals: ["RERA"],
-    facts: ["Floors", "Road width", "Car parking", "Water"],
-    amenities: ["Gated entry", "Park", "Clubhouse", "Wide roads", "Security"],
-  },
-  land: {
-    label: "Plot",
-    kind: "Plot layout",
-    units: "plots",
-    statuses: ["New launch", "Plots open"],
-    approvals: ["DTCP", "RERA"],
-    facts: ["Road width", "Water"],
-    amenities: ["Tar roads", "Street lights", "Water line", "Park"],
-  },
+const ICONS = { apartment: Building2, villa: VillaIcon, land: LandPlot };
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const LAST = PROJECT_STEPS.length - 1;
+const TITLES = [
+  "Tell us about the project",
+  "Add sizes and prices",
+  "What does the project offer?",
+  "Help people picture the project",
+  "Where is the project?",
+  "Check what buyers will see",
+];
+const INTROS = [
+  "One listing covers the whole project.",
+  "Add each size you sell. Buyers see the lowest and highest price.",
+  "Add what you know. Everything here can stay blank.",
+  `Add 1–${MAX_PROJECT_PHOTOS} clear photos. The first photo becomes the cover.`,
+  "Place the pin where the project is, then enter the locality.",
+  "Edit anything that is wrong, then add your contact number.",
+];
+const DRAFT_NOTES = {
+  all: "Draft saved on this device",
+  "no-photos": "Draft saved without photos",
+  none: "Draft could not be saved",
 };
-
-const blankSize = () => ({ bhk: "2", size: "", area: "", price: "" });
-
-/** Turns the form into the record the project page reads. */
-export function buildProject(data, id = `prj-my-${Date.now()}`) {
-  const form = PROJECT_FORMS[data.image];
-  const plot = data.image === "land";
-  return {
-    id,
-    mine: true,
-    image: data.image,
-    kind: form.kind,
-    name: data.name.trim(),
-    builder: data.builder.trim(),
-    city: data.city,
-    locality: data.locality.trim(),
-    point: data.point,
-    status:
-      data.status === "Under construction" && data.possession.trim()
-        ? `Possession ${data.possession.trim()}`
-        : data.status,
-    units: `${Number(data.units)} ${form.units}`,
-    land: `${Number(data.land)} acres`,
-    options: data.sizes.map((s) => {
-      const area = Number(s.area);
-      return {
-        label: plot
-          ? `${s.size.trim() || `${area} sq ft`} plot`
-          : `${s.bhk} BHK${data.image === "villa" ? " villa" : ""}`,
-        area,
-        price: Number(s.price),
-      };
-    }),
-    approvals: form.approvals.filter((a) => data.approvals.includes(a)),
-    facts: form.facts
-      .map((label) => [label, (data.facts[label] || "").trim()])
-      .filter(([, value]) => value),
-    amenities: form.amenities.filter((a) => data.amenities.includes(a)),
-    about: data.about.trim(),
-    photos: data.photos,
-    phone: indianMobile(data.phone),
-    whatsapp: indianMobile(data.whatsapp) || indianMobile(data.phone),
-  };
-}
-
-export function projectErrors(data) {
-  const found = [];
-  if (!data.name.trim()) found.push("Enter the project name.");
-  if (!data.builder.trim()) found.push("Enter the builder name.");
-  if (!data.locality.trim()) found.push("Enter the locality.");
-  if (!data.point || !cityForLocation(data.point))
-    found.push("Place the map pin in a listed city.");
-  if (!(Number(data.units) > 0)) found.push("Enter the total units.");
-  if (!(Number(data.land) > 0)) found.push("Enter the land area in acres.");
-  if (
-    data.sizes.some(
-      (s) => !(Number(s.area) >= 100) || !(Number(s.price) >= 100000),
-    )
-  )
-    found.push(
-      "Every size needs an area of 100 sq ft or more and a price of ₹1L or more.",
-    );
-  if (!data.photos.length) found.push("Add at least one photo.");
-  if (!indianMobile(data.phone))
-    found.push("Enter a valid 10-digit phone number starting with 6–9.");
-  if (data.whatsapp && !indianMobile(data.whatsapp))
-    found.push("Enter a valid WhatsApp number or leave it blank.");
-  return found;
-}
 
 export default function ProjectPostForm({
   city = "Coimbatore",
@@ -119,32 +76,40 @@ export default function ProjectPostForm({
   onExit,
   onView,
 }) {
-  const [data, setData] = useState(() => ({
-    image: "apartment",
-    name: "",
-    builder: "",
-    city,
-    locality: "",
-    point: null,
-    status: "New launch",
-    possession: "",
-    units: "",
-    land: "",
-    sizes: [blankSize()],
-    approvals: [],
-    facts: {},
-    amenities: [],
-    about: "",
-    photos: [],
-    phone,
-    whatsapp: "",
-  }));
-  const [errors, setErrors] = useState([]);
+  const [draft] = useState(readProjectDraft);
+  const [data, setData] = useState(
+    () => draft?.data || blankProject(city, phone),
+  );
+  const [step, setStep] = useState(draft?.step || 0);
+  const [errors, setErrors] = useState({});
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState("");
+  const [draftNote, setDraftNote] = useState(draft ? "all" : "");
+  const heading = useRef(null);
+  const content = useRef(null);
+  const first = useRef(true);
   const form = PROJECT_FORMS[data.image];
   const plot = data.image === "land";
-  const set = (key, value) => setData((d) => ({ ...d, [key]: value }));
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return undefined;
+    }
+    if (saved) return undefined;
+    const timer = setTimeout(
+      () => setDraftNote(saveProjectDraft(data, step)),
+      400,
+    );
+    return () => clearTimeout(timer);
+  }, [data, step, saved]);
+
+  const set = (key, value) => {
+    setData((d) => ({ ...d, [key]: value }));
+    setErrors((e) => (e[key] ? { ...e, [key]: "" } : e));
+  };
   const toggle = (key, value) =>
     set(
       key,
@@ -152,90 +117,244 @@ export default function ProjectPostForm({
         ? data[key].filter((x) => x !== value)
         : [...data[key], value],
     );
-  const setSize = (i, key, value) =>
+  const setSize = (i, key, value) => {
     set(
       "sizes",
       data.sizes.map((s, n) => (n === i ? { ...s, [key]: value } : s)),
     );
+    setErrors((e) => ({ ...e, [`${key}-${i}`]: "" }));
+  };
 
-  const field = (key, label, props = {}) => (
-    <label className="field">
-      <span>{label}</span>
-      <input
-        aria-label={label}
-        value={data[key]}
-        onChange={(e) => set(key, e.target.value)}
-        {...props}
-      />
-    </label>
-  );
-  const chips = (label, options, selected, pick) => (
-    <fieldset>
-      <legend>{label}</legend>
-      <div className="options">
-        {options.map((option) => (
-          <button
-            type="button"
-            key={option}
-            className={`chip ${selected(option) ? "selected" : ""}`}
-            aria-pressed={selected(option)}
-            onClick={() => pick(option)}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
+  const move = (next) => {
+    setStep(next);
+    setErrors({});
+    setNotice("");
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  };
+  const back = () => {
+    if (step) move(step - 1);
+    else {
+      if (draftNote) saveProjectDraft(data, 0);
+      onBack();
+    }
+  };
+  const leave = () => {
+    if (!saved && draftNote) saveProjectDraft(data, step);
+    onExit();
+  };
+  useStepMotion(content, saved ? LAST + 1 : step);
+  // Phone Back steps through the form like the arrow.
+  const [backKey, setBackKey] = useState(1);
+  useOverlayBack(saved ? 0 : backKey, () => {
+    back();
+    if (step) setBackKey((k) => k + 1);
+  });
 
-  const upload = async (files) => {
-    setBusy(true);
+  const showErrors = (found) => {
+    setErrors(found);
+    requestAnimationFrame(() => {
+      const bad = content.current?.querySelector("[aria-invalid=true]");
+      if (bad) {
+        bad.focus({ preventScroll: true });
+        bad.scrollIntoView({ block: "center", behavior: "instant" });
+      } else window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  };
+  const next = (e) => {
+    e.preventDefault();
+    if (busy) return;
+    if (step < LAST) {
+      const found = stepErrors(data, step);
+      if (Object.keys(found).length) return showErrors(found);
+      const target = editing ? LAST : step + 1;
+      setEditing(false);
+      return move(target);
+    }
+    for (let i = 0; i <= LAST; i++) {
+      const found = stepErrors(data, i);
+      if (!Object.keys(found).length) continue;
+      if (i !== LAST) {
+        setEditing(true);
+        move(i);
+      }
+      return showErrors(found);
+    }
+    const project = buildProject(data);
+    // The draft holds the same photos, so free its space first.
+    clearProjectDraft();
     try {
-      const added = await compressPhotos(
-        [...files].slice(0, MAX_PHOTOS - data.photos.length),
+      addProject(project);
+    } catch {
+      setDraftNote(saveProjectDraft(data, step));
+      setNotice(
+        "This device has no room for the project. Remove a photo and try again.",
       );
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return undefined;
+    }
+    setSaved(project.id);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return undefined;
+  };
+
+  const upload = async (files, replaceAt) => {
+    setBusy(true);
+    setNotice("");
+    try {
+      const replacing = Number.isInteger(replaceAt);
+      const room = replacing ? 1 : MAX_PROJECT_PHOTOS - data.photos.length;
+      const added = await compressPhotos([...files].slice(0, room));
       setData((d) => ({
         ...d,
-        photos: [...d.photos, ...added].slice(0, MAX_PHOTOS),
+        photos: replacing
+          ? d.photos.map((p, i) => (i === replaceAt ? added[0] : p))
+          : [...d.photos, ...added].slice(0, MAX_PROJECT_PHOTOS),
       }));
-      setErrors([]);
+      setErrors({});
     } catch (e) {
-      setErrors([e.message || "Could not use this photo."]);
+      setNotice(e.message || "Could not use this photo.");
     } finally {
       setBusy(false);
     }
   };
-  const save = (e) => {
-    e.preventDefault();
-    const found = projectErrors(data);
-    setErrors(found);
-    if (found.length) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-    const project = buildProject(data);
-    try {
-      addProject(project);
-    } catch {
-      setErrors([
-        "This device has no room for the project. Remove a photo and try again.",
-      ]);
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-    setSaved(project.id);
-    window.scrollTo({ top: 0, behavior: "instant" });
+  const locate = () => {
+    if (!navigator.geolocation)
+      return setNotice("Location is unavailable. Tap the map instead.");
+    return navigator.geolocation.getCurrentPosition(
+      (p) => pick([p.coords.latitude, p.coords.longitude]),
+      () => setNotice("Location is unavailable. Tap the map instead."),
+      { timeout: 10000 },
+    );
   };
+  const pick = (point) => {
+    setNotice("");
+    setErrors((e) => ({ ...e, point: "" }));
+    setData((d) => ({ ...d, point, city: cityForLocation(point) || d.city }));
+  };
+  const startOver = () => {
+    clearProjectDraft();
+    first.current = true;
+    setDraftNote("");
+    setData(blankProject(city, phone));
+    setErrors({});
+  };
+  const edit = (target) => {
+    setEditing(true);
+    move(target);
+  };
+
+  const wrap = (key, label, control, optional) => (
+    <label className="field" key={key}>
+      <span>
+        {label}
+        {optional && <small>Optional</small>}
+      </span>
+      {control}
+      {errors[key] && (
+        <span className="error" id={`project-${key}-error`}>
+          {errors[key]}
+        </span>
+      )}
+    </label>
+  );
+  const invalid = (key) => ({
+    "aria-invalid": !!errors[key],
+    "aria-describedby": errors[key] ? `project-${key}-error` : undefined,
+  });
+  const field = (key, label, props = {}) =>
+    wrap(
+      key,
+      label,
+      <input
+        aria-label={label}
+        value={data[key]}
+        onChange={(e) => set(key, e.target.value)}
+        {...invalid(key)}
+        {...props}
+      />,
+    );
+  const sizeField = (i, key, label, props = {}) =>
+    wrap(
+      `${key}-${i}`,
+      label,
+      <input
+        type="number"
+        inputMode="numeric"
+        aria-label={`${label} ${i + 1}`}
+        value={data.sizes[i][key]}
+        onChange={(e) => setSize(i, key, e.target.value)}
+        {...invalid(`${key}-${i}`)}
+        {...props}
+      />,
+      key === "size",
+    );
+  const chips = (label, options, selected, choose) => (
+    <div className="options" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button
+          type="button"
+          key={option}
+          className={`chip ${selected(option) ? "selected" : ""}`}
+          aria-pressed={selected(option)}
+          onClick={() => choose(option)}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  );
+  const summary = (label, target, Icon, rows) => (
+    <section className="review-section">
+      <div className="review-icon">
+        <Icon size={20} />
+      </div>
+      <div>
+        <h2>{label}</h2>
+        <dl className="review-values">
+          {rows
+            .filter(([, value]) => value)
+            .map(([name, value], i) => (
+              <div key={name + i}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+        </dl>
+      </div>
+      <button
+        type="button"
+        className="edit"
+        onClick={() => edit(target)}
+        aria-label={`Edit ${label}`}
+      >
+        Edit
+      </button>
+    </section>
+  );
+
+  const [month = "", year = ""] = data.possession.split(" ");
+  const thisYear = new Date().getFullYear();
+  const project = step === LAST ? buildProject(data, "prj-preview") : null;
 
   return (
     <section className="post-flow project-post">
-      <form className="shell" onSubmit={save} noValidate>
+      <form className="shell" onSubmit={next} noValidate>
         <header>
           <button
             type="button"
             className="icon-button"
-            onClick={saved ? onExit : onBack}
-            aria-label={saved ? "Close posting flow" : "Back to property type"}
+            onClick={saved ? onExit : back}
+            disabled={busy}
+            aria-label={
+              saved
+                ? "Close posting flow"
+                : step
+                  ? "Previous step"
+                  : "Back to property type"
+            }
           >
             <ArrowLeft size={20} />
           </button>
@@ -243,13 +362,50 @@ export default function ProjectPostForm({
           <button
             type="button"
             className="icon-button"
-            onClick={onExit}
+            onClick={leave}
+            disabled={busy}
             aria-label="Close"
           >
             <X size={20} />
           </button>
         </header>
-        <div className="content">
+        {!saved && (
+          <div className="progress">
+            <nav aria-label="Project steps">
+              {PROJECT_STEPS.map((label, i) => (
+                <button
+                  type="button"
+                  key={label}
+                  aria-label={`${label} step`}
+                  aria-current={i === step ? "step" : undefined}
+                  className={i <= step ? "completed" : ""}
+                  disabled={busy || i > step}
+                  onClick={() => {
+                    setEditing(false);
+                    move(i);
+                  }}
+                />
+              ))}
+            </nav>
+            <div>
+              <span>
+                {PROJECT_STEPS[step]}{" "}
+                <span className="muted">
+                  {step + 1} of {PROJECT_STEPS.length}
+                </span>
+              </span>
+              <span className="save-status" role="status">
+                {draftNote && (
+                  <>
+                    {draftNote !== "none" && <Check size={14} />}
+                    {DRAFT_NOTES[draftNote]}
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+        )}
+        <div className="content" ref={content}>
           {saved ? (
             <div className="success">
               <span className="success-icon">
@@ -267,288 +423,447 @@ export default function ProjectPostForm({
             </div>
           ) : (
             <>
-              <h1>Tell us about the project</h1>
-              {errors.length > 0 && (
+              <h1 ref={heading} tabIndex={-1}>
+                {TITLES[step]}
+              </h1>
+              <p className="pj-intro">{INTROS[step]}</p>
+              {(notice || errors.photos || errors.point) && (
                 <p className="flow-error" role="alert">
-                  {errors.join(" ")}
+                  {notice || errors.photos || errors.point}
                 </p>
               )}
-              <fieldset>
-                <legend>Project type</legend>
-                <div className="options">
-                  {Object.entries(PROJECT_FORMS).map(([key, f]) => (
+
+              {step === 0 && (
+                <>
+                  <section className="pj-box">
+                    <h2>Project type</h2>
+                    <div className="type-grid">
+                      {Object.entries(PROJECT_FORMS).map(([key, f]) => {
+                        const Icon = ICONS[key];
+                        return (
+                          <button
+                            type="button"
+                            key={key}
+                            className={data.image === key ? "selected" : ""}
+                            aria-pressed={data.image === key}
+                            onClick={() =>
+                              data.image !== key &&
+                              setData((d) => ({
+                                ...d,
+                                image: key,
+                                status: "New launch",
+                                possession: "",
+                                approvals: [],
+                                amenities: [],
+                                facts: {},
+                              }))
+                            }
+                          >
+                            <Icon size={25} />
+                            <span>{f.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                  <section className="pj-box">
+                    <h2>Project and builder</h2>
+                    {field("name", "Project name", {
+                      placeholder: "e.g. Skyline Residences",
+                      maxLength: 60,
+                    })}
+                    {field("builder", "Builder name", {
+                      placeholder: "Company name",
+                      maxLength: 60,
+                    })}
+                  </section>
+                  <section className="pj-box">
+                    <h2>Status</h2>
+                    {chips(
+                      "Status",
+                      form.statuses,
+                      (v) => data.status === v,
+                      (v) => set("status", v),
+                    )}
+                    {data.status === "Under construction" && (
+                      <div className="pj-pair">
+                        {wrap(
+                          "month",
+                          "Possession month",
+                          <select
+                            aria-label="Possession month"
+                            value={month}
+                            onChange={(e) =>
+                              set(
+                                "possession",
+                                e.target.value &&
+                                  `${e.target.value} ${year || thisYear + 1}`,
+                              )
+                            }
+                          >
+                            <option value="">Not sure</option>
+                            {MONTHS.map((m) => (
+                              <option key={m}>{m}</option>
+                            ))}
+                          </select>,
+                        )}
+                        {month &&
+                          wrap(
+                            "year",
+                            "Year",
+                            <select
+                              aria-label="Possession year"
+                              value={year}
+                              onChange={(e) =>
+                                set("possession", `${month} ${e.target.value}`)
+                              }
+                            >
+                              {Array.from({ length: 8 }, (_, i) => (
+                                <option key={i}>{thisYear + i}</option>
+                              ))}
+                            </select>,
+                          )}
+                      </div>
+                    )}
+                  </section>
+                  {draftNote && (
                     <button
                       type="button"
-                      key={key}
-                      className={`chip ${data.image === key ? "selected" : ""}`}
-                      aria-pressed={data.image === key}
-                      onClick={() =>
-                        setData((d) => ({
-                          ...d,
-                          image: key,
-                          status: "New launch",
-                          approvals: [],
-                          amenities: [],
-                          facts: {},
-                        }))
-                      }
+                      className="pj-fresh"
+                      onClick={startOver}
                     >
-                      {f.label}
+                      Clear draft and start over
                     </button>
-                  ))}
-                </div>
-              </fieldset>
-              {field("name", "Project name")}
-              {field("builder", "Builder name")}
+                  )}
+                </>
+              )}
 
-              <section className="input-section">
-                <h2>Location</h2>
-                <label className="field">
-                  <span>City</span>
-                  <select
-                    aria-label="City"
-                    value={data.city}
-                    onChange={(e) =>
-                      setData((d) => ({
-                        ...d,
-                        city: e.target.value,
-                        point: null,
-                      }))
-                    }
-                  >
-                    {cities.map((c) => (
-                      <option key={c.name}>{c.name}</option>
-                    ))}
-                  </select>
-                </label>
-                {field("locality", "Locality")}
-                <p className="hint">Tap the map where the project is.</p>
-                <Suspense fallback={<LoadingSkeleton kind="map" />}>
-                  <PostLocationMap
-                    key={data.city}
-                    city={data.city}
-                    point={data.point}
-                    onPick={(point) =>
-                      setData((d) => ({
-                        ...d,
-                        point,
-                        city: cityForLocation(point) || d.city,
-                      }))
-                    }
-                  />
-                </Suspense>
-              </section>
-
-              <section className="input-section">
-                <h2>{plot ? "Plot sizes and prices" : "Sizes and prices"}</h2>
-                {data.sizes.map((s, i) => (
-                  <div className="pj-size" key={i}>
-                    {plot ? (
-                      <label className="field">
-                        <span>
-                          Dimensions<small>Optional</small>
-                        </span>
-                        <input
-                          aria-label={`Dimensions ${i + 1}`}
-                          placeholder="30 × 40"
-                          value={s.size}
-                          onChange={(e) => setSize(i, "size", e.target.value)}
-                        />
-                      </label>
-                    ) : (
-                      <label className="field">
-                        <span>Bedrooms</span>
-                        <select
-                          aria-label={`Bedrooms ${i + 1}`}
-                          value={s.bhk}
-                          onChange={(e) => setSize(i, "bhk", e.target.value)}
-                        >
-                          {["1", "2", "3", "4", "5"].map((n) => (
-                            <option key={n} value={n}>
-                              {n} BHK
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
-                    <label className="field">
-                      <span>{plot ? "Area" : "Built-up area"} (sq ft)</span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        aria-label={`Area ${i + 1}`}
-                        value={s.area}
-                        onChange={(e) => setSize(i, "area", e.target.value)}
-                      />
-                    </label>
-                    <label className="field">
-                      <span>Price (₹)</span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        aria-label={`Price ${i + 1}`}
-                        value={s.price}
-                        onChange={(e) => setSize(i, "price", e.target.value)}
-                      />
-                    </label>
-                    {data.sizes.length > 1 && (
-                      <button
-                        type="button"
-                        className="text-button"
-                        onClick={() =>
-                          set(
-                            "sizes",
-                            data.sizes.filter((_, n) => n !== i),
-                          )
-                        }
-                      >
-                        <Trash2 size={15} aria-hidden="true" /> Remove size
-                      </button>
-                    )}
-                  </div>
-                ))}
-                {data.sizes.length < 6 && (
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => set("sizes", [...data.sizes, blankSize()])}
-                  >
-                    <Plus size={16} aria-hidden="true" /> Add another size
-                  </button>
-                )}
-              </section>
-
-              <section className="input-section">
-                <h2>Project details</h2>
-                {chips(
-                  "Status",
-                  form.statuses,
-                  (v) => data.status === v,
-                  (v) => set("status", v),
-                )}
-                {data.status === "Under construction" &&
-                  field("possession", "Possession month", {
-                    placeholder: "Dec 2028",
+              {step === 1 && (
+                <>
+                  {data.sizes.map((s, i) => {
+                    const area = Number(s.area);
+                    const price = Number(s.price);
+                    return (
+                      <section className="pj-box" key={i}>
+                        <div className="pj-box-head">
+                          <h2>
+                            {plot ? "Plot size" : "Home size"} {i + 1}
+                          </h2>
+                          {data.sizes.length > 1 && (
+                            <button
+                              type="button"
+                              className="pj-remove"
+                              aria-label={`Remove size ${i + 1}`}
+                              onClick={() => {
+                                setErrors({});
+                                set(
+                                  "sizes",
+                                  data.sizes.filter((_, n) => n !== i),
+                                );
+                              }}
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          )}
+                        </div>
+                        {plot ? (
+                          sizeField(i, "size", "Dimensions (ft)", {
+                            type: "text",
+                            inputMode: "text",
+                            placeholder: "30 × 40",
+                            maxLength: 20,
+                          })
+                        ) : (
+                          <div
+                            className="pj-beds"
+                            role="group"
+                            aria-label={`Bedrooms ${i + 1}`}
+                          >
+                            {["1", "2", "3", "4", "5"].map((n) => (
+                              <button
+                                type="button"
+                                key={n}
+                                className={`chip ${s.bhk === n ? "selected" : ""}`}
+                                aria-pressed={s.bhk === n}
+                                onClick={() => setSize(i, "bhk", n)}
+                              >
+                                {n} BHK
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        <div className="pj-pair">
+                          {sizeField(
+                            i,
+                            "area",
+                            plot ? "Area (sq ft)" : "Built-up (sq ft)",
+                            { placeholder: "1200" },
+                          )}
+                          {sizeField(i, "price", "Price (₹)", {
+                            placeholder: "6000000",
+                          })}
+                        </div>
+                        {area >= 100 && price >= 100000 && (
+                          <p className="pj-sum">
+                            <b>{projectPrice(price)}</b>
+                            <span>
+                              ₹{sqftText(Math.round(price / area))}/sq ft
+                            </span>
+                          </p>
+                        )}
+                      </section>
+                    );
                   })}
-                {field("units", `Total ${form.units}`, {
-                  type: "number",
-                  inputMode: "numeric",
-                })}
-                {field("land", "Land area (acres)", {
-                  type: "number",
-                  inputMode: "decimal",
-                })}
-                {form.facts.map((label) => (
-                  <label className="field" key={label}>
-                    <span>
-                      {label}
-                      <small>Optional</small>
-                    </span>
-                    <input
-                      aria-label={label}
-                      value={data.facts[label] || ""}
-                      onChange={(e) =>
-                        set("facts", {
-                          ...data.facts,
-                          [label]: e.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                ))}
-                {chips(
-                  "Approvals you hold",
-                  form.approvals,
-                  (v) => data.approvals.includes(v),
-                  (v) => toggle("approvals", v),
-                )}
-                {chips(
-                  "Amenities",
-                  form.amenities,
-                  (v) => data.amenities.includes(v),
-                  (v) => toggle("amenities", v),
-                )}
-                <label className="field">
-                  <span>
-                    About the project<small>Optional</small>
-                  </span>
-                  <textarea
-                    aria-label="About the project"
-                    rows={4}
-                    value={data.about}
-                    onChange={(e) => set("about", e.target.value)}
-                  />
-                </label>
-              </section>
+                  {data.sizes.length < 6 && (
+                    <button
+                      type="button"
+                      className="secondary pj-add"
+                      onClick={() => set("sizes", [...data.sizes, blankSize()])}
+                    >
+                      <Plus size={16} aria-hidden="true" /> Add another size
+                    </button>
+                  )}
+                  <section className="pj-box">
+                    <h2>Whole project</h2>
+                    <div className="pj-pair">
+                      {field("units", `Total ${form.units}`, {
+                        type: "number",
+                        inputMode: "numeric",
+                        placeholder: "120",
+                      })}
+                      {field("land", "Land (acres)", {
+                        type: "number",
+                        inputMode: "decimal",
+                        step: "any",
+                        placeholder: "2.5",
+                      })}
+                    </div>
+                  </section>
+                </>
+              )}
 
-              <section className="input-section">
-                <h2>Photos</h2>
-                <div className="pj-photos">
-                  {data.photos.map((src, i) => (
-                    <div key={src.slice(-40) + i}>
-                      <img src={src} alt={`Project photo ${i + 1}`} />
-                      <button
-                        type="button"
-                        aria-label={`Remove photo ${i + 1}`}
-                        onClick={() =>
-                          set(
-                            "photos",
-                            data.photos.filter((_, n) => n !== i),
-                          )
+              {step === 2 && (
+                <>
+                  <section className="pj-box">
+                    <h2>Approvals you hold</h2>
+                    <p className="pj-note-text">
+                      Shown as claimed by the builder. Not verified by
+                      CentoMeter.
+                    </p>
+                    {chips(
+                      "Approvals you hold",
+                      form.approvals,
+                      (v) => data.approvals.includes(v),
+                      (v) => toggle("approvals", v),
+                    )}
+                  </section>
+                  <section className="pj-box">
+                    <h2>Amenities</h2>
+                    {chips(
+                      "Amenities",
+                      form.amenities,
+                      (v) => data.amenities.includes(v),
+                      (v) => toggle("amenities", v),
+                    )}
+                  </section>
+                  <section className="pj-box">
+                    <h2>More details</h2>
+                    <div className="pj-pair">
+                      {form.facts.map((label) =>
+                        wrap(
+                          label,
+                          label,
+                          <input
+                            aria-label={label}
+                            maxLength={40}
+                            value={data.facts[label] || ""}
+                            onChange={(e) =>
+                              set("facts", {
+                                ...data.facts,
+                                [label]: e.target.value,
+                              })
+                            }
+                          />,
+                        ),
+                      )}
+                    </div>
+                  </section>
+                  <section className="pj-box">
+                    <h2>About the project</h2>
+                    <label className="field">
+                      <textarea
+                        aria-label="About the project"
+                        rows={4}
+                        maxLength={1000}
+                        placeholder="What should buyers know before a visit?"
+                        value={data.about}
+                        onChange={(e) => set("about", e.target.value)}
+                      />
+                    </label>
+                  </section>
+                </>
+              )}
+
+              {step === 3 && (
+                <PostPhotos
+                  photos={data.photos}
+                  onChange={(photos) => set("photos", photos)}
+                  onFiles={upload}
+                  uploading={busy}
+                  disabled={busy}
+                  max={MAX_PROJECT_PHOTOS}
+                  subject="project"
+                />
+              )}
+
+              {step === 4 && (
+                <>
+                  <section className="pj-box">
+                    <h2>Map pin</h2>
+                    {wrap(
+                      "city",
+                      "City",
+                      <select
+                        aria-label="City"
+                        value={data.city}
+                        onChange={(e) =>
+                          setData((d) => ({
+                            ...d,
+                            city: e.target.value,
+                            point: null,
+                          }))
                         }
                       >
-                        <X size={14} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                {data.photos.length < MAX_PHOTOS && (
-                  <label className="field">
-                    <span>Add up to {MAX_PHOTOS} photos</span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      multiple
-                      aria-label="Add project photos"
-                      disabled={busy}
-                      onChange={(e) => {
-                        upload(e.target.files);
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                )}
-              </section>
+                        {cities.map((c) => (
+                          <option key={c.name}>{c.name}</option>
+                        ))}
+                      </select>,
+                    )}
+                    <Suspense fallback={<LoadingSkeleton kind="map" />}>
+                      <PostLocationMap
+                        key={data.point ? "pinned" : data.city}
+                        city={data.city}
+                        point={data.point}
+                        onPick={pick}
+                      />
+                    </Suspense>
+                    <button
+                      type="button"
+                      className="secondary location-button"
+                      onClick={locate}
+                    >
+                      <LocateFixed size={18} aria-hidden="true" />
+                      Use my current location
+                    </button>
+                    <p className="pj-note-text" role="status">
+                      {data.point
+                        ? "Pin placed. Drag it to adjust."
+                        : "Tap the map to place the pin."}
+                    </p>
+                  </section>
+                  <section className="pj-box">
+                    <h2>Address</h2>
+                    {field("locality", "Locality", {
+                      placeholder: "e.g. Peelamedu",
+                      maxLength: 60,
+                    })}
+                  </section>
+                </>
+              )}
 
-              <section className="input-section">
-                <h2>Contact</h2>
-                <label className="field">
-                  <span>Phone number</span>
-                  <PhoneInput
-                    aria-label="Phone number"
-                    value={data.phone}
-                    onChange={(e) => set("phone", e.target.value)}
-                  />
-                </label>
-                <label className="field">
-                  <span>
-                    WhatsApp number<small>Optional</small>
-                  </span>
-                  <PhoneInput
-                    aria-label="WhatsApp number"
-                    value={data.whatsapp}
-                    onChange={(e) => set("whatsapp", e.target.value)}
-                  />
-                </label>
-              </section>
+              {step === LAST && (
+                <>
+                  <div className="pj-preview" inert>
+                    <ProjectResultCard
+                      project={project}
+                      saved={false}
+                      onSave={() => {}}
+                      onOpen={() => {}}
+                    />
+                  </div>
+                  {summary("Project", 0, Building, [
+                    ["Type", form.label],
+                    ["Name", project.name],
+                    ["Builder", project.builder],
+                    ["Status", project.status],
+                  ])}
+                  {summary("Sizes", 1, Ruler, [
+                    ...project.options.map((o) => [
+                      o.label,
+                      `${sqftText(o.area)} sq ft · ${projectPrice(o.price)}`,
+                    ]),
+                    ["Total", project.units],
+                    ["Land", project.land],
+                  ])}
+                  {summary("Details", 2, ClipboardList, [
+                    ["Approvals", project.approvals.join(", ") || "None added"],
+                    ["Amenities", project.amenities.join(", ") || "None added"],
+                    ...project.facts,
+                    ["About", project.about],
+                  ])}
+                  {summary("Photos", 3, Camera, [
+                    ["Added", `${data.photos.length} of ${MAX_PROJECT_PHOTOS}`],
+                  ])}
+                  {summary("Location", 4, MapPin, [
+                    ["Locality", project.locality],
+                    ["City", project.city],
+                  ])}
+                  <section className="pj-box">
+                    <h2>Contact</h2>
+                    <p className="pj-note-text">
+                      Buyers call or message these numbers.
+                    </p>
+                    {wrap(
+                      "phone",
+                      "Phone number",
+                      <PhoneInput
+                        aria-label="Phone number"
+                        value={data.phone}
+                        onChange={(e) => set("phone", e.target.value)}
+                        {...invalid("phone")}
+                      />,
+                    )}
+                    {wrap(
+                      "whatsapp",
+                      "WhatsApp number",
+                      <PhoneInput
+                        aria-label="WhatsApp number"
+                        placeholder="Same as phone if blank"
+                        value={data.whatsapp}
+                        onChange={(e) => set("whatsapp", e.target.value)}
+                        {...invalid("whatsapp")}
+                      />,
+                      true,
+                    )}
+                  </section>
+                </>
+              )}
             </>
           )}
         </div>
         {!saved && (
           <footer>
+            {step > 0 && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={back}
+                disabled={busy}
+              >
+                Back
+              </button>
+            )}
             <button type="submit" className="primary" disabled={busy}>
-              {busy ? "Preparing photos…" : "Save project"}
-              <Check size={18} />
+              {busy
+                ? "Preparing photos…"
+                : step === LAST
+                  ? "Save project"
+                  : editing
+                    ? "Back to review"
+                    : step === LAST - 1
+                      ? "Review project"
+                      : "Continue"}
+              {step === LAST ? <Check size={18} /> : <ChevronRight size={18} />}
             </button>
           </footer>
         )}

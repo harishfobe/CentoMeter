@@ -24,7 +24,10 @@ function write(next) {
 }
 
 export const addProject = (project) => write([project, ...posted]);
-export const clearProjects = () => write([]);
+export const clearProjects = () => {
+  clearProjectDraft();
+  write([]);
+};
 export const removeProject = (id) => write(posted.filter((p) => p.id !== id));
 
 const subscribe = (fn) => {
@@ -33,3 +36,37 @@ const subscribe = (fn) => {
 };
 export const allProjects = () => all;
 export const useProjects = () => useSyncExternalStore(subscribe, allProjects);
+
+const DRAFT = "centometer-project-draft";
+export const readProjectDraft = () => {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT));
+    return draft?.data?.sizes?.length ? draft : null;
+  } catch {
+    return null;
+  }
+};
+/** Returns "all", "no-photos" when photos do not fit, or "none". */
+export const saveProjectDraft = (data, step) => {
+  for (const [photos, kept] of [
+    [data.photos, "all"],
+    [[], "no-photos"],
+  ])
+    try {
+      localStorage.setItem(
+        DRAFT,
+        JSON.stringify({ step, data: { ...data, photos } }),
+      );
+      return kept;
+    } catch {
+      /* Full or blocked: try the smaller copy. */
+    }
+  return "none";
+};
+export function clearProjectDraft() {
+  try {
+    localStorage.removeItem(DRAFT);
+  } catch {
+    /* Storage is blocked, so there is no draft to remove. */
+  }
+}
