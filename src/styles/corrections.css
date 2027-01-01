@@ -69,12 +69,6 @@
   gap: 0;
 }
 
-/* ---------- Home ---------- */
-.home-popular-rank:not(#_) {
-  width: 10px;
-  text-align: center;
-}
-
 /* ---------- Agent cards: photo dots stay visible on the white pill ---------- */
 .photo-swipe-dots:not(#_) span:not([data-active="true"]) {
   background: #c4c4cc;

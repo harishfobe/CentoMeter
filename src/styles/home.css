@@ -156,72 +156,75 @@
   border-radius: 10px;
   font-size: 12px;
 }
+/* Most popular: photo cards, two in a row */
 .home-popular-list {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .home-popular-list li {
+  position: relative;
   display: flex;
-  align-items: center;
   min-width: 0;
-  padding: 12px 8px 12px 0;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--paper);
+  box-shadow: 0 4px 14px rgba(24, 24, 27, 0.05);
 }
 .home-popular-open {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 8px;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
+  padding: 0;
   text-align: left;
 }
-.home-popular-rank {
-  flex-shrink: 0;
-  color: var(--brand-text);
-  font-size: 12px;
-  font-weight: 500;
-}
 .home-popular-open > img {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-  border-radius: 10px;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
+  background: var(--canvas);
 }
 .home-popular-copy {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 12px;
+}
+.home-popular-copy > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .home-popular-copy strong {
   font-size: 16px;
+  font-weight: 500;
+  white-space: normal;
 }
 .home-popular-copy > span {
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 13px;
   font-weight: 500;
 }
 .home-popular-copy small {
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 12px;
 }
-.home-popular-save {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
+.home-popular-copy small svg {
+  margin-right: 3px;
+  color: var(--brand);
+  vertical-align: -2px;
 }
-.home-popular-save[aria-pressed="true"] {
-  color: var(--brand-text);
+.home-popular-save.heart-btn.heart-btn.heart-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
 }
 
 .home-discovery button {
@@ -237,7 +240,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .home-popular-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .home-spotlight {
     height: 360px;

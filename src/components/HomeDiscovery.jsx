@@ -13,8 +13,17 @@ import { landPrice } from "../JourneyUX";
 import { priceBasis } from "../Journeys";
 import { pinPrice } from "../PlotUI";
 import { usePageState } from "../lib/backStack";
+import { listingCardTitle } from "../listingPresentation";
 import { publicAsset } from "../lib/publicAsset";
 
+const kind = (p) =>
+  p.type === "PG" && p.occupancy
+    ? `${p.occupancy} PG`
+    : listingCardTitle(p)
+        .split(" • ")
+        .pop()
+        // Two cards share the row, so long names take their short form.
+        .replace(/independent house/i, "house");
 const photo = (p) =>
   publicAsset(p.photos?.[0] || `/${p.image || "apartment"}.jpg`);
 
@@ -235,52 +244,64 @@ export default function HomeDiscovery({
             ? "Based on what you saved and viewed"
             : `Picks in ${city}`,
         )}
-        <ol className="home-popular-list">
-          {popular.map((p, i) => (
-            <li key={p.id}>
-              <TapButton
-                className="home-popular-open"
-                onClick={() => onOpen(p)}
-              >
-                <span className="home-popular-rank" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <img
-                  src={photo(p)}
-                  alt=""
-                  width="72"
-                  height="72"
-                  loading="lazy"
-                />
-                <span className="home-popular-copy">
-                  <strong>{price(p)}</strong>
-                  <span>{p.title}</span>
-                  <small>
-                    {p.locality}, {p.city}
-                  </small>
-                </span>
-              </TapButton>
-              <button
-                className="home-popular-save heart-btn"
-                aria-label={
-                  (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
-                }
-                aria-pressed={saved.includes(p.id)}
-                onClick={() => onSave(p.id)}
-              >
-                <FadeSwap
-                  swapKey={saved.includes(p.id) ? "saved" : "open"}
-                  className="save-heart"
+        <ul className="home-popular-list">
+          {popular.map((p) => {
+            // "₹26,500/month": the amount leads, its basis is small print.
+            const [amount, ...basis] = price(p).split("/");
+            return (
+              <li key={p.id}>
+                <TapButton
+                  className="home-popular-open"
+                  aria-label={"View " + p.title}
+                  onClick={() => onOpen(p)}
                 >
-                  <Heart
-                    size={18}
-                    fill={saved.includes(p.id) ? "currentColor" : "none"}
+                  <img
+                    src={photo(p)}
+                    alt=""
+                    width="320"
+                    height="240"
+                    loading="lazy"
                   />
-                </FadeSwap>
-              </button>
-            </li>
-          ))}
-        </ol>
+                  <span className="home-popular-copy">
+                    <strong>
+                      {amount}
+                      {basis.length > 0 && (
+                        <>
+                          <wbr />
+                          <small>/{basis.join("/")}</small>
+                        </>
+                      )}
+                    </strong>
+                    <span>{kind(p)}</span>
+                    <small>{p.area.toLocaleString("en-IN")} sq ft</small>
+                    <small>
+                      <MapPin size={12} aria-hidden="true" />
+                      {p.locality}
+                    </small>
+                  </span>
+                </TapButton>
+                <button
+                  className="home-popular-save heart-btn"
+                  aria-label={
+                    (saved.includes(p.id) ? "Unsave " : "Save ") + p.title
+                  }
+                  aria-pressed={saved.includes(p.id)}
+                  onClick={() => onSave(p.id)}
+                >
+                  <FadeSwap
+                    swapKey={saved.includes(p.id) ? "saved" : "open"}
+                    className="save-heart"
+                  >
+                    <Heart
+                      size={18}
+                      fill={saved.includes(p.id) ? "currentColor" : "none"}
+                    />
+                  </FadeSwap>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </section>
       {topAgents}
     </div>

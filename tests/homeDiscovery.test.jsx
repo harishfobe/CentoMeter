@@ -96,10 +96,10 @@ it("keeps land unit prices consistent in Spotlight and popular rows", () => {
     ).getByText("₹2,296/sq ft"),
   ).toBeTruthy();
   expect(
-    within(
-      screen.getByRole("region", { name: "Popular properties" }),
-    ).getByText("₹2,296/sq ft"),
-  ).toBeTruthy();
+    screen
+      .getByRole("region", { name: "Popular properties" })
+      .querySelector(".home-popular-copy strong").textContent,
+  ).toBe("₹2,296/sq ft");
 });
 it("keeps the existing per-bed monthly rent label for PG listings", () => {
   const pg = {
