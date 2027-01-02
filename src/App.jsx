@@ -2392,14 +2392,12 @@ export default function App() {
                       </>
                     );
                   })()}
-                {!["Land", "PG"].includes(detail.type) && (
+                {detail.floorPlanUrl && (
                   <button
                     className="secondary detail-floor-plan"
                     onClick={() => setModal("floorPlan")}
                   >
-                    {detail.floorPlanUrl
-                      ? "View floor plan"
-                      : "View sample layout"}
+                    View floor plan
                   </button>
                 )}
                 {closedLabel(detail) ? null : (
@@ -4166,31 +4164,15 @@ export default function App() {
           </form>
         </Modal>
       )}
-      {modal === "floorPlan" && (
-        <Modal
-          title={detail?.floorPlanUrl ? "Floor plan" : "Sample layout"}
-          onClose={() => setModal(null)}
-        >
-          {detail?.floorPlanUrl ? (
-            <img
-              className="detail-floor-plan-image"
-              src={publicAsset(detail.floorPlanUrl)}
-              alt={"Floor plan for " + (detail.title || "property")}
-            />
-          ) : (
-            <div className="sample-floorplan" aria-label="Sample layout">
-              <span>Living / workspace</span>
-              <span>Room 1</span>
-              <span>Kitchen</span>
-              <span>Bathroom</span>
-              <span>Room 2</span>
-              <span>Entrance</span>
-            </div>
-          )}
+      {modal === "floorPlan" && detail?.floorPlanUrl && (
+        <Modal title="Floor plan" onClose={() => setModal(null)}>
+          <img
+            className="detail-floor-plan-image"
+            src={publicAsset(detail.floorPlanUrl)}
+            alt={"Floor plan for " + (detail.title || "property")}
+          />
           <p className="fine-print">
-            {detail?.floorPlanUrl
-              ? "Floor plan provided by the seller. Not verified by CentoMeter."
-              : "Sample layout, not this property’s actual plan. Not to scale."}
+            Floor plan provided by the seller. Not verified by CentoMeter.
           </p>
         </Modal>
       )}
