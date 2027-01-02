@@ -134,6 +134,11 @@ export function houseBedroomsLabel(p) {
   return `${beds} BHK`;
 }
 
+/** A blank count is stored as 0, so 0 means "not given", never "no bathrooms". */
+export function houseBathroomsLabel(p) {
+  return Number(p.baths) > 0 ? String(p.baths) : null;
+}
+
 export function houseFloorsLabel(p) {
   if (hasValue(p.floorsLabel)) return String(p.floorsLabel);
   if (hasValue(p.totalFloors) && /^\d+$/.test(String(p.totalFloors).trim())) {
@@ -243,7 +248,7 @@ export function buildApartmentDetailRows(p) {
     { label: "Configuration", value: houseBedroomsLabel(p) },
     {
       label: "Bathrooms",
-      value: hasValue(p.baths) ? String(p.baths) : null,
+      value: houseBathroomsLabel(p),
     },
     { label: "Balconies", value: apartmentBalconiesLabel(p) },
     { label: "Floor", value: apartmentFloorLabel(p) },
@@ -271,7 +276,7 @@ export function buildRentIndependentHouseDetailRows(p) {
     { label: "Configuration", value: houseBedroomsLabel(p) },
     {
       label: "Bathrooms",
-      value: hasValue(p.baths) ? String(p.baths) : null,
+      value: houseBathroomsLabel(p),
     },
     { label: "Floors", value: rentHouseFloorsLabel(p) },
     { label: "Facing", value: p.facing || null },
@@ -300,7 +305,7 @@ export function buildRentApartmentDetailRows(p) {
     { label: "Configuration", value: houseBedroomsLabel(p) },
     {
       label: "Bathrooms",
-      value: hasValue(p.baths) ? String(p.baths) : null,
+      value: houseBathroomsLabel(p),
     },
     { label: "Balconies", value: apartmentBalconiesLabel(p) },
     { label: "Floor", value: apartmentFloorLabel(p) },
@@ -331,7 +336,7 @@ export function buildRentVillaDetailRows(p) {
     { label: "Configuration", value: houseBedroomsLabel(p) },
     {
       label: "Bathrooms",
-      value: hasValue(p.baths) ? String(p.baths) : null,
+      value: houseBathroomsLabel(p),
     },
     { label: "Balconies", value: apartmentBalconiesLabel(p) },
     { label: "Facing", value: p.facing || null },
@@ -462,7 +467,7 @@ export function buildHouseVillaFacts(p, { includeStatus = true } = {}) {
   return [
     ["Type", houseCardTypeTag(p.type) || p.type],
     ["Beds", p.beds],
-    ["Baths", p.baths],
+    ["Baths", houseBathroomsLabel(p)],
     ["Total area", sqftLabel(p.area)],
     ["Carpet area", sqftLabel(p.carpetArea)],
     ["Dimensions (W × L)", houseDimensionsLabel(p)],
@@ -536,7 +541,7 @@ export function HouseVillaSummary({
     },
     {
       label: "Bathrooms",
-      value: hasValue(p.baths) ? String(p.baths) : null,
+      value: houseBathroomsLabel(p),
     },
     apartment
       ? { label: "Floor", value: apartmentFloorLabel(p) }
@@ -557,7 +562,7 @@ export function HouseVillaSummary({
               { label: "Bedrooms", value: houseBedroomsLabel(p) },
               {
                 label: "Bathrooms",
-                value: hasValue(p.baths) ? String(p.baths) : null,
+                value: houseBathroomsLabel(p),
               },
               { label: "Facing", value: p.facing || null },
               { label: "Floors", value: houseFloorsLabel(p) },

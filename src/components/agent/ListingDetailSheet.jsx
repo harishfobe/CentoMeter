@@ -137,8 +137,8 @@ export default function ListingDetailSheet({
     ? buildHouseVillaFacts(p)
     : [
         ["Type", typeLabel(p.type) || p.type],
-        ["Beds", p.beds],
-        ["Baths", p.baths],
+        ["Beds", Number(p.beds) > 0 ? p.beds : null],
+        ["Baths", Number(p.baths) > 0 ? p.baths : null],
         [
           "Area",
           p.type === "Land"
