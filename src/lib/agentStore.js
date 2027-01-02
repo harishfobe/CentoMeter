@@ -30,6 +30,8 @@ export function setViewer(id) {
 /** Replace leads with the server's copy after sign-in or a refresh. */
 export function hydrateLeads({ requests, visits }) {
   state = { ...state, requests, visits };
+  // Also replaces the copy on this device, so logging out leaves no buyer details.
+  writeLocal(key, state);
   setAccessRequests(state.requests);
   listeners.forEach((fn) => fn());
 }

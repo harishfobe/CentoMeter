@@ -5,6 +5,7 @@ import {
   shownRequests,
   stillOpen,
 } from "./lib/hiddenRequests";
+import { visitEntries } from "./lib/contactedVisits";
 import { groupVisits, ownerVisits } from "./lib/ownerVisits";
 import "./styles/visit-requests.css";
 import CityPicker from "./components/CityPicker";
@@ -106,6 +107,7 @@ import {
   useAgentStore,
   viewerId,
   requestVisit as recordVisitRequest,
+  decideVisit,
   takeLegacySaved,
 } from "./lib/agentStore";
 import { backendEnabled } from "./lib/supabase";
@@ -663,6 +665,14 @@ export default function App() {
     setAccountRole,
     setSignedIn,
     notify: setToast,
+    onCleared: () => {
+      // Visits and requests belong to the person who was logged in.
+      if (!signedIn) return;
+      setActivity([]);
+      setLocationRequests([]);
+      setHiddenRequests([]);
+      setDoneVisits([]);
+    },
     onRecovery: () => {
       setPasswordRecovery(true);
       location.hash = "login";
@@ -962,6 +972,16 @@ export default function App() {
     );
   };
   const removeContacted = (entry) => {
+    if (entry.live) {
+      const row = { ...entry, id: "contacted:" + entry.id };
+      setHiddenRequests((keys) => hideRequest(keys, row));
+      sayRemoved(entry, () =>
+        setHiddenRequests((keys) =>
+          keys.filter((key) => key !== requestKey(row)),
+        ),
+      );
+      return;
+    }
     const at = activity.findIndex((x) => x.id === entry.id);
     setActivity((all) => all.filter((x) => x.id !== entry.id));
     sayRemoved(entry, () =>
@@ -1023,9 +1043,30 @@ export default function App() {
       ),
     [allProperties, city, mode],
   );
+  // On the live site visits come from the account, so cancelling one reaches
+  // the lister and the next person to log in here does not see it.
+  const contactedEntries = useMemo(
+    () =>
+      backendEnabled
+        ? [
+            ...visitEntries(agentState.visits, viewerId),
+            ...activity.filter((a) =>
+              projects.some((p) => p.id === a.propertyId && !p.live),
+            ),
+          ]
+        : activity,
+    [activity, agentState.visits, projects, signedIn],
+  );
   const contactedProperties = useMemo(
     () =>
-      activity
+      contactedEntries
+        .filter(
+          (a) =>
+            !a.live ||
+            !hiddenRequests.includes(
+              requestKey({ ...a, id: "contacted:" + a.id }),
+            ),
+        )
         .map((entry) => ({
           entry,
           property:
@@ -1036,9 +1077,55 @@ export default function App() {
             ) ||
             projectListing(projects.find((p) => p.id === entry.propertyId)),
         }))
-        .filter(({ property }) => property),
-    [activity, allProperties],
+        // A visit stays here to be cancelled even when its listing is hidden.
+        .filter(({ entry, property }) => property || entry.live)
+        .map(({ entry, property }) => ({
+          property,
+          entry: entry.live
+            ? {
+                ...entry,
+                title: property?.title || "Listing no longer available",
+                person: property?.contactName,
+                gone: !property,
+              }
+            : entry,
+        })),
+    [contactedEntries, hiddenRequests, allProperties, projects],
   );
+  const cancelVisit = async (entry) => {
+    try {
+      await decideVisit(entry.id, "cancelled");
+      notify("Visit cancelled. The lister can see this.");
+      return true;
+    } catch (error) {
+      notify(error.message);
+      return false;
+    }
+  };
+  // The lister has to agree to a new time, so it is sent as a new request.
+  const rescheduleVisit = async (entry, { date, slot }) => {
+    const { property } = contactedProperties.find(
+      (x) => x.entry.id === entry.id,
+    );
+    if (date === entry.date && slot === entry.slot) {
+      notify("Pick a different day or time.");
+      return false;
+    }
+    try {
+      await recordVisitRequest(
+        property,
+        { name: entry.name, phone: entry.phone },
+        date,
+        { email: entry.email, slot, method: entry.method },
+      );
+      if (entry.status !== "Declined") await decideVisit(entry.id, "cancelled");
+      notify("New time sent to the lister");
+      return true;
+    } catch (error) {
+      notify(error.message);
+      return false;
+    }
+  };
   const filtered = useMemo(
     () => candidates.filter((p) => matches(p, filters)),
     [candidates, filters],
@@ -2848,6 +2935,8 @@ export default function App() {
                   <Visits
                     items={contactedProperties.map(({ entry }) => entry)}
                     onRemove={removeContacted}
+                    onCancel={cancelVisit}
+                    onReschedule={rescheduleVisit}
                     onChange={(items) =>
                       setActivity((all) =>
                         all.map(
@@ -2953,6 +3042,10 @@ export default function App() {
             onSignIn={(next) => {
               if (backendEnabled) {
                 // Auth state (profile, role, saved data) arrives through the Supabase listener.
+                // Signed in now, so the next page does not send the person back here.
+                setSignedIn(true);
+                setAccountRole(next.role === "agent" ? "agent" : "user");
+                if (next.profile) setProfile(next.profile);
                 const back = loginReturn.current;
                 finishLogin(
                   back && back !== "home" && back !== "login"
@@ -3415,10 +3508,10 @@ export default function App() {
                   return;
                 }
                 if (
-                  activity.some(
+                  contactedEntries.some(
                     (a) =>
                       a.kind === "Visit request" &&
-                      a.status !== "Cancelled" &&
+                      !["Cancelled", "Declined"].includes(a.status) &&
                       String(a.propertyId) === String(contactProperty?.id) &&
                       a.date === f.get("date") &&
                       a.slot === f.get("slot"),
@@ -3467,6 +3560,12 @@ export default function App() {
                   method: String(f.get("method") || ""),
                 });
                 setContactSent(true);
+                // The account already holds visits sent to the lister.
+                if (
+                  backendEnabled &&
+                  (!contactProperty?.isProject || contactProperty.live)
+                )
+                  return;
                 setActivity((a) => [
                   {
                     id: Date.now(),

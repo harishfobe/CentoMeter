@@ -123,6 +123,14 @@ describe("Supabase data layer", () => {
     expect(listingFromRow(asOwner).seller).toBe("Owner");
   });
 
+  it("stores Mark unavailable as archived and can bring it back", async () => {
+    await api.saveMyListings([{ ...draft, unavailable: true }], [draft], "Asha");
+    expect(writes.find((w) => w.table === "listings").row.status).toBe("archived");
+    writes.length = 0;
+    await api.saveMyListings([{ ...draft, status: "archived", unavailable: false }], [], "Asha");
+    expect(writes.find((w) => w.table === "listings").row.status).toBe("available");
+  });
+
   it("skips unchanged listings and deletes removed ones", async () => {
     await api.saveMyListings([draft], [draft], "Asha");
     expect(writes).toHaveLength(0);

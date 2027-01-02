@@ -62,7 +62,9 @@ test.each([
     error: null,
   });
   const onSignIn = logIn(tab);
-  await waitFor(() => expect(onSignIn).toHaveBeenCalledWith({ role }));
+  await waitFor(() =>
+    expect(onSignIn).toHaveBeenCalledWith(expect.objectContaining({ role })),
+  );
 });
 
 test("an unconfirmed account can ask for a new email", async () => {

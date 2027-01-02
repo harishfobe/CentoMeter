@@ -175,10 +175,12 @@
   font-size: 12px;
   font-weight: 500;
 }
+.vr-status.is-accepted,
 .vr-status.is-confirmed {
   background: var(--success-soft, #e9f9ef);
   color: var(--success);
 }
+.vr-status.is-declined,
 .vr-status.is-cancelled {
   background: var(--canvas);
   color: var(--muted);

@@ -1,4 +1,5 @@
 import RemoveCard from "./components/RemoveCard";
+import { todayInIndia } from "./lib/ownerVisits";
 import { visitDates } from "./JourneyUX";
 import { typeLabel } from "./PropertyTypes";
 import { SLOTS } from "./components/SiteVisit";
@@ -177,8 +178,26 @@ function visitDay(value) {
         year: "numeric",
       });
 }
-export function Visits({ items, onChange, onOpen, onRemove }) {
+export function Visits({
+  items,
+  onChange,
+  onOpen,
+  onRemove,
+  onCancel,
+  onReschedule,
+}) {
   const [editing, setEditing] = useState(null);
+  const [busy, setBusy] = useState(null);
+  // Live visits go to the server, so wait for its answer before closing.
+  const send = async (id, task) => {
+    setBusy(id);
+    const done = await task();
+    setBusy(null);
+    if (done) setEditing(null);
+  };
+  const today = todayInIndia();
+  const canChange = (a) =>
+    a.date && a.status !== "Cancelled" && (!a.live || a.date >= today);
   return (
     <div className="form-stack">
       {items.length ? (
@@ -210,17 +229,22 @@ export function Visits({ items, onChange, onOpen, onRemove }) {
               </p>
             )}
             <div className="vr-actions">
-              {onOpen && (
+              {onOpen && !a.gone && (
                 <button type="button" onClick={() => onOpen(a)}>
                   View property
                 </button>
               )}
-              {a.status !== "Cancelled" && a.date && (
+              {canChange(a) && (
                 <>
-                  <button type="button" onClick={() => setEditing(a.id)}>
+                  <button
+                    type="button"
+                    disabled={busy === a.id}
+                    hidden={a.gone}
+                    onClick={() => setEditing(a.id)}
+                  >
                     Reschedule
                   </button>
-                  {a.status !== "Confirmed" && (
+                  {!a.live && a.status !== "Confirmed" && (
                     <button
                       type="button"
                       onClick={() =>
@@ -237,7 +261,10 @@ export function Visits({ items, onChange, onOpen, onRemove }) {
                   <button
                     type="button"
                     className="is-danger"
+                    hidden={a.status === "Declined"}
+                    disabled={busy === a.id}
                     onClick={() => {
+                      if (a.live) return void send(a.id, () => onCancel(a));
                       setEditing(null);
                       onChange(
                         items.map((x) =>
@@ -257,6 +284,13 @@ export function Visits({ items, onChange, onOpen, onRemove }) {
                 onSubmit={(e) => {
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
+                  if (a.live)
+                    return void send(a.id, () =>
+                      onReschedule(a, {
+                        date: String(f.get("date") || ""),
+                        slot: String(f.get("slot") || ""),
+                      }),
+                    );
                   onChange(
                     items.map((x) =>
                       x.id === a.id
@@ -292,11 +326,15 @@ export function Visits({ items, onChange, onOpen, onRemove }) {
                     )}
                   </select>
                 </label>
-                <button className="primary">Save new time</button>
+                <button className="primary" disabled={busy === a.id}>
+                  {a.live ? "Send new time" : "Save new time"}
+                </button>
               </form>
             )}
             <p className="fine-print">
-              Saved on this device only. The lister is not notified.
+              {a.live
+                ? "The lister sees your changes in their visit requests."
+                : "Saved on this device only. The lister is not notified."}
             </p>
           </article>
         ))

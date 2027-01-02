@@ -23,7 +23,13 @@ export function initialPostingData(
   const intent =
     source.intent === "RENT" || source.mode === "RENT" ? "RENT" : "SELL";
   const type = canonicalizePropertyType(source.type || "Land");
-  const restored = { ...source };
+  // Saved listings spell blanks as "Not specified"; the form leaves them empty.
+  const restored = Object.fromEntries(
+    Object.entries(source).map(([key, value]) => [
+      key,
+      value === "Not specified" ? "" : value,
+    ]),
+  );
   if (Object.keys(source).length && !source.postingFlowVersion)
     restored.areaUnit = "sq ft";
   return {

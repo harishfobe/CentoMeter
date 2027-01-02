@@ -75,14 +75,17 @@ export async function signUpWithEmail({ name, email, password, phone, role }) {
   return { needsConfirmation: !result.data.session };
 }
 
-/** The account's saved role, so login never trusts the User/Agent tab. */
-async function accountRole(user) {
+/** The account's saved role and profile, so login never trusts the User/Agent tab. */
+async function signedInAs(user) {
   if (user) currentUser = user;
   try {
     const account = await loadAccount();
-    return account?.role === "agent" || account?.agent ? "agent" : "user";
+    return {
+      role: account?.role === "agent" || account?.agent ? "agent" : "user",
+      profile: account?.profile,
+    };
   } catch {
-    return "user";
+    return { role: "user" };
   }
 }
 
@@ -91,7 +94,7 @@ export async function signInWithEmail(email, password) {
     await supabase.auth.signInWithPassword({ email: email.trim(), password }),
     "Could not log you in.",
   );
-  return { role: await accountRole(data?.user) };
+  return signedInAs(data?.user);
 }
 
 export async function resendConfirmation(email) {
@@ -127,7 +130,7 @@ export async function verifyPhoneCode(phone, token) {
     }),
     "That code didn’t work. Check it and try again.",
   );
-  return { role: await accountRole(data?.user) };
+  return signedInAs(data?.user);
 }
 
 export async function signInWithGoogle(role) {
@@ -422,6 +425,7 @@ function draftFromRow(row, priv) {
   const d = row.details || {};
   return {
     ...d,
+    ...(row.status === "archived" ? { unavailable: true } : {}),
     id: row.id,
     title: row.title,
     type: d.type || row.type,
@@ -473,9 +477,16 @@ export async function fetchMyListings() {
   return rows.map((r) => draftFromRow(r, byId.get(r.id)));
 }
 
+/** "Mark unavailable" is stored as an archived listing, which buyers never get. */
+function draftStatus(d, row) {
+  if (d.unavailable) row.status = "archived";
+  else if (row.status === "archived") row.status = "available";
+  return row;
+}
+
 function rowFromDraft(d, profileName) {
-  if (d.agentId) return listingToRow(d);
-  const n = normalizePostedListing(d, profileName);
+  if (d.agentId) return draftStatus(d, listingToRow(d));
+  const n = normalizePostedListing({ ...d, unavailable: false }, profileName);
   if (!n)
     throw new Error("Add a title, price, area and a map pin before saving.");
   const { location, ...rest } = d;
@@ -501,7 +512,7 @@ function rowFromDraft(d, profileName) {
     lng: n.lng,
   });
   row.details = { ...row.details, type: d.type };
-  return row;
+  return draftStatus(d, row);
 }
 
 function privateFromDraft(d) {
@@ -622,15 +633,16 @@ export async function loadUserData() {
     ]);
   for (const r of [saved, notes, collections, items, searches, recent, follows])
     must(r, "Your saved data could not be loaded.");
-  const collectionMap = {};
   const nameById = new Map(collections.data.map((c) => [c.id, c.name]));
-  for (const c of collections.data) collectionMap[c.name] = [];
-  for (const i of items.data)
-    collectionMap[nameById.get(i.collection_id)]?.push(i.listing_id);
   return {
     saved: saved.data.map((r) => r.listing_id),
     notes: Object.fromEntries(notes.data.map((n) => [n.listing_id, n.note])),
-    collections: collectionMap,
+    // The app keeps one list name per saved property: { [listingId]: name }.
+    collections: Object.fromEntries(
+      items.data
+        .filter((i) => nameById.has(i.collection_id))
+        .map((i) => [i.listing_id, nameById.get(i.collection_id)]),
+    ),
     savedSearches: searches.data.map((s) => ({
       ...s.params,
       id: s.id,
@@ -719,7 +731,18 @@ export async function syncNotes(prev = {}, next = {}) {
     );
 }
 
-export async function syncCollections(prev = {}, next = {}) {
+/** { [listingId]: name } as the server stores it: { [name]: listingIds }. */
+function idsByList(lists) {
+  const byName = {};
+  for (const [id, name] of Object.entries(lists || {}))
+    if (typeof name === "string" && name.trim())
+      (byName[name.trim()] ||= []).push(id);
+  return byName;
+}
+
+export async function syncCollections(prevLists = {}, nextLists = {}) {
+  const prev = idsByList(prevLists);
+  const next = idsByList(nextLists);
   const names = new Set([...Object.keys(prev), ...Object.keys(next)]);
   const existing = must(
     await supabase.from("collections").select("id, name"),
@@ -752,14 +775,16 @@ export async function syncCollections(prev = {}, next = {}) {
       ).id;
     }
     const { added, removed } = diffIds(before, after);
-    if (added.length)
-      must(
-        await supabase.from("collection_items").upsert(
-          added.map((listing_id) => ({ collection_id: id, listing_id })),
-          { ignoreDuplicates: true },
-        ),
-        "Collection could not be updated.",
-      );
+    for (const listing_id of added) {
+      const one = await supabase
+        .from("collection_items")
+        .upsert([{ collection_id: id, listing_id }], {
+          ignoreDuplicates: true,
+        });
+      // A listing that no longer exists on the server is skipped.
+      if (one.error?.code !== "23503")
+        must(one, "Collection could not be updated.");
+    }
     if (removed.length)
       must(
         await supabase
@@ -896,6 +921,16 @@ export async function requestVisitRemote(p, buyer, date, extra = {}) {
 }
 
 export async function decideVisitRemote(id, status) {
+  if (status !== "cancelled") {
+    // The list on screen can be older than the buyer's cancellation.
+    const now = await supabase
+      .from("visit_requests")
+      .select("status")
+      .eq("id", id)
+      .maybeSingle();
+    if (now.data?.status === "cancelled")
+      throw new Error("The buyer cancelled this visit.");
+  }
   return visitFromRow(
     must(
       await supabase.rpc("decide_visit", { p_visit: id, p_status: status }),

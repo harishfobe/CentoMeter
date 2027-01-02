@@ -191,7 +191,13 @@ function useServerListingStorage(onProblem, profileName) {
     if (!ready || drafts === synced.current) return;
     const snapshot = drafts;
     const timer = setTimeout(() => {
-      if (latest.current === snapshot) void saveListings(snapshot);
+      if (latest.current !== snapshot) return;
+      void saveListings(snapshot).then(({ ok }) => {
+        // Show what the server still has, not a change it refused.
+        if (ok || latest.current !== snapshot) return;
+        latest.current = synced.current;
+        setState(synced.current);
+      });
     }, 500);
     return () => clearTimeout(timer);
   }, [drafts, ready, saveListings]);

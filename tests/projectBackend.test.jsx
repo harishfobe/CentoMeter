@@ -25,6 +25,8 @@ vi.mock("../src/lib/supabase", async (original) => {
           select: () => query,
           order: () => query,
           in: () => query,
+          eq: () => query,
+          maybeSingle: () => ok(null),
           range: () => ok(table === "projects" ? db.rows : []),
           delete: () => ({
             eq: (column, id) => {

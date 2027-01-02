@@ -87,6 +87,7 @@ export default function useBackendBridge({
   setSignedIn,
   notify,
   onRecovery,
+  onCleared,
 }) {
   const [account, setAccount] = useState(null);
   const [hydrated, setHydrated] = useState(false);
@@ -229,11 +230,11 @@ export default function useBackendBridge({
             : data.notes,
         );
         setCollections((local) => {
-          if (!local || !Object.keys(local).length) return data.collections;
-          const merged = { ...data.collections };
-          for (const [name, ids] of Object.entries(local || {}))
-            merged[name] = union(merged[name], ids);
-          return merged;
+          // An older version could leave broken values here; keep only names.
+          const names = Object.entries(local || {}).filter(
+            ([, name]) => typeof name === "string" && name,
+          );
+          return { ...Object.fromEntries(names), ...data.collections };
         });
         setSavedSearches((local) => {
           const names = new Set(data.savedSearches.map((s) => s.name));
@@ -270,7 +271,10 @@ export default function useBackendBridge({
     ],
   );
 
+  const cleared = useRef(onCleared);
+  cleared.current = onCleared;
   const clear = useCallback(() => {
+    cleared.current?.();
     setHydrated(false);
     setAccount(null);
     setContacts({});

@@ -33,7 +33,11 @@ import {
   useAgentStore,
 } from "../lib/agentStore";
 import { backendEnabled } from "../lib/supabase";
-import { fetchAgentStats, updateListingFields } from "../lib/backend";
+import {
+  fetchAgentStats,
+  fetchExactLocation,
+  updateListingFields,
+} from "../lib/backend";
 import { upsertCatalogListing, useCatalog } from "../lib/catalog";
 import AgentDetailsSheet from "../components/agent/AgentDetailsSheet";
 import { accessStatus } from "../lib/locationAccess";
@@ -47,6 +51,7 @@ const REQUEST_STATUSES = [
   "approved",
   "accepted",
   "declined",
+  "cancelled",
   "expired",
   "revoked",
 ];
@@ -214,6 +219,20 @@ export default function AgentDashboard({
         }));
         notifyAgent(error.message);
       });
+  };
+
+  const editListing = async (p) => {
+    // The exact pin is private, so the agent's own copy comes from the server.
+    const exact = backendEnabled
+      ? await fetchExactLocation(p.id).catch(() => null)
+      : null;
+    onPost(a, {
+      ...p,
+      intent: p.mode === "RENT" ? "RENT" : "SELL",
+      shareDefault: p.privacy,
+      location: exact?.point || null,
+      ...(exact?.boundary ? { boundary: exact.boundary } : {}),
+    });
   };
 
   const counts = Object.fromEntries(
@@ -475,26 +494,28 @@ export default function AgentDashboard({
                   </li>
                   {v.slot ? <li>{v.slot}</li> : null}
                 </ul>
-                <div className="ad2-actions">
-                  <button
-                    className="primary"
-                    disabled={pendingIds.has(v.id)}
-                    onClick={() =>
-                      hold(v.id, () => decideVisit(v.id, "accepted"))
-                    }
-                  >
-                    Accept
-                  </button>
-                  <button
-                    className="secondary"
-                    disabled={pendingIds.has(v.id)}
-                    onClick={() =>
-                      hold(v.id, () => decideVisit(v.id, "declined"))
-                    }
-                  >
-                    Decline
-                  </button>
-                </div>
+                {v.status === "cancelled" ? null : (
+                  <div className="ad2-actions">
+                    <button
+                      className="primary"
+                      disabled={pendingIds.has(v.id)}
+                      onClick={() =>
+                        hold(v.id, () => decideVisit(v.id, "accepted"))
+                      }
+                    >
+                      Accept
+                    </button>
+                    <button
+                      className="secondary"
+                      disabled={pendingIds.has(v.id)}
+                      onClick={() =>
+                        hold(v.id, () => decideVisit(v.id, "declined"))
+                      }
+                    >
+                      Decline
+                    </button>
+                  </div>
+                )}
               </article>
             );
           })}
@@ -671,14 +692,8 @@ export default function AgentDashboard({
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      onPost(a, {
-                        ...p,
-                        intent: p.mode === "RENT" ? "RENT" : "SELL",
-                        shareDefault: p.privacy,
-                        location: null,
-                      })
-                    }
+                    disabled={pendingIds.has("edit:" + p.id)}
+                    onClick={() => hold("edit:" + p.id, () => editListing(p))}
                   >
                     <Pencil size={16} aria-hidden="true" />
                     Edit
